@@ -40,3 +40,7 @@ export const MOODS = [
     long: "Pour la marche inclinée : un rythme régulier qui te fait tenir le pas pendant 30 minutes sans regarder le chrono.",
     tracks: [["David Guetta & Bebe Rexha", "I'm Good (Blue)"], ["Calvin Harris", "Summer"], ["Avicii", "The Nights"], ["Kungs vs Cookin' on 3 Burners", "This Girl"], ["Fred again..", "Delilah (pull me out of this)"], ["Dua Lipa", "Levitating"], ["The Weeknd", "Blinding Lights"], ["Martin Garrix", "Animals"], ["Major Lazer & DJ Snake", "Lean On"], ["Bob Sinclar", "World, Hold On"]] }
 ];
+
+// Sons de départ vérifiés : chaque radio part d'un de ces sons (ou de tes sons enregistrés) et YouTube enchaîne des sons du même style, sans fin.
+export const SEEDS = { muscu: ["L53gjP-TtGE", "ytQ5CYE1VZw"], vibes: ["Qq7Q6CLCfvs"], bulle: ["Dst9gZkq1a8"], cardio: ["UtF6Jej8yb4", "cHHLHGNpCSA"] };
+export const mixUrl = id => `brave://open-url?url=${encodeURIComponent(`https://m.youtube.com/watch?v=${id}&list=RD${id}`)}`;
