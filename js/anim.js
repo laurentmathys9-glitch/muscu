@@ -41,6 +41,17 @@ P["lat-raise"] = { view: "front", props: { floor: 1, cableSide: 1 }, a: { stand:
 P["pec-deck"] = { view: "front", props: { seatF: 1 }, a: { stand: 0, aR: 86, aL: 86, fsR: 1, fsL: 1, bend: 30 }, b: { stand: 0, aR: 88, aL: 88, fsR: .28, fsL: .28, bend: 30 } };
 P["rear-delt"] = { view: "back", props: { seatF: 1 }, a: { stand: 0, aR: 88, aL: 88, fsR: .28, fsL: .28, bend: 8 }, b: { stand: 0, aR: 88, aL: 88, fsR: 1, fsL: 1, bend: 8 } };
 
+// échauffement et étirements
+P["armcircle"] = { view: "front", props: { floor: 1 }, a: { stand: 1, aR: 8, aL: 8, fsR: 1, fsL: 1 }, b: { stand: 1, aR: 175, aL: 175, fsR: 1, fsL: 1 } };
+P["jacks"] = { view: "front", props: { floor: 1 }, walk: 1, a: { stand: 1, aR: 12, aL: 12, fsR: 1, fsL: 1, spread: 0 }, b: { stand: 1, aR: 165, aL: 165, fsR: 1, fsL: 1, spread: 1 } };
+P["bw-squat"] = { props: { floor: 1 }, a: { ...STAND, t: 2, th: -2, sh: -2, ua: 10, fa: 20 }, b: { ...STAND, t: 28, th: 82, sh: -34, ua: 85, fa: 88 } };
+P["st-quad"] = { props: { floor: 1 }, iso: 1, a: { hip: [112, 104], t: 4, th: -18, sh: -168, ft: 175, th2: 0, sh2: 0, ft2: 0, ua: -21, fa: -24, ua2: 8, fa2: 12 }, b: { hip: [112, 104], t: 6, th: -24, sh: -172, ft: 178, th2: 0, sh2: 0, ft2: 0, ua: -26, fa: -30, ua2: 8, fa2: 12 } };
+P["st-ham"] = { props: { floor: 1 }, iso: 1, a: { ...STAND, t: 68, ua: 2, fa: 2 }, b: { ...STAND, t: 78, ua: 4, fa: 4 } };
+P["st-chest"] = { props: { floor: 1 }, iso: 1, a: { ...STAND, t: -4, ua: -58, fa: -70 }, b: { ...STAND, t: -6, ua: -66, fa: -78 } };
+P["st-tri"] = { view: "back", props: { floor: 1 }, iso: 1, a: { stand: 1, aR: 172, aL: 150, fsR: 1, fsL: 1, bend: 150 }, b: { stand: 1, aR: 176, aL: 152, fsR: 1, fsL: 1, bend: 156 } };
+P["st-child"] = { props: { floor: 1, mat: 1 }, iso: 1, a: { hip: [80, 156], t: 102, th: 52, sh: -92, ft: -90, ua: 76, fa: 86 }, b: { hip: [79, 157], t: 105, th: 54, sh: -92, ft: -90, ua: 78, fa: 88 } };
+P["st-cobra"] = { props: { floor: 1, mat: 1 }, iso: 1, a: { hip: [100, 174], t: 48, th: -91, sh: -91, ft: -90, ua: 22, fa: 48 }, b: { hip: [100, 174], t: 38, th: -91, sh: -91, ft: -90, ua: 18, fa: 30 } };
+
 const TEMPO = { def: [1.0, 0.5, 2.4, 0.4], walk: [0.55, 0, 0.55, 0], iso: [1.6, 0.2, 1.6, 0.2] };
 
 function lerp(a, b, k) { const o = {}; for (const key in a) { const x = a[key], y = b[key]; o[key] = Array.isArray(x) ? [x[0] + (y[0] - x[0]) * k, x[1] + (y[1] - x[1]) * k] : (typeof x === "number" && typeof y === "number" ? x + (y - x) * k : x) } return o }
@@ -119,7 +130,7 @@ function drawFront(p, mp, ms, back) {
   let s = "";
   const col = C.base;
   // jambes
-  if (p.stand) { s += seg([cx - 9, hy], [cx - 11, hy + 72], 14, col) + seg([cx + 9, hy], [cx + 11, hy + 72], 14, col); const q = zone(mp, ms, back ? "hamstrings" : "quads"); if (q) s += seg([cx - 9, hy + 4], [cx - 10, hy + 34], 9, q, "glow") + seg([cx + 9, hy + 4], [cx + 10, hy + 34], 9, q, "glow") }
+  if (p.stand) { const sp = (p.spread || 0) * 16; s += limb([cx - 9, hy], [cx - 11 - sp, hy + 72 - sp * .3], 14, col) + limb([cx + 9, hy], [cx + 11 + sp, hy + 72 - sp * .3], 14, col); const q = zone(mp, ms, back ? "hamstrings" : "quads"); if (q) s += seg([cx - 9, hy + 4], [cx - 10, hy + 34], 9, q, "glow") + seg([cx + 9, hy + 4], [cx + 10, hy + 34], 9, q, "glow") }
   else { s += seg([cx - 11, hy + 2], [cx - 14, hy + 26], 15, col) + seg([cx + 11, hy + 2], [cx + 14, hy + 26], 15, col) + seg([cx - 14, hy + 26], [cx - 15, hy + 60], 11, col) + seg([cx + 14, hy + 26], [cx + 15, hy + 60], 11, col) }
   // bras (derrière le torse si raccourcis vers l'avant)
   const arm = (side, a, fs) => {

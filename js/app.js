@@ -30,8 +30,8 @@ const CARDIO_WEEK = 120;
 const LS = "trace-v3", OLD = "muscu-app-v2";
 function cleanCd(c) { c = c && typeof c === "object" ? c : {}; return { min: Math.min(90, Math.max(5, num(c.min, CD0.min))), pente: Math.min(15, Math.max(0, num(c.pente, CD0.pente))), vit: Math.min(8, Math.max(2, num(c.vit, CD0.vit))) } }
 function clean(d) {
-  const o = { v: 3, onb: false, prof: { name: "Mathys", kg: 73, cm: 175, age: 18 }, ex: {}, hist: [], extra: [], bw: [], waist: [], days: {}, prog: { sets: {} }, cd: { ...CD0 }, log: [], cur: null, swap: {}, set: { theme: "dark", sound: true, wake: true }, cycle0: 0, lastBackup: 0, plateauAt: 0, cdMsg: "", music: { lib: [], links: [], seeded: false }, t: 0 };
-  o.set.mapp = "brave"; o.set.ytIn = false; o.set.vol = "mid"; o.set.cues = { rest: true, tick: true, go: true, done: true };
+  const o = { v: 3, onb: false, prof: { name: "Mathys", kg: 73, cm: 175, age: 18 }, ex: {}, hist: [], extra: [], bw: [], waist: [], days: {}, prog: { sets: {} }, cd: { ...CD0 }, log: [], cur: null, swap: {}, set: { theme: "dark", sound: true, wake: true }, cycle0: 0, lastBackup: 0, plateauAt: 0, cdMsg: "", music: { lib: [], links: [], seeded: false }, pics: [], badges: {}, t: 0 };
+  o.set.mapp = "brave"; o.set.launch = "home"; o.set.ytIn = false; o.set.vol = "mid"; o.set.cues = { rest: true, tick: true, go: true, done: true };
   if (!d || typeof d !== "object") return o;
   o.onb = !!d.onb;
   if (d.prof && typeof d.prof === "object") o.prof = { name: String(d.prof.name || "Mathys").slice(0, 30), kg: num(d.prof.kg, 73), cm: num(d.prof.cm, 175), age: num(d.prof.age, 18) };
@@ -46,11 +46,13 @@ function clean(d) {
   if (Array.isArray(d.log)) o.log = d.log.slice(-40).map(l => ({ d: num(l && l.d), txt: String(l && l.txt || "").slice(0, 300) }));
   if (d.swap && typeof d.swap === "object") for (const s in SESS) { const v = d.swap[s]; if (v && typeof v === "object") { const r = {}; for (const i in v) { const id = v[i]; if (EX[id] && EX[id].type !== "cardio" && +i >= 0 && +i < SESS[s].ex.length && EX[SESS[s].ex[+i]].type !== "cardio") r[+i] = id } o.swap[s] = r } }
   const st = d.set && typeof d.set === "object" ? d.set : {}; const cu = st.cues && typeof st.cues === "object" ? st.cues : {};
-  o.set = { theme: ["dark", "light", "auto"].includes(st.theme) ? st.theme : "dark", sound: st.sound !== false, wake: st.wake !== false, mapp: ["brave", "youtube", "spotify", "apple", "deezer"].includes(st.mapp) ? st.mapp : "brave", ytIn: st.ytIn === true, vol: ["low", "mid", "high"].includes(st.vol) ? st.vol : "mid", cues: { rest: cu.rest !== false, tick: cu.tick !== false, go: cu.go !== false, done: cu.done !== false } };
+  o.set = { theme: ["dark", "light", "auto"].includes(st.theme) ? st.theme : "dark", sound: st.sound !== false, wake: st.wake !== false, mapp: ["brave", "youtube", "spotify", "apple", "deezer"].includes(st.mapp) ? st.mapp : "brave", launch: st.launch === "today" ? "today" : "home", ytIn: st.ytIn === true, vol: ["low", "mid", "high"].includes(st.vol) ? st.vol : "mid", cues: { rest: cu.rest !== false, tick: cu.tick !== false, go: cu.go !== false, done: cu.done !== false } };
   const mu = d.music && typeof d.music === "object" ? d.music : {}, MIDS = MOODS.map(m => m.id);
   o.music = { seeded: !!mu.seeded, seeded2: !!mu.seeded2, lib: [], links: [] };
   if (Array.isArray(mu.lib)) o.music.lib = mu.lib.filter(x => x && ["yt", "list", "file"].includes(x.k) && /^[\w-]{6,64}$/.test(String(x.v))).slice(0, 500).map(x => ({ id: String(x.id || Math.random().toString(36).slice(2)).slice(0, 20), k: x.k, v: String(x.v), t: String(x.t || "Son").slice(0, 120), a: String(x.a || "").slice(0, 80), m: MIDS.includes(x.m) ? x.m : "muscu" }));
   if (Array.isArray(mu.links)) mu.links.filter(x => x && /^https:\/\//.test(String(x.u))).slice(0, 50).forEach(x => { const y = P.parseYT(x.u); if (y) o.music.lib.push({ id: Math.random().toString(36).slice(2, 10), k: y.k, v: y.v, t: String(x.n || "Ma playlist").slice(0, 120), a: "", m: "muscu" }); else o.music.links.push({ n: String(x.n || "Ma playlist").slice(0, 60), u: String(x.u).slice(0, 500) }) });
+  if (Array.isArray(d.pics)) o.pics = d.pics.filter(p => p && /^[\w]{4,24}$/.test(String(p.id)) && ["face", "profil"].includes(p.k) && num(p.d)).slice(-300).map(p => ({ id: String(p.id), d: num(p.d), k: p.k })).sort((a, b) => a.d - b.d);
+  if (d.badges && typeof d.badges === "object") for (const k in d.badges) if (/^[a-z0-9]{1,8}$/.test(k) && num(d.badges[k])) o.badges[k] = num(d.badges[k]);
   o.cycle0 = num(d.cycle0); o.lastBackup = num(d.lastBackup); o.plateauAt = num(d.plateauAt); o.cdMsg = String(d.cdMsg || "").slice(0, 200);
   if (d.cur && SESS[d.cur.sid] && Array.isArray(d.cur.items) && d.cur.items.every(it => it && EX[it.id])) o.cur = d.cur;
   o.t = num(d.t); return o;
@@ -178,12 +180,13 @@ function home() {
   <section class="hero"><div class="row1"><div><p class="kick">SÉANCE ${sid}${sid === nextSid() ? " · LA PROCHAINE" : ""}</p><h2 class="t">${se.name}</h2><p class="sub">${se.sub}</p></div><span class="letter">${sid}</span></div>
   <div class="chips"><span>${L.length - 1} exercices</span><span>~${estMin(L)} min</span><span>+ ${S.cd.min} min de marche</span>${cy.deload ? "<span>semaine allégée</span>" : ""}</div>
   <button class="go" data-start="${sid}">${S.cur && S.cur.sid === sid ? "Reprendre la séance" : "Commencer"}<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></section>
+  ${S.cur ? "" : `<div class="gbtns">${gBtn("warm", "avant", 1)}${gBtn("stretch", "après", 1)}</div>`}
   <div class="rings">${ring(wk, 3, "séances", wk + "/3")}${ring(cw, CARDIO_WEEK, "marche / sem.", cw + " min")}${ring(pd, 7, "jours protéines", pd + "/7")}</div>
   ${tip ? `<button class="coachmini" data-view="coach"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/></svg></span><span><b>${esc(tip[1])}</b><span>${esc(tip[2])}</span></span></button>` : ""}
   <section class="cardc"><h2>Ta journée <span>${hn}/4</span></h2><div class="hab">${HAB.map(h => `<button data-hab="${h[0]}" class="${dd[h[0]] ? "on" : ""}" aria-pressed="${!!dd[h[0]]}"><i>${dd[h[0]] ? "✓" : ""}</i><span>${h[1]}<small>${h[2]}</small></span></button>`).join("")}</div></section>
   <div class="sect"><h2>Au programme</h2><span>touche pour voir</span></div>
   <ol class="list">${L.map((id, i) => { const e = EX[id], cd = e.type === "cardio"; return `<li><button class="exr" data-ex="${id}" data-ctx="${sid}:${i}"><span class="th"><img src="img/${id}-0.jpg" alt="" loading="lazy"><b class="${cd ? "cd" : ""}">${cd ? CI : i + 1}</b></span><span class="nm"><b>${e.n}</b><small>${e.mu}</small></span><span class="dose">${doseL(id)}<em>${doseW(id)}</em></span></button></li>` }).join("")}</ol>
-  <p class="mute" style="margin:14px 4px 0">Échauffement : 5 min de vélo ou de marche, puis 1–2 séries légères sur le premier exercice.</p>`;
+  <p class="mute" style="margin:14px 4px 0">Avant : échauffement guidé, puis 1–2 séries légères sur le premier exercice. Après : étirements.</p>`;
 }
 
 function workout() {
@@ -191,6 +194,7 @@ function workout() {
   return `<div class="wbar"><div class="wtop"><span class="letter" style="${sv(c.sid)}">${c.sid}</span><div style="flex:1"><p class="mute" style="margin:0;font-weight:700">${c.deload ? "Semaine allégée · " : ""}${dn}/${c.items.length} exercices</p><h1 class="t">${se.name}</h1></div></div>
   <div class="live"><div><b id="elapsed">${mmss((Date.now() - c.start) / 1000)}</b><span>durée</span></div><div><b>${fmtK(cv.v)}</b><span>volume</span></div><div><b>${cv.n}/${cv.t}</b><span>séries</span></div></div>
   <div class="prog"><i style="width:${(cv.n + (c.items.find(i => i.cardio)?.cardio.done ? 1 : 0)) / (cv.t + 1) * 100}%"></i></div></div>
+  ${cv.n ? "" : `<div class="gbtns one">${gBtn("warm", "lance-le avant ta 1re série")}</div>`}
   <ol class="wl">${c.items.map(card).join("")}</ol>
   <button class="go" data-finish>Terminer la séance</button><button class="ghost" data-abandon>Abandonner la séance</button>`;
 }
@@ -227,7 +231,9 @@ function doneV() {
   <div class="stats"><div><b>${ent.dur} min</b><span>durée</span></div><div><b>${fmtK(v)}</b><span>volume soulevé${dv != null ? ` · <span class="${dv >= 0 ? "up" : ""}">${dv >= 0 ? "+" : ""}${dv} %</span>` : ""}</span></div><div><b>${ent.ex.reduce((a, x) => a + x.s.length, 0)}</b><span>séries</span></div><div><b>${e.prs.length}</b><span>record${e.prs.length > 1 ? "s" : ""}</span></div></div>
   ${e.prs.length ? `<section class="cardc"><h2 class="gt">Records battus</h2><ul class="sum">${e.prs.map(n => `<li><span>${esc(n)}</span><span class="up">nouveau record</span></li>`).join("")}</ul></section>` : ""}
   <section class="cardc"><h2>La prochaine fois</h2><ul class="sum">${e.next.map(([n, t, up]) => `<li><span>${esc(n)}</span><span class="${up ? "up" : ""}">${esc(t)}</span></li>`).join("")}</ul></section>
+  ${e.nb && e.nb.length ? `<section class="cardc nbd"><h2 class="gt">Nouveau${e.nb.length > 1 ? "x" : ""} badge${e.nb.length > 1 ? "s" : ""}</h2><div class="bdg">${e.nb.map(b => `<button data-bd="${b[0]}" class="on"><span class="md on">${esc(b[2])}</span><small>${esc(b[1])}</small></button>`).join("")}</div></section>` : ""}
   <section class="cardc"><h2>Marche inclinée</h2><p>${ent.cardio && ent.cardio.done ? `Faite : ${ent.cardio.min} min, pente ${fmtN(ent.cardio.pente)} %, ${fmtN(ent.cardio.vit)} km/h.` : "Pas faite cette fois. La prochaine, elle passe en premier."}</p></section>
+  <div class="gbtns one">${gBtn("stretch", "maintenant, muscles chauds")}</div>
   <button class="go" data-view="home">Terminer</button>`;
 }
 
@@ -247,10 +253,12 @@ function prog() {
   const hist = S.hist.slice(-15).reverse().map(e => `<details><summary><span><i class="dot" style="${kv(e.sid)}"></i>Séance ${e.sid} · ${fmtD(e.d)}${e.deload ? " · allégée" : ""}</span><span class="mute">${e.dur} min · ${fmtK(volOf(e))}</span></summary><ul>${e.ex.map(x => `<li><b>${EX[x.id].n}</b> : ${x.s.map(p => setTxt(EX[x.id], p)).join(" · ")}</li>`).join("")}<li><b>Marche</b> : ${e.cardio && e.cardio.done ? `${e.cardio.min} min · ${fmtN(e.cardio.pente)} %` : "pas faite"}</li></ul></details>`).join("");
   return `${brandBar()}<h1 class="t">Tes progrès</h1>
   <div class="stats"><div><b>${S.hist.length}</b><span>séance${S.hist.length > 1 ? "s" : ""}</span></div><div><b>${fmtK(tv)}</b><span>soulevés au total</span></div><div><b>${recs.length}</b><span>exercices suivis</span></div><div><b>${wkOk}</b><span>semaine${wkOk > 1 ? "s" : ""} complète${wkOk > 1 ? "s" : ""} d’affilée</span></div></div>
+  ${badgesCard()}
   <section class="cardc"><h2>Séries par muscle <span>cette semaine</span></h2><p class="mute" style="margin-top:0">Le trait = objectif pour un muscle prioritaire. Les séries où le muscle aide comptent pour moitié.</p><div class="vm">${GROUPS.map(g => { const v = g[2].reduce((a, k) => a + (ms[k] || 0), 0), mx = Math.max(20, g[3] * 1.6); return `<div><div class="l">${g[1]}<span>${fmtN(v)} / ${g[3]}</span></div><div class="tr"><i style="width:${Math.min(100, v / mx * 100)}%"></i><u style="left:${g[3] / mx * 100}%"></u></div></div>` }).join("")}</div></section>
   <section class="cardc"><h2>Ta force</h2>${strength()}</section>
   <section class="cardc"><h2>Poids du corps</h2><p class="mute" style="margin-top:0">Une fois par semaine, le matin à jeun.</p><div class="inrow"><input id="bwv" class="fi" inputmode="decimal" placeholder="${fmtN(S.prof.kg)}" aria-label="Poids en kg"><span>kg</span><button class="btn" data-bw>Ajouter</button>${S.bw.length ? `<button class="lnk" data-bwdel>Annuler la dernière</button>` : ""}</div>${bodyChart(S.bw, "kg", "kg", "chw")}</section>
   <section class="cardc"><h2>Tour de taille</h2><p class="mute" style="margin-top:0">Au nombril, ventre relâché. Le meilleur indicateur pour les poignées d’amour.</p><div class="inrow"><input id="wv" class="fi" inputmode="decimal" placeholder="84" aria-label="Tour de taille en cm"><span>cm</span><button class="btn" data-waist>Ajouter</button>${S.waist.length ? `<button class="lnk" data-wdel>Annuler la dernière</button>` : ""}</div>${bodyChart(S.waist, "cm", "cm", "cht")}</section>
+  ${picsCard()}
   <section class="cardc"><h2>Régularité</h2><p class="mute" style="margin-top:0">Séances par semaine. Objectif : 3.</p>${bars((a, z) => { const n = S.hist.filter(x => x.d >= a && x.d < z).length; return { n, h: Math.min(4, n) / 4 * 100, cls: n >= 3 ? "full" : n ? "mid" : "" } })}</section>
   <section class="cardc"><h2>Marche inclinée</h2><p class="mute" style="margin-top:0">Minutes par semaine. Objectif : ${CARDIO_WEEK}. Réglage actuel : ${S.cd.min} min, pente ${fmtN(S.cd.pente)} %, ${fmtN(S.cd.vit)} km/h.</p>${bars((a, z) => { const n = cardioWeek(a, z); return { n, h: Math.min(180, n) / 180 * 100, cls: n >= CARDIO_WEEK ? "full" : n ? "mid" : "" } })}
   <h3 style="margin-top:14px">Marche un jour sans muscu</h3><div class="inrow"><input id="xm" class="fi" inputmode="numeric" value="30" aria-label="Minutes" style="width:80px"><span>min</span><input id="xp" class="fi" inputmode="decimal" value="${fmtN(S.cd.pente)}" aria-label="Pente" style="width:80px"><span>%</span><button class="btn" data-extra>Ajouter</button></div></section>
@@ -283,6 +291,7 @@ function settings() {
   <section class="cardc"><h2>Mes charges</h2><p class="mute" style="margin-top:0">Change ta charge de départ quand tu veux. Tractions et dips : c’est l’aide.</p>${loadsList()}</section>
   <section class="cardc"><h2>Options</h2>
   <div><b>Thème</b><div class="seg3">${[["dark", "Sombre"], ["light", "Clair"], ["auto", "Auto"]].map(([k, l]) => `<button data-theme="${k}" class="${S.set.theme === k ? "on" : ""}">${l}</button>`).join("")}</div></div>
+  <div style="border-top:1px solid var(--line);padding-top:10px;margin-top:4px"><b>À l’ouverture de l’appli</b><div class="seg3 two">${[["home", "Accueil"], ["today", "Ma séance du jour"]].map(([k, l]) => `<button data-launch="${k}" class="${S.set.launch === k ? "on" : ""}">${l}</button>`).join("")}</div><p class="mute" style="margin:0 0 10px">« Ma séance du jour » : TRACÉ s’ouvre direct sur ta séance en cours, ou lance la prochaine si tu ne t’es entraîné ni hier ni aujourd’hui.</p></div>
   <button class="opt" data-view="music"><span><b>Sons et musique</b><br><small class="mute">Bips de séance, volume, ton appli de musique.</small></span><span>›</span></button>
   <button class="opt" data-opt="wake"><span><b>Écran allumé pendant la séance</b><br><small class="mute">Pour garder le chrono sous les yeux.</small></span><i class="sw${S.set.wake ? " on" : ""}"></i></button>
   <div class="opt"><span><b>Marche inclinée</b><br><small class="mute">Durée actuelle</small></span><div class="stp" style="width:150px"><button data-cdset="-1" aria-label="Moins">−</button><input value="${S.cd.min} min" readonly aria-label="Durée de marche"><button data-cdset="1" aria-label="Plus">+</button></div></div>
@@ -371,6 +380,140 @@ const IDB = { p: null, open() { return this.p || (this.p = new Promise((res, rej
 async function showMyPhoto(id) { const el = $("#myph"); if (!el || exOpen !== id) return; const blob = await IDB.get("m:" + id); if (exOpen !== id) return; if (myUrl) { URL.revokeObjectURL(myUrl); myUrl = null } if (blob) { myUrl = URL.createObjectURL(blob); el.innerHTML = `<img class="myimg" src="${myUrl}" alt="Ta machine"><div class="inrow"><button class="btn sec" data-mph="${id}">Changer la photo</button><button class="lnk" data-mphdel="${id}">Supprimer</button></div>` } else el.innerHTML = `<button class="btn sec" style="margin-top:8px" data-mph="${id}">Photographier la machine de ma salle</button>` }
 $("#mphoto").addEventListener("change", async e => { const f = e.target.files && e.target.files[0]; e.target.value = ""; if (!f || !mphFor) return; const id = mphFor; try { let bmp; try { bmp = await createImageBitmap(f) } catch (err) { bmp = await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = URL.createObjectURL(f) }) } const sc = Math.min(1, 1000 / Math.max(bmp.width, bmp.height)), cv = document.createElement("canvas"); cv.width = Math.round(bmp.width * sc); cv.height = Math.round(bmp.height * sc); cv.getContext("2d").drawImage(bmp, 0, 0, cv.width, cv.height); const blob = await new Promise(r => cv.toBlob(r, "image/jpeg", .8)); if (blob) { await IDB.set("m:" + id, blob); showMyPhoto(id) } } catch (err) { } });
 
+/* ================= échauffement / étirements guidés ================= */
+const GUIDES = {
+  warm: { t: "Échauffement", lab: "Garde le rythme", end: "Tu es chaud. Fais 1 ou 2 séries légères sur le premier exercice, puis attaque tes vraies séries.", steps: [
+    { id: "cardio", n: "Marche ou vélo", s: 180, mp: ["quads"], ms: ["calves", "glutes"], x: "Rythme tranquille : tu dois pouvoir parler. Sur le tapis, monte la pente petit à petit." },
+    { id: "armcircle", n: "Cercles de bras", s: 30, a: "Vers l’avant", side: "Vers l’arrière", mp: ["delt-front", "delt-side"], ms: ["delt-rear", "traps"], x: "Grands cercles lents, bras tendus. Au signal, change de sens." },
+    { id: "jacks", n: "Jumping jacks", s: 40, mp: ["calves", "delt-side"], ms: ["quads", "glutes"], x: "Saute en écartant bras et jambes, puis reviens. Sans saut : écarte une jambe à la fois." },
+    { id: "bw-squat", n: "Squats sans charge", s: 40, mp: ["quads", "glutes"], ms: ["hamstrings"], x: "Pieds largeur d’épaules, dos droit, bras devant. Descends en contrôle, remonte sans verrouiller les genoux." },
+    { id: "plank", n: "Gainage", s: 30, mp: ["abs"], ms: ["obliques", "delt-front"], x: "Sur les avant-bras, corps bien droit. Serre fessiers et ventre, respire normalement." }] },
+  stretch: { t: "Étirements", lab: "Respire, relâche", end: "Bien joué. Bois, mange des protéines dans les 2 h et dors bien : c’est pendant la récup que le muscle se construit.", steps: [
+    { id: "st-quad", n: "Quadriceps", s: 60, a: "Jambe droite", side: "Jambe gauche", mp: ["quads"], ms: [], x: "Debout, attrape ta cheville et ramène le talon vers la fesse. Genoux collés, bassin en avant. Tiens-toi à une machine si besoin." },
+    { id: "st-ham", n: "Ischio-jambiers", s: 40, mp: ["hamstrings"], ms: ["lowerback", "calves"], x: "Jambes tendues, penche-toi en avant dos plat et laisse descendre les mains. Jamais d’à-coups." },
+    { id: "st-chest", n: "Pectoraux", s: 30, mp: ["chest"], ms: ["delt-front", "biceps"], x: "Mains croisées dans le dos, bras tendus : ouvre la poitrine et monte doucement les mains." },
+    { id: "st-tri", n: "Triceps", s: 40, a: "Bras droit", side: "Bras gauche", mp: ["triceps"], ms: ["lats"], x: "Main dans le dos, coude vers le plafond. L’autre main pousse doucement le coude vers l’arrière." },
+    { id: "st-child", n: "Posture de l’enfant", s: 40, mp: ["lats", "lowerback"], ms: ["delt-rear"], x: "À genoux, fesses sur les talons, bras allongés loin devant, front vers le sol. Respire dans le dos." },
+    { id: "st-cobra", n: "Cobra", s: 30, mp: ["abs"], ms: ["obliques"], x: "Sur le ventre, mains sous les épaules : pousse pour relever le buste. Hanches au sol, épaules basses." }] }
+};
+const gMin = k => Math.round(GUIDES[k].steps.reduce((a, s) => a + s.s, 0) / 60);
+const G = { k: null, i: 0, end: 0, left: 0, paused: false, iv: null, pl: null, half: false, lastTick: null };
+const gBtn = (k, sub, short) => `<button class="gb" data-guide="${k}"><i>${k === "warm" ? `<svg viewBox="0 0 24 24"><path d="M12 3c1 3 4 5 4 9a4 4 0 0 1-8 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 0-8z"/></svg>` : `<svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><path d="M4 9l8 2 8-2M12 11v4l-4 6M12 15l4 6"/></svg>`}</i><span><b>${k === "warm" ? "Échauffement" + (short ? "" : " guidé") : "Étirements" + (short ? "" : " guidés")}</b><small>${gMin(k)} min${sub ? " · " + sub : ""}</small></span>${short ? "" : `<em>${IC.play}</em>`}</button>`;
+function guideOpen(k) { if (!GUIDES[k]) return; G.k = k; unlockAudio(); $("#guide").hidden = false; document.body.style.overflow = "hidden"; wake(true); gStep(0) }
+function gClose() { clearInterval(G.iv); if (G.pl) { G.pl.stop(); G.pl = null } G.k = null; $("#guide").hidden = true; $("#guidec").innerHTML = ""; if (!exOpen) document.body.style.overflow = ""; wake(view === "work" && !!S.cur) }
+function gStep(i) {
+  const D = GUIDES[G.k], L = D.steps; i = Math.max(0, i); if (i >= L.length) { gEnd(); return }
+  const st = L[i]; G.i = i; G.left = st.s; G.end = Date.now() + st.s * 1000; G.paused = false; G.half = false; G.lastTick = null;
+  $("#guidec").innerHTML = `<header class="sh-h"><button class="x" data-gclose aria-label="Fermer">✕</button><div><p>${D.t} · ${i + 1}/${L.length}</p><h2 class="t">${st.n}</h2></div></header>
+  <div class="gbars">${L.map((_, j) => `<i class="${j < i ? "d" : ""}">${j === i ? `<u id="gbar"></u>` : ""}</i>`).join("")}</div>
+  <div class="stage"><svg class="fig" viewBox="0 0 240 200" id="gsvg" role="img" aria-label="Animation : ${esc(st.n)}"></svg><span class="phase e" id="gside">${esc(st.a || D.lab)}</span></div>
+  <div class="gtime"><b id="gt">${mmss(st.s)}</b></div><p class="gx">${st.x}</p>
+  <div class="npc gctl"><button data-gstep="-1" aria-label="Précédent">${IC.prev}</button><button class="big" data-gtog id="gtog" aria-label="Pause">${IC.pause}</button><button data-gstep="1" aria-label="Suivant">${IC.next}</button></div>
+  <p class="mute gnx">${L[i + 1] ? `Ensuite : <b>${L[i + 1].n}</b> · ${L[i + 1].s} s` : "Dernier exercice"}</p>`;
+  $("#guide").scrollTop = 0; if (G.pl) G.pl.stop(); const svg = $("#gsvg"); G.pl = svg ? player(svg, st.id, st.mp, st.ms) : null;
+  clearInterval(G.iv); G.iv = setInterval(gTick, 200); gTick(); cue("go");
+}
+function gTick() {
+  if (!G.k || G.paused) return; const st = GUIDES[G.k].steps[G.i]; if (!st) return;
+  G.left = Math.max(0, (G.end - Date.now()) / 1000); const el = $("#gt"); if (!el) return;
+  el.textContent = mmss(Math.ceil(G.left)); const b = $("#gbar"); if (b) b.style.width = (100 * (1 - G.left / st.s)).toFixed(1) + "%";
+  const sec = Math.ceil(G.left); if (sec >= 1 && sec <= 3 && G.lastTick !== sec) { G.lastTick = sec; cue("tick") }
+  if (st.side && !G.half && G.left <= st.s / 2) { G.half = true; cue("half"); const s = $("#gside"); if (s) { s.textContent = st.side; s.className = "phase r" } }
+  if (!G.left) gStep(G.i + 1);
+}
+function gToggle() { if (!G.k) return; G.paused = !G.paused; if (G.paused) G.left = Math.max(0, (G.end - Date.now()) / 1000); else G.end = Date.now() + G.left * 1000; if (G.pl && G.pl.playing === G.paused) G.pl.toggle(); const t = $("#gtog"); if (t) { t.innerHTML = G.paused ? IC.play : IC.pause; t.setAttribute("aria-label", G.paused ? "Reprendre" : "Pause") } }
+function gEnd() {
+  const k = G.k, D = GUIDES[k]; clearInterval(G.iv); if (G.pl) { G.pl.stop(); G.pl = null } cue("finish");
+  const nx = S.cur ? `<button class="go" data-gclose>Retour à ma séance ${S.cur.sid}</button>` : k === "warm" ? `<button class="go" data-gstart>Lancer la séance ${pick || nextSid()}</button><button class="ghost" data-gclose>Fermer</button>` : `<button class="go" data-gclose>Terminer</button>`;
+  $("#guidec").innerHTML = `<header class="sh-h"><button class="x" data-gclose aria-label="Fermer">✕</button><div><p>${D.t}</p><h2 class="t">C’est fait</h2></div></header><div class="done-h"><span class="big">✓</span><h1 class="t" style="margin-top:16px">${D.t} terminé${k === "warm" ? "" : "s"}</h1><p class="mute" style="max-width:420px;margin:8px auto 0">${D.end}</p></div>${nx}`;
+}
+
+/* ================= photos de progression ================= */
+let bAll = false;
+let picK = "face", picA = null, picB = null, picNew = "face";
+const PU = {};
+async function picUrl(id) { if (PU[id]) return PU[id]; const b = await IDB.get("p:" + id); if (!b) return null; return PU[id] = URL.createObjectURL(b) }
+function loadPics(root) { (root || document).querySelectorAll("img[data-pic]").forEach(async im => { const u = await picUrl(im.dataset.pic); if (u) im.src = u; else im.classList.add("miss") }) }
+async function shrink(f, max) { let bmp; try { bmp = await createImageBitmap(f) } catch (err) { bmp = await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = URL.createObjectURL(f) }) } const sc = Math.min(1, max / Math.max(bmp.width, bmp.height)), cv = document.createElement("canvas"); cv.width = Math.round(bmp.width * sc); cv.height = Math.round(bmp.height * sc); cv.getContext("2d").drawImage(bmp, 0, 0, cv.width, cv.height); return await new Promise(r => cv.toBlob(r, "image/jpeg", .82)) }
+const nearM = (list, key, d) => { let b = null, bd = 1e15; list.forEach(x => { const z = Math.abs(x.d - d); if (z < bd) { bd = z; b = x } }); return b && bd <= 10 * DAY ? b[key] : null };
+const sgn = v => (v > 0 ? "+" : v < 0 ? "−" : "") + fmtN(Math.abs(v));
+function picsCard() {
+  const all = S.pics, last = all[all.length - 1], ago = last ? Math.floor((Date.now() - last.d) / DAY) : null, L = all.filter(p => p.k === picK);
+  let cmp = "";
+  if (all.length) {
+    cmp = `<div class="seg3 two">${[["face", "De face"], ["profil", "De profil"]].map(([k, l]) => `<button data-pk="${k}" class="${picK === k ? "on" : ""}">${l}</button>`).join("")}</div>`;
+    if (L.length >= 2) {
+      const a = L.find(p => p.id === picA) || L[0], b = L.find(p => p.id === picB) || L[L.length - 1], opts = sel => L.map(p => `<option value="${p.id}"${p.id === sel.id ? " selected" : ""}>${fmtD(p.d)}</option>`).join("");
+      const wa = nearM(S.bw, "kg", a.d), wb = nearM(S.bw, "kg", b.d), ta = nearM(S.waist, "cm", a.d), tb = nearM(S.waist, "cm", b.d), wks = Math.round((b.d - a.d) / (7 * DAY));
+      const dl = [wa != null && wb != null ? `<b>${sgn(wb - wa)} kg</b>` : "", ta != null && tb != null ? `<b>${sgn(tb - ta)} cm</b> de taille` : ""].filter(Boolean).join(" · ");
+      cmp += `<div class="cmp"><figure><img data-pic="${a.id}" alt="Avant"><figcaption>Avant</figcaption></figure><figure><img data-pic="${b.id}" alt="Après"><figcaption>Après</figcaption></figure></div><div class="cmps"><select id="pa" aria-label="Photo avant">${opts(a)}</select><select id="pb" aria-label="Photo après">${opts(b)}</select></div><p class="mute" style="margin:8px 0 0">${wks >= 1 ? `En ${wks} semaine${wks > 1 ? "s" : ""}` : "Même semaine"}${dl ? " : " + dl : ""}</p>`;
+    } else cmp += `<p class="mute">Encore ${2 - L.length} photo${L.length ? "" : "s"} ${picK === "face" ? "de face" : "de profil"} pour comparer avant / après.</p>`;
+    const months = {}; [...all].reverse().forEach(p => { const k = new Date(p.d).toLocaleDateString("fr-FR", { month: "long", year: "numeric" }); (months[k] = months[k] || []).push(p) });
+    cmp += `<div class="pgal">${Object.entries(months).map(([m, l]) => `<h3>${m}</h3><div class="pg">${l.map(p => `<button data-pv="${p.id}" aria-label="Voir la photo du ${fmtD(p.d)}"><img data-pic="${p.id}" alt=""><small>${p.k === "face" ? "Face" : "Profil"} · ${new Date(p.d).getDate()}</small></button>`).join("")}</div>`).join("")}</div>`;
+  }
+  const rem = ago == null ? `<p class="cal">Prends ta première photo aujourd’hui. Dans 2 mois, tu seras content de pouvoir comparer.</p>` : ago >= 28 ? `<p class="cal">Dernière photo il y a ${ago} jours : c’est le moment de ta photo du mois.</p>` : "";
+  return `<section class="cardc"><h2>Photos de progression <span>${all.length}</span></h2><p class="mute" style="margin-top:0">Une fois par mois, le matin, même endroit, même lumière, même distance. Elles restent dans l’appli sur ton iPhone (pas dans la sauvegarde).</p>${rem}<div class="inrow"><button class="btn" data-padd="face">+ De face</button><button class="btn sec" data-padd="profil">+ De profil</button></div>${cmp}</section>`;
+}
+
+/* ================= badges ================= */
+const BADGES = [
+  ["s1", "Première séance", "1", "Ta première séance validée.", s => [s.n, 1]],
+  ["s10", "10 séances", "10", "10 séances au compteur.", s => [s.n, 10]],
+  ["s25", "25 séances", "25", "25 séances : c’est devenu une habitude.", s => [s.n, 25]],
+  ["s50", "50 séances", "50", "50 séances. Respect.", s => [s.n, 50]],
+  ["s100", "100 séances", "100", "100 séances. Niveau machine.", s => [s.n, 100]],
+  ["w1", "Semaine parfaite", "3/3", "3 séances dans la même semaine.", s => [s.bestWeek, 3]],
+  ["w4", "4 semaines parfaites", "4×", "4 semaines d’affilée à 3 séances.", s => [s.streak, 4]],
+  ["t10", "10 tonnes", "10 t", "10 000 kg soulevés au total.", s => [s.ton, 10]],
+  ["t50", "50 tonnes", "50 t", "50 000 kg soulevés au total.", s => [s.ton, 50]],
+  ["t100", "100 tonnes", "100 t", "100 000 kg soulevés : le poids d’une baleine bleue.", s => [s.ton, 100]],
+  ["t250", "250 tonnes", "250 t", "250 000 kg soulevés au total.", s => [s.ton, 250]],
+  ["h10", "10 h de marche", "10 h", "10 heures de marche inclinée.", s => [s.walkH, 10]],
+  ["h50", "50 h de marche", "50 h", "50 heures de marche inclinée.", s => [s.walkH, 50]],
+  ["pu", "Traction sans aide", "0 kg", "Une vraie traction, sans aucune aide.", s => s.pu, s => `Aide actuelle : ${fmtN(curW("assisted-pullup"))} kg`],
+  ["dp", "Dip sans aide", "0 kg", "Un vrai dip, sans aucune aide.", s => s.dp, s => `Aide actuelle : ${fmtN(curW("assisted-dip"))} kg`],
+  ["pr10", "10 records", "PR", "10 records personnels battus.", s => [s.prs, 10]],
+  ["cy1", "Premier cycle", "6 sem", "Un cycle complet de 6 semaines, semaine allégée comprise.", s => [s.cyW, 6]],
+  ["day", "Journée parfaite", "4/4", "Les 4 habitudes cochées le même jour.", s => [s.perfect, 1]],
+  ["prot", "30 jours protéines", "30 j", "30 jours à environ 130 g de protéines.", s => [s.prot, 30]],
+  ["ws3", "−3 cm de taille", "−3", "3 cm de tour de taille en moins depuis ta première mesure.", s => [s.waistDown, 3]],
+  ["ph3", "3 mois en photos", "3", "Des photos de progression sur 3 mois différents.", s => [s.picM, 3]]
+];
+function bStats() {
+  const now = Date.now(), s = { n: S.hist.length }, wk = {};
+  S.hist.forEach(h => { const k = monday(h.d); wk[k] = (wk[k] || 0) + 1 });
+  s.bestWeek = Math.max(0, ...Object.values(wk));
+  let best = 0, run = 0, prev = null; Object.keys(wk).map(Number).sort((a, b) => a - b).forEach(k => { if (wk[k] >= 3) { run = run && prev != null && Math.round((k - prev) / (7 * DAY)) === 1 ? run + 1 : 1; best = Math.max(best, run) } else run = 0; prev = k }); s.streak = best;
+  s.ton = S.hist.reduce((a, h) => a + volOf(h), 0) / 1000;
+  s.walkH = (S.hist.reduce((a, h) => a + (h.cardio && h.cardio.done ? h.cardio.min : 0), 0) + S.extra.reduce((a, x) => a + x.min, 0)) / 60;
+  const aid = id => { const f = Math.max(1, num(S.ex[id] && S.ex[id].first, EX[id].start)); return S.hist.some(h => h.ex.some(x => x.id === id && x.s.some(p => p[0] <= 0 && p[1] >= 1))) ? [f, f] : [Math.min(f * .95, Math.max(0, f - curW(id))), f] };
+  s.pu = aid("assisted-pullup"); s.dp = aid("assisted-dip");
+  let prs = 0; const bb = {}; S.hist.forEach(h => { if (h.deload) return; h.ex.forEach(x => { const ex = EX[x.id]; if (!ex || !x.s.length || ex.type === "cardio") return; const v = Math.max(...x.s.map(p => score(ex, p[0], p[1]))); if (bb[x.id] != null && v > bb[x.id]) prs++; if (bb[x.id] == null || v > bb[x.id]) bb[x.id] = v }) }); s.prs = prs;
+  s.cyW = S.cycle0 ? Math.min(Math.max(0, Math.round((monday(now) - monday(S.cycle0)) / (7 * DAY))), Math.floor(S.hist.length / 3)) : 0;
+  const dv = Object.values(S.days); s.prot = dv.filter(d => d.p).length; s.perfect = dv.some(d => d.p && d.s && d.e && d.z) ? 1 : 0;
+  s.waistDown = S.waist.length ? Math.max(0, S.waist[0].cm - Math.min(...S.waist.map(w => w.cm))) : 0;
+  s.picM = new Set(S.pics.map(p => dkey(p.d).slice(0, 7))).size;
+  return s;
+}
+function checkBadges(quiet) { const st = bStats(), nw = []; BADGES.forEach(b => { const [v, t] = b[4](st); if (v >= t && !S.badges[b[0]]) { S.badges[b[0]] = Date.now(); nw.push(b); if (!quiet) addLog("Badge débloqué : " + b[1] + ".") } }); if (nw.length) save(); return nw }
+function bump() { const nb = checkBadges(); if (nb.length) { toast(`<span class="md on sm">${esc(nb[0][2])}</span><span><small>Nouveau badge</small><b>${esc(nb[0][1])}</b></span>`); cue("pr") } }
+function toast(html) { const t = $("#toast"); t.innerHTML = html; t.hidden = false; clearTimeout(toast.tm); toast.tm = setTimeout(() => { t.hidden = true }, 3500) }
+function badgesCard() {
+  const st = bStats(), n = BADGES.filter(b => S.badges[b[0]]).length, pr = b => { const [v, t] = b[4](st); return S.badges[b[0]] ? 2 + S.badges[b[0]] / 1e15 : Math.min(.99, v / t) };
+  const L = bAll ? BADGES : [...BADGES].sort((a, b) => pr(b) - pr(a)).slice(0, 6);
+  return `<section class="cardc"><h2>Badges <span>${n}/${BADGES.length}</span></h2><div class="bdg">${L.map(b => { const on = !!S.badges[b[0]], [v, t] = b[4](st); return `<button data-bd="${b[0]}" class="${on ? "on" : ""}" aria-label="${esc(b[1])}${on ? ", débloqué" : ""}"><span class="md${on ? " on" : ""}">${esc(b[2])}</span><small>${esc(b[1])}</small>${on ? "" : `<span class="mt"><i style="width:${Math.min(100, v / t * 100).toFixed(0)}%"></i></span>`}</button>` }).join("")}</div><button class="next" data-ball>${bAll ? "Réduire" : `Voir les ${BADGES.length} badges`}</button></section>`;
+}
+function badgeInfo(id) { const b = BADGES.find(x => x[0] === id); if (!b) return; const st = bStats(), [v, t] = b[4](st), on = S.badges[id]; ask(`<div style="text-align:center"><span class="md big${on ? " on" : ""}">${esc(b[2])}</span><h2 style="margin:12px 0 4px">${esc(b[1])}</h2><p class="mute" style="margin:0">${esc(b[3])}</p><p style="margin:12px 0 0;font-weight:800">${on ? "Débloqué le " + fmtD(on) : b[5] ? b[5](st) : `${fmtN(Math.min(v, t))} / ${t}`}</p></div>`, [["OK", "pri", () => { }]]) }
+
+/* ================= lancement ================= */
+function launchToday(force) {
+  if (!S.onb) return; if (S.cur) { view = "work"; return }
+  const t = dkey(Date.now()), y = dkey(Date.now() - DAY);
+  if (S.hist.some(h => dkey(h.d) === t)) return;
+  if (!force && S.hist.some(h => dkey(h.d) === y)) return;
+  start(nextSid());
+}
+
 /* ================= rendu ================= */
 let minis = [];
 function applyTheme() { const t = S.set.theme; document.documentElement.dataset.theme = t; const light = t === "light" || (t === "auto" && matchMedia("(prefers-color-scheme: light)").matches); const mt = document.querySelector('meta[name="theme-color"]'); if (mt) mt.content = light ? "#f3f2ee" : "#0a0b0e" }
@@ -385,7 +528,7 @@ function render() {
   const k = view === "work" ? S.cur.sid : (pick || nextSid()); document.body.style.cssText = sv(k);
   document.querySelectorAll("svg[data-anim]").forEach(s => { const id = s.dataset.anim; minis.push(player(s, id, EX[id].mp, EX[id].ms)) });
   ro.disconnect(); document.querySelectorAll(".fig svg").forEach(s => ro.observe(s));
-  wake(view === "work" && !!S.cur);
+  wake((view === "work" && !!S.cur) || !!G.k); loadPics($("#app"));
 }
 setInterval(() => { if (view === "work" && S.cur) { const el = $("#elapsed"); if (el) el.textContent = mmss((Date.now() - S.cur.start) / 1000) } }, 1000);
 
@@ -427,7 +570,7 @@ function finish(force) {
   if (prs.length) addLog("Record battu : " + prs.join(", ") + ".");
   if (!S.cycle0) S.cycle0 = c.start;
   S.hist.push(ent); if (S.hist.length > 400) S.hist = S.hist.slice(-400);
-  S.cur = null; pick = null; stopT(); autoAdapt(); save(); cue("finish"); if (prs.length) setTimeout(() => cue("pr"), 900); lastDone = { ent, prs, next }; view = "done"; render(); scrollTo(0, 0);
+  S.cur = null; pick = null; stopT(); autoAdapt(); const nb = checkBadges(); save(); cue("finish"); if (prs.length || nb.length) setTimeout(() => cue("pr"), 900); lastDone = { ent, prs, next, nb }; view = "done"; render(); scrollTo(0, 0);
 }
 function start(sid) { const dl = cycle().deload && S.hist.length > 0; S.cur = { sid, start: Date.now(), open: 0, deload: dl, items: sessEx(sid).map(id => mkItem(id, dl)) }; save(); view = "work"; render(); scrollTo(0, 0) }
 function nextInfo(c, i, j) { const it = c.items[i], ex = EX[it.id], s = it.sets[j + 1]; if (s && !s.done) return `Série ${j + 2} : ${ex.inc ? fmtN(s.w) + " kg × " : ""}${s.r} ${unitL(ex)}`; const n = c.items.findIndex((x, k) => k > i && !isDone(x)); return n >= 0 ? `Ensuite : ${EX[c.items[n].id].n}` : "Dernière série faite !" }
@@ -444,6 +587,17 @@ document.addEventListener("click", e => {
   if (d.pf) { const [k, s] = ij(d.pf); S.prof[k] = Math.max(0, Math.round((num(S.prof[k]) + Number(s)) * 10) / 10); save(); render(); return }
   if (d.lw) { const [id, s] = ij(d.lw), ex = EX[id]; setW(id, curW(id) + Number(s) * (ex.inc || 2.5)); save(); render(); return }
   if (d.sw) { const [id, s] = ij(d.sw), ex = EX[id]; setW(id, curW(id) + Number(s) * (ex.inc || 2.5)); save(); renderSheet(); return }
+  if (d.guide) { guideOpen(d.guide); return }
+  if ("gclose" in d) { gClose(); return }
+  if ("gtog" in d) { gToggle(); return }
+  if (d.gstep) { if (G.k) gStep(G.i + Number(d.gstep)); return }
+  if ("gstart" in d) { gClose(); if (S.cur) { view = "work"; render() } else start(pick || nextSid()); return }
+  if (d.bd) { badgeInfo(d.bd); return }
+  if ("ball" in d) { bAll = !bAll; render(); return }
+  if (d.pk) { picK = d.pk; picA = picB = null; render(); return }
+  if (d.padd) { picNew = d.padd; $("#pphoto").click(); return }
+  if (d.pv) { const p = S.pics.find(x => x.id === d.pv); if (!p) return; ask(`<img class="pbig" data-pic="${p.id}" alt="Photo du ${fmtD(p.d)}"><p class="mute" style="margin:10px 0 0;text-align:center">${p.k === "face" ? "De face" : "De profil"} · ${fmtD(p.d)}</p>`, [["Fermer", "pri", () => { }], ["Supprimer", "red", () => ask(`<h2>Supprimer cette photo ?</h2><p class="mute">Elle sera effacée de l’appli.</p>`, [["Annuler", "pri", () => { }], ["Supprimer", "red", () => { S.pics = S.pics.filter(x => x.id !== p.id); IDB.set("p:" + p.id, null); if (PU[p.id]) { URL.revokeObjectURL(PU[p.id]); delete PU[p.id] } save(); render() }]])]]); loadPics($("#dlg")); return }
+  if (d.launch) { S.set.launch = d.launch; save(); render(); return }
   if (d.ex) { openEx(d.ex, d.ctx || ""); return }
   if ("close" in d) { closeEx(); return }
   if (d.mode) { spMode = d.mode; renderSheet(); return }
@@ -454,14 +608,14 @@ document.addEventListener("click", e => {
   if (d.mphdel) { IDB.set("m:" + d.mphdel, null).then(() => showMyPhoto(d.mphdel)); return }
   if (d.view) { view = d.view === "home" && S.cur ? "work" : d.view; render(); scrollTo(0, 0); return }
   if (d.pick) { pick = d.pick; render(); return }
-  if (d.hab) { const k = dkey(Date.now()), o = S.days[k] || { p: false, s: false, e: false, z: false }; o[d.hab] = !o[d.hab]; S.days[k] = o; const ks = Object.keys(S.days).sort(); if (ks.length > 400) ks.slice(0, ks.length - 400).forEach(x => delete S.days[x]); save(); render(); return }
+  if (d.hab) { const k = dkey(Date.now()), o = S.days[k] || { p: false, s: false, e: false, z: false }; o[d.hab] = !o[d.hab]; S.days[k] = o; const ks = Object.keys(S.days).sort(); if (ks.length > 400) ks.slice(0, ks.length - 400).forEach(x => delete S.days[x]); save(); bump(); render(); return }
   if (d.start) { const k = d.start; if (S.cur && S.cur.sid !== k) { ask(`<h2>Séance ${S.cur.sid} en cours</h2><p class="mute">Tu veux l’abandonner pour commencer la séance ${k} ?</p>`, [["Reprendre la séance " + S.cur.sid, "pri", () => { view = "work"; render() }], ["Abandonner et commencer " + k, "red", () => start(k)]]); return } if (S.cur) { view = "work"; render(); scrollTo(0, 0) } else start(k); return }
   if (d.t) { if (d.t === "skip") stopT(); else { T.end = Math.max(Date.now(), T.end + (d.t === "plus" ? 15000 : -15000)); T.dur = Math.max(T.dur, (T.end - Date.now()) / 1000); T.beeped = false; tick() } return }
   if ("bw" in d) { const v = parseFloat(($("#bwv").value || "").replace(",", ".")); if (v > 30 && v < 250) { S.bw.push({ d: Date.now(), kg: Math.round(v * 10) / 10 }); S.prof.kg = Math.round(v * 10) / 10; S.bw = S.bw.slice(-300); autoAdapt(); save(); render() } else $("#bwv").focus(); return }
   if ("bwdel" in d) { S.bw.pop(); save(); render(); return }
-  if ("waist" in d) { const v = parseFloat(($("#wv").value || "").replace(",", ".")); if (v > 40 && v < 200) { S.waist.push({ d: Date.now(), cm: Math.round(v * 10) / 10 }); S.waist = S.waist.slice(-300); save(); render() } else $("#wv").focus(); return }
+  if ("waist" in d) { const v = parseFloat(($("#wv").value || "").replace(",", ".")); if (v > 40 && v < 200) { S.waist.push({ d: Date.now(), cm: Math.round(v * 10) / 10 }); S.waist = S.waist.slice(-300); save(); bump(); render() } else $("#wv").focus(); return }
   if ("wdel" in d) { S.waist.pop(); save(); render(); return }
-  if ("extra" in d) { const m = parseInt($("#xm").value, 10), p = parseFloat(($("#xp").value || "").replace(",", ".")); if (m > 0 && m < 300) { S.extra.push({ d: Date.now(), ...cleanCd({ min: m, pente: isFinite(p) ? p : S.cd.pente, vit: S.cd.vit }) }); S.extra = S.extra.slice(-400); save(); render() } return }
+  if ("extra" in d) { const m = parseInt($("#xm").value, 10), p = parseFloat(($("#xp").value || "").replace(",", ".")); if (m > 0 && m < 300) { S.extra.push({ d: Date.now(), ...cleanCd({ min: m, pente: isFinite(p) ? p : S.cd.pente, vit: S.cd.vit }) }); S.extra = S.extra.slice(-400); save(); bump(); render() } return }
   if (d.mplay) { if (S.set.ytIn) { const l = libItems(d.mplay); if (l.length) { unlockAudio(); P.playQueue(l, Math.floor(Math.random() * l.length), true); return } } if (radio(d.mplay)) return; mMsg = "Aucun son dans cette ambiance : ajoute un lien."; render(); return }
   if (d.fplay) { const l = libItems(d.fplay).filter(x => x.k === "file"); if (l.length) { unlockAudio(); P.playQueue(l, Math.floor(Math.random() * l.length), true) } return }
   if (d.lplay) { const it = S.music.lib.find(x => x.id === d.lplay); if (!it) return; if (it.k !== "file" && !S.set.ytIn) { if (it.k === "yt") location.href = mixUrl(it.v); else braveOpen([it]); return } const l = libItems(it.m).filter(x => S.set.ytIn || x.k === "file"); P.playQueue(l, l.indexOf(it), false); return }
@@ -508,6 +662,8 @@ document.addEventListener("input", e => { const t = e.target; if (t.id === "scru
 document.addEventListener("change", e => {
   const t = e.target;
   if (t.id === "cx") { chartEx = t.value; render(); return }
+  if (t.id === "pa") { picA = t.value; picB = picB || ($("#pb") || {}).value; render(); return }
+  if (t.id === "pb") { picB = t.value; picA = picA || ($("#pa") || {}).value; render(); return }
   if (t.id === "pfn") { S.prof.name = (t.value || "").trim().slice(0, 30) || "Mathys"; save(); return }
   if (t.dataset.pfi) { const v = parseFloat(t.value.replace(",", ".")); if (v > 0) S.prof[t.dataset.pfi] = Math.round(v * 10) / 10; save(); render(); return }
   if (t.dataset.lwi) { const v = parseFloat(t.value.replace(",", ".")); if (v >= 0) setW(t.dataset.lwi, v); save(); render(); return }
@@ -517,8 +673,9 @@ document.addEventListener("change", e => {
   if (t.dataset.cdi) { const [i, f] = ij(t.dataset.cdi), k = S.cur.items[+i].cardio, v = parseFloat(t.value.replace(",", ".")); if (isFinite(v)) { k[f] = v; Object.assign(k, cleanCd(k)) } save(); render() }
 });
 document.addEventListener("focusin", e => { if (e.target.matches && e.target.matches(".stp input")) e.target.select() });
-document.addEventListener("keydown", e => { if (e.key === "Escape" && exOpen) closeEx() });
-document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { if (T.end) tick(); if (view === "home" && !exOpen) render(); wake(view === "work" && !!S.cur) } });
+document.addEventListener("keydown", e => { if (e.key === "Escape") { if (G.k) gClose(); else if (exOpen) closeEx() } });
+$("#pphoto").addEventListener("change", async e => { const f = e.target.files && e.target.files[0]; e.target.value = ""; if (!f) return; try { const blob = await shrink(f, 1400); if (!blob) return; const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6); await IDB.set("p:" + id, blob); S.pics.push({ id, d: Date.now(), k: picNew }); picK = picNew; picB = null; save(); bump(); render() } catch (err) { ask(`<h2>Photo illisible</h2><p class="mute">Réessaie avec une autre photo.</p>`, [["OK", "pri", () => { }]]) } });
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { if (T.end) tick(); if (G.k) gTick(); if (view === "home" && !exOpen && !G.k) render(); wake((view === "work" && !!S.cur) || !!G.k) } });
 
 /* ================= lecteur ================= */
 P.init({ onChange: refreshNP, getFile: k => AUD.get(k), onTitle: (it, title) => { const x = S.music.lib.find(z => z.id === it.id); if (x && /^(Son YouTube|Playlist YouTube|Ma playlist)$/.test(x.t)) { const m = title.match(/^(.+?)\s+[-–—]\s+(.+)$/); if (m) { x.a = m[1].slice(0, 80); x.t = m[2].replace(/\s*[\(\[].*?(clip|video|vidéo|audio|lyric).*?[\)\]]\s*/ig, " ").trim().slice(0, 120) } else x.t = title.slice(0, 120); it.t = x.t; it.a = x.a; save(); if (view === "music") render(); refreshNP() } } });
@@ -528,6 +685,12 @@ document.addEventListener("input", e => { if (e.target.id === "yl") mDraft = e.t
 /* ================= démarrage ================= */
 $("#mk0").innerHTML = MARK;
 view = S.cur ? "work" : "home";
+checkBadges(true);
+const HS = location.hash.slice(1);
+if (HS === "go") launchToday(true); else if (!HS && S.set.launch === "today") launchToday(false);
 render();
+if (HS === "warm" || HS === "stretch") guideOpen(HS);
+addEventListener("hashchange", () => { const h = location.hash.slice(1); if (h === "go") { launchToday(true); render() } else if (h === "warm" || h === "stretch") guideOpen(h); if (h) try { history.replaceState(null, "", location.pathname + location.search) } catch (e) { } });
+if (HS) try { history.replaceState(null, "", location.pathname + location.search) } catch (e) { }
 setTimeout(() => { $("#splash").classList.add("out"); setTimeout(() => $("#splash").remove(), 500) }, 750);
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => { });
