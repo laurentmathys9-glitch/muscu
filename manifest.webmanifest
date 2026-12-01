@@ -1,13 +1,13 @@
 {
-  "name": "Muscu — mon programme",
-  "short_name": "Muscu",
-  "description": "Programme de musculation adaptatif : 3 séances Basic-Fit + marche inclinée.",
+  "name": "TRACÉ — muscu",
+  "short_name": "TRACÉ",
+  "description": "Ton programme de musculation adaptatif : 3 séances Basic-Fit + marche inclinée.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0b0d11",
-  "theme_color": "#0b0d11",
+  "background_color": "#0a0b0e",
+  "theme_color": "#0a0b0e",
   "lang": "fr",
   "icons": [
     {

@@ -1,0 +1,214 @@
+// Personnage animé : vue de profil (ou de face/dos) qui réalise le mouvement en continu.
+// Les muscles qui travaillent s'allument en rouge (principal) et orange (secondaire).
+const L = { torso: 50, ua: 28, fa: 25, th: 38, sh: 36, foot: 12 };
+const rad = d => d * Math.PI / 180;
+const dn = a => [Math.sin(rad(a)), Math.cos(rad(a))];          // angle "vers le bas" : 0 = bas, 90 = avant, 180 = haut
+const up = t => [Math.sin(rad(t)), -Math.cos(rad(t))];          // torse : 0 = vertical, + = penché en avant
+const add = (p, v, k = 1) => [p[0] + v[0] * k, p[1] + v[1] * k];
+const f = n => Math.round(n * 10) / 10;
+
+const P = {};      // poses par exercice : [départ, arrivée]
+const SIT = { hip: [92, 124], t: -6, th: 88, sh: -4, ft: 0 };
+const STAND = { anc: "ankle", ax: 112, ay: 182, th: 0, sh: 0, t: 2, ft: 0 };
+
+P["leg-press"] = { props: { recline: [92, 136, -55], floor: 1, sled: 1 }, a: { hip: [84, 136], t: -55, th: 152, sh: 82, ft: 60, ua: 15, fa: 70 }, b: { hip: [84, 136], t: -55, th: 128, sh: 126, ft: 40, ua: 15, fa: 70 } };
+P["chest-press"] = { props: { seat: 1, back: 1, handle: 1, floor: 1 }, a: { ...SIT, ua: -50, fa: 88 }, b: { ...SIT, ua: 84, fa: 88 } };
+P["shoulder-press"] = { props: { seat: 1, back: 1, handle: 1, floor: 1 }, a: { ...SIT, t: -4, ua: 25, fa: 172 }, b: { ...SIT, t: -4, ua: 170, fa: 174 } };
+P["leg-ext"] = { props: { seat: 1, back: 1, roller: 1, floor: 1 }, a: { ...SIT, t: -12, sh: 4, ua: 8, fa: 30 }, b: { ...SIT, t: -12, sh: 86, ft: 80, ua: 8, fa: 30 } };
+P["leg-curl"] = { props: { seat: 1, back: 1, rollerTop: 1, floor: 1 }, a: { ...SIT, t: -14, sh: 82, ft: 80, ua: 8, fa: 30 }, b: { ...SIT, t: -14, sh: -18, ft: 0, ua: 8, fa: 30 } };
+P["triceps-dip"] = { props: { seat: 1, back: 1, handle: 1, floor: 1 }, a: { ...SIT, ua: -62, fa: 40 }, b: { ...SIT, ua: -6, fa: -2 } };
+P["assisted-dip"] = { props: { dipbars: 1, kneepad: 1 }, a: { anc: "hand", hx: 120, hy: 104, t: 12, ua: -98, fa: 30, th: 8, sh: -92, ft: 0 }, b: { anc: "hand", hx: 120, hy: 104, t: 4, ua: -4, fa: -2, th: 8, sh: -92, ft: 0 } };
+P["assisted-pullup"] = { props: { pullbar: 1, kneepad: 1 }, a: { anc: "hand", hx: 118, hy: 46, t: -2, ua: 178, fa: 179, th: 6, sh: -92, ft: 0 }, b: { anc: "hand", hx: 118, hy: 46, t: -8, ua: -28, fa: 172, th: 10, sh: -92, ft: 0 } };
+P["lat-pulldown"] = { props: { seat: 1, thighpad: 1, cableTop: 1, bar: 1, floor: 1 }, a: { ...SIT, t: -12, ua: 172, fa: 176 }, b: { ...SIT, t: -16, ua: -22, fa: 152 } };
+P["pulldown-close"] = { props: { seat: 1, thighpad: 1, cableTop: 1, handle: 1, floor: 1 }, a: { ...SIT, t: -14, ua: 170, fa: 174 }, b: { ...SIT, t: -18, ua: -28, fa: 140 } };
+P["seated-row"] = { props: { seat: 1, chestpad: 1, handle: 1, floor: 1 }, a: { ...SIT, t: 6, ua: 86, fa: 88 }, b: { ...SIT, t: 0, ua: -58, fa: 84 } };
+P["biceps-machine"] = { props: { seat: 1, preacher: 1, handle: 1, floor: 1 }, a: { ...SIT, t: 14, ua: 52, fa: 62 }, b: { ...SIT, t: 14, ua: 52, fa: 186 } };
+P["triceps-ext"] = { props: { seat: 1, back: 1, preacher: 1, handle: 1, floor: 1 }, a: { ...SIT, t: 0, ua: 58, fa: 178 }, b: { ...SIT, t: 0, ua: 58, fa: 64 } };
+P["hammer-rope"] = { props: { floor: 1, cableLow: 1, rope: 1 }, a: { ...STAND, ua: -4, fa: 4 }, b: { ...STAND, ua: -8, fa: 160 } };
+P["triceps-rope"] = { props: { floor: 1, cableHigh: 1, rope: 1 }, a: { ...STAND, t: 10, ua: -6, fa: 150 }, b: { ...STAND, t: 10, ua: -6, fa: 6 } };
+P["crunch-machine"] = { props: { seat: 1, handle: 1, floor: 1 }, a: { ...SIT, t: -6, rel: 1, ua: 32, fa: 160 }, b: { ...SIT, t: 34, rel: 1, ua: 32, fa: 160 } };
+P["rope-crunch"] = { props: { floor: 1, cableHigh: 1, rope: 1 }, a: { hip: [104, 142], t: 10, th: 0, sh: -92, ft: 0, rel: 1, ua: 150, fa: 20 }, b: { hip: [104, 142], t: 70, th: 0, sh: -92, ft: 0, rel: 1, ua: 150, fa: 20 } };
+P["leg-raise"] = { props: { captain: 1 }, a: { hip: [104, 112], t: 0, ua: 2, fa: 90, th: 2, sh: 2, ft: -60 }, b: { hip: [104, 112], t: -4, ua: 2, fa: 90, th: 104, sh: 18, ft: 10 } };
+P["hack-squat"] = { props: { floor: 1, hackpad: 1 }, a: { ...STAND, t: -12, th: -6, sh: -6, ua: -12, fa: 168 }, b: { ...STAND, t: -4, th: 82, sh: -38, ua: -12, fa: 168 } };
+P["smith-squat"] = { props: { floor: 1, smith: 1 }, a: { ...STAND, t: 4, th: -2, sh: -2, ua: -40, fa: 150 }, b: { ...STAND, t: 30, th: 84, sh: -34, ua: -40, fa: 150 } };
+P["incline-press"] = { props: { bench: 1, smithBar: 1, floor: 1 }, a: { hip: [96, 132], t: -58, th: 80, sh: -2, ft: 0, ua: -10, fa: 150 }, b: { hip: [96, 132], t: -58, th: 80, sh: -2, ft: 0, ua: 140, fa: 142 } };
+P["calf-raise"] = { props: { floor: 1, step: 1, shoulderpad: 1 }, a: { anc: "toe", tx: 120, ty: 170, th: 0, sh: 0, t: 0, ft: 24, ua: -12, fa: 170 }, b: { anc: "toe", tx: 120, ty: 170, th: 0, sh: 0, t: 0, ft: -40, ua: -12, fa: 170 } };
+P["plank"] = { props: { floor: 1, mat: 1 }, iso: 1, a: { hip: [112, 153], t: 95, ua: 0, fa: 92, th: -76, sh: -76, ft: -90 }, b: { hip: [112, 150], t: 94, ua: 0, fa: 92, th: -75, sh: -75, ft: -90 } };
+P["side-plank"] = { props: { floor: 1, mat: 1 }, iso: 1, a: { hip: [112, 160], t: 72, ua: 2, fa: 92, th: -108, sh: -108, ft: -110 }, b: { hip: [112, 157], t: 72, ua: 2, fa: 92, th: -106, sh: -106, ft: -110 } };
+P["cardio"] = { props: { treadmill: 1 }, walk: 1, a: { hip: [116, 98], t: 4, th: 24, sh: 4, ft: 12, th2: -22, sh2: -36, ft2: -20, ua: -22, fa: 4, ua2: 24, fa2: 50 }, b: { hip: [116, 98], t: 4, th: -22, sh: -36, ft: -20, th2: 24, sh2: 4, ft2: 12, ua: 24, fa: 50, ua2: -22, fa2: 4 } };
+// vue de face / de dos
+P["lat-raise"] = { view: "front", props: { floor: 1, cableSide: 1 }, a: { stand: 1, aR: 10, aL: 8, fsR: 1, fsL: 1, one: 1 }, b: { stand: 1, aR: 88, aL: 8, fsR: 1, fsL: 1, one: 1 } };
+P["pec-deck"] = { view: "front", props: { seatF: 1 }, a: { stand: 0, aR: 86, aL: 86, fsR: 1, fsL: 1, bend: 30 }, b: { stand: 0, aR: 88, aL: 88, fsR: .28, fsL: .28, bend: 30 } };
+P["rear-delt"] = { view: "back", props: { seatF: 1 }, a: { stand: 0, aR: 88, aL: 88, fsR: .28, fsL: .28, bend: 8 }, b: { stand: 0, aR: 88, aL: 88, fsR: 1, fsL: 1, bend: 8 } };
+
+const TEMPO = { def: [1.0, 0.5, 2.4, 0.4], walk: [0.55, 0, 0.55, 0], iso: [1.6, 0.2, 1.6, 0.2] };
+
+function lerp(a, b, k) { const o = {}; for (const key in a) { const x = a[key], y = b[key]; o[key] = Array.isArray(x) ? [x[0] + (y[0] - x[0]) * k, x[1] + (y[1] - x[1]) * k] : (typeof x === "number" && typeof y === "number" ? x + (y - x) * k : x) } return o }
+const ease = k => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+
+function solve(p) {
+  const ua = (p.rel ? p.t : 0) + p.ua, fa = (p.rel ? p.t : 0) + p.fa;
+  const ua2 = p.ua2 != null ? p.ua2 : ua, fa2 = p.fa2 != null ? p.fa2 : fa;
+  const th2 = p.th2 != null ? p.th2 : p.th, sh2 = p.sh2 != null ? p.sh2 : p.sh, ft2 = p.ft2 != null ? p.ft2 : p.ft;
+  let hip, sho;
+  if (p.anc === "hand") { sho = add(add([p.hx, p.hy], dn(fa), -L.fa), dn(ua), -L.ua); hip = add(sho, up(p.t), -L.torso) }
+  else if (p.anc === "ankle") { hip = add(add([p.ax, p.ay - 4], dn(p.sh), -L.sh), dn(p.th), -L.th) }
+  else if (p.anc === "toe") { const fv = [Math.cos(rad(p.ft)), -Math.sin(rad(p.ft))]; const ank = add([p.tx, p.ty], fv, -L.foot); hip = add(add(ank, dn(p.sh), -L.sh), dn(p.th), -L.th) }
+  else hip = p.hip;
+  sho = sho || add(hip, up(p.t), L.torso);
+  const leg = (th, sh, ft) => { const k = add(hip, dn(th), L.th), a = add(k, dn(sh), L.sh), t = add(a, [Math.cos(rad(ft)), -Math.sin(rad(ft))], L.foot); return { k, a, t } };
+  const arm = (u, fo) => { const e = add(sho, dn(u), L.ua), w = add(e, dn(fo), L.fa); return { e, w } };
+  return { hip, sho, t: p.t, head: add(add(sho, up(p.t), 19), [Math.cos(rad(p.t)), Math.sin(rad(p.t))], 2), neck: add(sho, up(p.t), 7), A: arm(ua, fa), A2: arm(ua2, fa2), G: leg(p.th, p.sh, p.ft), G2: leg(th2, sh2, ft2) };
+}
+
+// --------- dessin ---------
+const C = { base: "url(#gBody)", far: "url(#gFar)", p: "#ff4d2e", s: "#ffa53a", prop: "#3b4452", prop2: "#556070", line: "#0b0d11" };
+function seg(a, b, w, col, cls = "") { return `<line x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}" stroke="${col}" stroke-width="${w}" stroke-linecap="round" class="${cls}"/>` }
+const OUT = "rgba(4,6,9,.6)";
+function limb(a, b, w, col) { return seg(a, b, w + 3, OUT) + seg(a, b, w, col) }
+function half(a, b, w, col, side) { const d = [b[0] - a[0], b[1] - a[1]], l = Math.hypot(d[0], d[1]) || 1, n = [d[1] / l * side, -d[0] / l * side], o = w / 4; return seg(add(a, n, o), add(b, n, o), w / 2, col, "glow") }
+function zone(mp, ms, ...keys) { return keys.some(k => mp.includes(k)) ? C.p : keys.some(k => ms.includes(k)) ? C.s : null }
+
+function drawSide(j, mp, ms, far) {
+  let s = "";
+  const limbCol = far ? C.far : C.base;
+  // jambe lointaine / bras lointain
+  const legSvg = (G, isFar) => {
+    const col = isFar ? C.far : C.base; let o = limb(j.hip, G.k, 15, col) + limb(G.k, G.a, 12, col) + limb(G.a, G.t, 6, col);
+    const q = zone(mp, ms, "quads"), h = zone(mp, ms, "hamstrings"), c = zone(mp, ms, "calves");
+    if (!isFar || true) { if (q) o += half(j.hip, G.k, 15, q, 1); if (h) o += half(j.hip, G.k, 15, h, -1); if (c) o += half(G.k, G.a, 12, c, -1) }
+    return o
+  };
+  const armSvg = (A, isFar) => {
+    const col = isFar ? C.far : C.base; let o = limb(j.sho, A.e, 11, col) + limb(A.e, A.w, 9, col) + `<circle cx="${f(A.w[0])}" cy="${f(A.w[1])}" r="4.6" fill="${col}" stroke="${OUT}" stroke-width="1.5"/>`;
+    const b = zone(mp, ms, "biceps"), tr = zone(mp, ms, "triceps"), fo = zone(mp, ms, "forearms");
+    if (b) o += half(j.sho, A.e, 11, b, 1); if (tr) o += half(j.sho, A.e, 11, tr, -1); if (fo) o += seg(A.e, A.w, 7, fo, "glow");
+    return o
+  };
+  s += `<g opacity=".78">${legSvg(j.G2, true)}${armSvg(j.A2, true)}</g>`;
+  // fessiers
+  const n = [Math.cos(rad(j.t)), Math.sin(rad(j.t))], u = up(j.t);
+  const gl = zone(mp, ms, "glutes");
+  s += `<circle cx="${f(j.hip[0] - n[0] * 7)}" cy="${f(j.hip[1] - n[1] * 7)}" r="10.5" fill="${C.base}"/>`;
+  if (gl) s += `<circle class="glow" cx="${f(j.hip[0] - n[0] * 8)}" cy="${f(j.hip[1] - n[1] * 8)}" r="7.5" fill="${gl}"/>`;
+  // torse en 4 zones
+  const M = add(j.hip, u, L.torso * .5), S = j.sho, H = j.hip;
+  const poly = (pts, col) => `<path d="M${pts.map(p => f(p[0]) + " " + f(p[1])).join("L")}Z" fill="${col}" stroke="${OUT}" stroke-width="8" stroke-linejoin="round"/><path d="M${pts.map(p => f(p[0]) + " " + f(p[1])).join("L")}Z" fill="${col}" stroke="${col}" stroke-width="5" stroke-linejoin="round"/>`;
+  s += poly([add(S, n, 13), add(M, n, 11.5), add(H, n, 11), add(H, n, -12), add(M, n, -11), add(S, n, -12)], C.base);
+  const zc = zone(mp, ms, "chest"), za = zone(mp, ms, "abs"), zo = zone(mp, ms, "obliques"), zb = zone(mp, ms, "lats", "midback", "traps"), zl = zone(mp, ms, "lowerback");
+  const zpoly = (pts, col) => `<path class="glow" d="M${pts.map(p => f(p[0]) + " " + f(p[1])).join("L")}Z" fill="${col}" stroke="${col}" stroke-width="2.5" stroke-linejoin="round"/>`;
+  if (zc) s += zpoly([add(add(S, n, 11), u, -3), add(add(M, n, 9.5), u, 6), add(add(M, [0, 0]), u, 6), add(S, u, -3)], zc);
+  if (za) s += zpoly([add(add(M, n, 9.5), u, 3), add(add(H, n, 9), u, 3), add(add(H, n, 2), u, 3), add(add(M, n, 2), u, 3)], za);
+  if (zo) s += zpoly([add(add(M, n, 1.5), u, 2), add(add(H, n, 1.5), u, 4), add(add(H, n, -4), u, 4), add(add(M, n, -4), u, 2)], zo);
+  if (zb) s += zpoly([add(add(S, n, -10), u, -3), add(add(M, n, -9.5), u, 2), add(add(M, n, -2), u, 2), add(add(S, n, -2), u, -3)], zb);
+  if (zl) s += zpoly([add(add(M, n, -9.5), u, 1), add(add(H, n, -10), u, 5), add(add(H, n, -3), u, 5), add(add(M, n, -3), u, 1)], zl);
+  // tête
+  s += limb(j.sho, j.neck, 8, C.base) + `<circle cx="${f(j.head[0])}" cy="${f(j.head[1])}" r="10" fill="${C.base}" stroke="${OUT}" stroke-width="1.5"/>`;
+  // jambe proche
+  s += legSvg(j.G, false);
+  // épaule + bras proche
+  const dl = zone(mp, ms, "delt-front", "delt-side", "delt-rear");
+  s += `<circle cx="${f(S[0])}" cy="${f(S[1] + 1)}" r="8.2" fill="${C.base}" stroke="${OUT}" stroke-width="1.5"/>`;
+  if (dl) s += `<circle class="glow" cx="${f(S[0])}" cy="${f(S[1] + 1)}" r="6.4" fill="${dl}"/>`;
+  s += armSvg(j.A, false);
+  return s;
+}
+
+function drawFront(p, mp, ms, back) {
+  const cx = 120, sy = p.stand ? 62 : 84, hy = sy + 48;
+  let s = "";
+  const col = C.base;
+  // jambes
+  if (p.stand) { s += seg([cx - 9, hy], [cx - 11, hy + 72], 14, col) + seg([cx + 9, hy], [cx + 11, hy + 72], 14, col); const q = zone(mp, ms, back ? "hamstrings" : "quads"); if (q) s += seg([cx - 9, hy + 4], [cx - 10, hy + 34], 9, q, "glow") + seg([cx + 9, hy + 4], [cx + 10, hy + 34], 9, q, "glow") }
+  else { s += seg([cx - 11, hy + 2], [cx - 14, hy + 26], 15, col) + seg([cx + 11, hy + 2], [cx + 14, hy + 26], 15, col) + seg([cx - 14, hy + 26], [cx - 15, hy + 60], 11, col) + seg([cx + 14, hy + 26], [cx + 15, hy + 60], 11, col) }
+  // bras (derrière le torse si raccourcis vers l'avant)
+  const arm = (side, a, fs) => {
+    const sh = [cx + side * 17, sy + 3], d = [Math.sin(rad(a)) * side, Math.cos(rad(a))];
+    const e = add(sh, d, L.ua * fs), b = rad(p.bend || 0), d2 = [Math.sin(rad(a) - b * Math.sign(1)) * side, Math.cos(rad(a) - b)];
+    const w = add(e, d2, L.fa * fs);
+    let o = limb(sh, e, 11, col) + limb(e, w, 9, col) + `<circle cx="${f(w[0])}" cy="${f(w[1])}" r="4.8" fill="${col}"/>`;
+    const bz = zone(mp, ms, back ? "triceps" : "biceps"); if (bz && fs > .5) o += seg(sh, e, 6, bz, "glow");
+    return { o, w };
+  };
+  const R = arm(1, p.aR, p.fsR), Lf = arm(-1, p.aL, p.fsL);
+  const behind = p.fsR < .6;
+  if (behind) s += R.o + Lf.o;
+  // torse
+  s += `<path d="M${cx - 21} ${sy}Q${cx} ${sy - 7} ${cx + 21} ${sy}L${cx + 15} ${hy - 6}Q${cx} ${hy + 4} ${cx - 15} ${hy - 6}Z" fill="${col}"/>`;
+  if (!back) {
+    const zc = zone(mp, ms, "chest"); if (zc) s += `<path class="glow" d="M${cx - 2} ${sy + 3}L${cx - 17} ${sy + 3}Q${cx - 19} ${sy + 16} ${cx - 2} ${sy + 19}Z M${cx + 2} ${sy + 3}L${cx + 17} ${sy + 3}Q${cx + 19} ${sy + 16} ${cx + 2} ${sy + 19}Z" fill="${zc}"/>`;
+    const za = zone(mp, ms, "abs"); if (za) s += `<rect class="glow" x="${cx - 6}" y="${sy + 22}" width="12" height="${hy - sy - 28}" rx="3" fill="${za}"/>`;
+  } else {
+    const zt = zone(mp, ms, "traps"); if (zt) s += `<path class="glow" d="M${cx - 14} ${sy - 1}L${cx} ${sy - 6}L${cx + 14} ${sy - 1}L${cx} ${sy + 14}Z" fill="${zt}"/>`;
+    const zb = zone(mp, ms, "midback", "lats"); if (zb) s += `<path class="glow" d="M${cx - 13} ${sy + 6}L${cx + 13} ${sy + 6}L${cx + 9} ${sy + 26}L${cx - 9} ${sy + 26}Z" fill="${zb}"/>`;
+  }
+  s += seg([cx, sy - 4], [cx, sy - 11], 9, col) + `<circle cx="${cx}" cy="${sy - 20}" r="10.5" fill="${col}"/>`;
+  const dl = zone(mp, ms, "delt-side", back ? "delt-rear" : "delt-front", "delt-rear");
+  s += `<circle cx="${cx - 18}" cy="${sy + 3}" r="8" fill="${col}"/><circle cx="${cx + 18}" cy="${sy + 3}" r="8" fill="${col}"/>`;
+  if (dl) s += `<circle class="glow" cx="${cx - 18}" cy="${sy + 3}" r="6.2" fill="${dl}"/><circle class="glow" cx="${cx + 18}" cy="${sy + 3}" r="6.2" fill="${dl}"/>`;
+  if (!behind) s += R.o + Lf.o;
+  return { s, R: R.w, Lw: Lf.w, cx, sy, hy };
+}
+
+function props(def, j, fr) {
+  const pr = def.props || {}; let s = "", top = "";
+  const P1 = C.prop, P2 = C.prop2;
+  if (pr.floor) s += `<rect x="0" y="184" width="240" height="16" fill="${P1}" opacity=".55"/>`;
+  if (pr.mat) s += `<rect x="40" y="181" width="160" height="5" rx="2" fill="${P2}"/>`;
+  if (fr) {
+    if (pr.seatF) s += `<rect x="${fr.cx - 30}" y="${fr.hy + 2}" width="60" height="9" rx="4" fill="${P2}"/><rect x="${fr.cx - 4}" y="${fr.hy + 10}" width="8" height="64" fill="${P1}"/>`;
+    if (pr.cableSide) { s += `<rect x="196" y="20" width="12" height="166" rx="3" fill="${P1}"/><circle cx="196" cy="176" r="5" fill="${P2}"/>`; top += `<line x1="196" y1="176" x2="${f(fr.R[0])}" y2="${f(fr.R[1])}" stroke="#9aa3ae" stroke-width="1.4"/>` }
+    return { s, top };
+  }
+  const H = j.hip, w = j.A.w;
+  if (pr.seat) s += `<rect x="${H[0] - 20}" y="${H[1] + 8}" width="44" height="8" rx="4" fill="${P2}"/><rect x="${H[0] - 2}" y="${H[1] + 16}" width="8" height="${180 - H[1] - 16}" fill="${P1}"/>`;
+  if (pr.back) { const n = [Math.cos(rad(j.t)), Math.sin(rad(j.t))], b0 = add(H, n, -16), b1 = add(add(H, up(j.t), 54), n, -16); s += seg(b0, b1, 8, P2) }
+  if (pr.recline) { const [x, y, t] = pr.recline, n = [Math.cos(rad(t)), Math.sin(rad(t))]; s += seg(add([x, y], n, -15), add(add([x, y], up(t), 62), n, -15), 9, P2) + `<rect x="${x - 26}" y="${y + 8}" width="40" height="8" rx="4" fill="${P2}"/><rect x="${x - 10}" y="${y + 16}" width="8" height="${178 - y - 16}" fill="${P1}"/>` }
+  if (pr.sled) { const a = j.G.a, t = j.G.t, d = [Math.cos(rad(-35)), -Math.sin(rad(-35))]; s += `<line x1="120" y1="190" x2="236" y2="30" stroke="${P1}" stroke-width="6"/>`; const m = [(a[0] + t[0]) / 2, (a[1] + t[1]) / 2], pd = [0.57, 0.82]; top += seg(add(m, pd, -18), add(m, pd, 18), 7, P2) + seg(add(m, [0.82, -0.57], 6), add(add(m, [0.82, -0.57], 6), [0.82, -0.57], 26), 10, P1) }
+  if (pr.handle) top += `<rect x="${f(w[0] - 5)}" y="${f(w[1] - 3)}" width="10" height="6" rx="3" fill="${P2}" stroke="#7d8896" stroke-width="1"/>`;
+  if (pr.roller) { const a = j.G.a; top += `<circle cx="${f(a[0] + 3)}" cy="${f(a[1] - 3)}" r="5.5" fill="${P2}" stroke="#7d8896"/>` }
+  if (pr.rollerTop) { const a = j.G.a; top += `<circle cx="${f(a[0] - 4)}" cy="${f(a[1] - 6)}" r="5.5" fill="${P2}" stroke="#7d8896"/>` }
+  if (pr.thighpad) { const k = j.G.k; top += `<circle cx="${f(k[0] - 8)}" cy="${f(k[1] - 10)}" r="5.5" fill="${P2}" stroke="#7d8896"/>` }
+  if (pr.chestpad) { const n = [Math.cos(rad(j.t)), Math.sin(rad(j.t))]; s += seg(add(add(H, n, 18), up(j.t), 18), add(add(H, n, 18), up(j.t), 46), 8, P2) + seg(add(add(H, n, 22), up(j.t), 26), [H[0] + 22, 184], 6, P1) }
+  if (pr.preacher) { const sh = j.sho, e = j.A.e, d = [e[0] - sh[0], e[1] - sh[1]], l = Math.hypot(...d), n = [d[1] / l, -d[0] / l]; s += seg(add(sh, n, -7), add(e, n, -7), 7, P2) + seg(add(e, n, -10), [e[0] - 4, 184], 6, P1) }
+  if (pr.cableTop) { s += `<rect x="${f(w[0] - 4)}" y="0" width="8" height="10" fill="${P1}"/><circle cx="${f(w[0])}" cy="10" r="4" fill="${P2}"/>`; top += `<line x1="${f(w[0])}" y1="10" x2="${f(w[0])}" y2="${f(w[1])}" stroke="#9aa3ae" stroke-width="1.4"/>` }
+  if (pr.bar) top += seg([w[0] - 3, w[1]], [w[0] + 3, w[1]], 5, "#9aa3ae") + `<circle cx="${f(w[0])}" cy="${f(w[1])}" r="3" fill="${P2}"/>`;
+  if (pr.cableLow) { s += `<rect x="186" y="40" width="12" height="146" rx="3" fill="${P1}"/><circle cx="186" cy="176" r="5" fill="${P2}"/>`; top += `<line x1="186" y1="176" x2="${f(w[0])}" y2="${f(w[1])}" stroke="#9aa3ae" stroke-width="1.4"/>` }
+  if (pr.cableHigh) { s += `<rect x="186" y="6" width="12" height="178" rx="3" fill="${P1}"/><circle cx="186" cy="16" r="5" fill="${P2}"/>`; top += `<line x1="186" y1="16" x2="${f(w[0])}" y2="${f(w[1])}" stroke="#9aa3ae" stroke-width="1.4"/>` }
+  if (pr.rope) top += `<circle cx="${f(w[0])}" cy="${f(w[1])}" r="3.2" fill="#c9a36b"/>`;
+  if (pr.pullbar || pr.dipbars) { const hx = def.a.hx, hy = def.a.hy; s += `<rect x="${hx + 22}" y="6" width="12" height="180" rx="3" fill="${P1}"/>` + seg([hx - 6, hy], [hx + 28, hy], 7, P2) }
+  if (pr.kneepad) { const k = j.G.k; s += seg([k[0] - 26, k[1] + 7], [k[0] + 8, k[1] + 7], 8, P2) + `<line x1="${f(k[0] - 6)}" y1="${f(k[1] + 11)}" x2="${f(k[0] - 6)}" y2="184" stroke="${P1}" stroke-width="6"/>` }
+  if (pr.captain) { const n = [Math.cos(rad(j.t)), Math.sin(rad(j.t))]; s += seg(add(H, n, -15), add(add(H, up(j.t), 58), n, -15), 9, P2) + `<rect x="${f(H[0] - 22)}" y="20" width="9" height="166" fill="${P1}"/>`; top += seg([j.A.e[0] - 4, j.A.e[1] + 7], [j.A.w[0] + 6, j.A.w[1] + 7], 7, P2) }
+  if (pr.hackpad) { const n = [Math.cos(rad(j.t)), Math.sin(rad(j.t))]; s += seg(add(H, n, -14), add(add(H, up(j.t), 52), n, -14), 9, P2) }
+  if (pr.smith) { s += `<rect x="70" y="4" width="6" height="182" fill="${P1}"/><rect x="164" y="4" width="6" height="182" fill="${P1}"/>`; const sh = j.sho; top += seg([sh[0] - 14, sh[1] - 3], [sh[0] + 6, sh[1] - 3], 5, "#9aa3ae") + `<circle cx="${f(sh[0] - 4)}" cy="${f(sh[1] - 3)}" r="10" fill="none" stroke="${P2}" stroke-width="4"/>` }
+  if (pr.bench) { const t = -58, n = [Math.cos(rad(t)), Math.sin(rad(t))]; s += seg(add(H, n, -14), add(add(H, up(t), 60), n, -14), 9, P2) + `<rect x="${H[0] - 30}" y="${H[1] + 8}" width="44" height="8" rx="4" fill="${P2}"/><rect x="${H[0] - 14}" y="${H[1] + 16}" width="8" height="${168 - H[1]}" fill="${P1}"/>` }
+  if (pr.smithBar) { s += `<rect x="150" y="4" width="6" height="182" fill="${P1}"/>`; top += `<circle cx="${f(w[0])}" cy="${f(w[1])}" r="11" fill="none" stroke="${P2}" stroke-width="4"/><circle cx="${f(w[0])}" cy="${f(w[1])}" r="2.6" fill="#9aa3ae"/>` }
+  if (pr.step) s += `<rect x="96" y="170" width="36" height="14" rx="2" fill="${P2}"/>`;
+  if (pr.shoulderpad) { const sh = j.sho; top += `<rect x="${f(sh[0] - 12)}" y="${f(sh[1] - 9)}" width="22" height="7" rx="3" fill="${P2}"/>`; s += `<rect x="${f(sh[0] - 40)}" y="${f(sh[1] - 8)}" width="6" height="${f(190 - sh[1])}" fill="${P1}"/>` }
+  if (pr.treadmill) { s += `<path d="M40 178L210 165L212 175L42 188Z" fill="${P1}"/><line x1="200" y1="166" x2="214" y2="60" stroke="${P1}" stroke-width="6"/><rect x="196" y="52" width="26" height="12" rx="3" fill="${P2}"/>` }
+  return { s, top };
+}
+
+const DEFS = `<defs><linearGradient id="gBody" gradientUnits="userSpaceOnUse" x1="40" y1="0" x2="200" y2="200"><stop offset="0" stop-color="#dfe5ec"/><stop offset="1" stop-color="#97a2b0"/></linearGradient><linearGradient id="gFar" gradientUnits="userSpaceOnUse" x1="40" y1="0" x2="200" y2="200"><stop offset="0" stop-color="#8a95a3"/><stop offset="1" stop-color="#5c6674"/></linearGradient><filter id="gl" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><style>.glow{filter:url(#gl)}</style>`;
+
+export function frame(id, k, mp, ms) {
+  const def = P[id]; if (!def) return "";
+  const p = lerp(def.a, def.b, k);
+  if (def.view) { const fr = drawFront(p, mp, ms, def.view === "back"); const pr = props(def, null, fr); return DEFS + pr.s + fr.s + pr.top }
+  const j = solve(p), pr = props(def, j, null);
+  return DEFS + pr.s + drawSide(j, mp, ms) + pr.top;
+}
+export const hasAnim = id => !!P[id];
+export function tempoOf(id) { const d = P[id]; return d && d.walk ? TEMPO.walk : d && d.iso ? TEMPO.iso : TEMPO.def }
+
+// Lecteur : vitesse 0,5× / 1× / 2×, pause, curseur.
+export function player(svg, id, mp, ms, onPhase) {
+  const tp = tempoOf(id), tot = tp.reduce((a, b) => a + b, 0);
+  let speed = 1, playing = true, t = 0, last = performance.now(), raf = 0, lastPh = "";
+  const kAt = tt => { let x = tt % tot; if (x < tp[0]) return { k: ease(x / tp[0]), ph: P[id].walk ? "" : "effort" }; x -= tp[0]; if (x < tp[1]) return { k: 1, ph: P[id].walk ? "" : "tiens" }; x -= tp[1]; if (x < tp[2]) return { k: 1 - ease(x / tp[2]), ph: P[id].walk ? "" : "retour" }; return { k: 0, ph: P[id].walk ? "" : "départ" } };
+  const draw = () => { const r = kAt(t); svg.innerHTML = frame(id, r.k, mp, ms); if (onPhase && r.ph !== lastPh) { lastPh = r.ph; onPhase(r.ph, t % tot / tot) } else if (onPhase) onPhase(null, t % tot / tot) };
+  const loop = now => { const dt = Math.min(.1, (now - last) / 1000); last = now; if (playing) t += dt * speed; draw(); raf = requestAnimationFrame(loop) };
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches; if (reduce) playing = false;
+  raf = requestAnimationFrame(loop);
+  return { setSpeed(v) { speed = v }, toggle() { playing = !playing; return playing }, get playing() { return playing }, seek(fr) { t = fr * tot; playing = false; draw() }, stop() { cancelAnimationFrame(raf) } };
+}
