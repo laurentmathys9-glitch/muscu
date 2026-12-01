@@ -336,6 +336,17 @@ img.miss{min-height:60px}
 #toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 12px);transform:translateX(-50%);z-index:20;display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px 16px 10px 10px;box-shadow:0 18px 40px -10px rgba(0,0,0,.6);width:max-content;max-width:92vw;animation:tin .3s ease-out}
 @keyframes tin{from{opacity:0;transform:translate(-50%,-12px)}to{opacity:1;transform:translate(-50%,0)}}
 #toast[hidden]{display:none}#toast small{display:block;font-size:12px;color:var(--mute);font-weight:700}#toast b{display:block;font-size:15px}
+
+/* niveaux / rappels */
+.hirow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:2px}.hirow .hi{margin:0}
+.lvc{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 10px 4px 5px;min-height:44px}
+.lvc b{display:block;font-size:13px;line-height:1.1;text-align:left}.lvc i{display:block;width:64px;height:4px;border-radius:2px;background:var(--soft);margin-top:4px;overflow:hidden}.lvc u{display:block;height:100%;background:var(--grad)}
+.lvh{display:flex;align-items:center;gap:14px;margin-bottom:12px}.lvh .t{margin:0}.lvh .kick{margin:0 0 2px;font-size:12px;font-weight:850;letter-spacing:.04em;color:var(--br2)}
+.lvl .meter,.xpc .meter{height:12px}
+.xpc.lvup{background:radial-gradient(120% 120% at 0% 0%,color-mix(in srgb,var(--br2) 22%,transparent),transparent 60%),var(--card)}
+.xpd{margin-top:10px;border-top:1px solid var(--line)}.xpd summary{display:flex;justify-content:space-between;padding:12px 0 6px;font-weight:750;cursor:pointer;list-style:none}.xpd summary::-webkit-details-marker{display:none}.xpd .sum b{color:var(--br2)}
+.d7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:4px 0 6px}.d7 button{min-height:44px;border-radius:12px;background:var(--soft);font-weight:800;font-size:14px;color:var(--mute)}.d7 button.on{background:var(--grad);color:#fff}
+input[type=time].fi{width:120px}
 </style></head><body>
 <div id="splash"><div><svg viewBox="0 0 100 100" id="mk0"></svg><b>TRACÉ</b></div></div>
 <main id="app"></main>
@@ -350,7 +361,7 @@ img.miss{min-height:60px}
 </div></nav>
 <div id="sheet" class="sheet" hidden role="dialog" aria-modal="true" aria-label="Fiche exercice"><div class="sheet-in" id="sheetc"></div></div>
 <div id="dlg" class="dlg" hidden><div class="box" role="dialog" aria-modal="true"><div id="dlgb"></div><div class="acts" id="dlga"></div></div></div>
-<input type="file" id="imp" accept="application/json,.json" hidden>
+<input type="file" id="imp" hidden>
 <input type="file" id="mphoto" accept="image/*" hidden>
 <input type="file" id="pphoto" accept="image/*" hidden>
 <div id="guide" class="sheet" hidden role="dialog" aria-modal="true" aria-label="Séance guidée"><div class="sheet-in" id="guidec"></div></div>

@@ -30,8 +30,8 @@ const CARDIO_WEEK = 120;
 const LS = "trace-v3", OLD = "muscu-app-v2";
 function cleanCd(c) { c = c && typeof c === "object" ? c : {}; return { min: Math.min(90, Math.max(5, num(c.min, CD0.min))), pente: Math.min(15, Math.max(0, num(c.pente, CD0.pente))), vit: Math.min(8, Math.max(2, num(c.vit, CD0.vit))) } }
 function clean(d) {
-  const o = { v: 3, onb: false, prof: { name: "Mathys", kg: 73, cm: 175, age: 18 }, ex: {}, hist: [], extra: [], bw: [], waist: [], days: {}, prog: { sets: {} }, cd: { ...CD0 }, log: [], cur: null, swap: {}, set: { theme: "dark", sound: true, wake: true }, cycle0: 0, lastBackup: 0, plateauAt: 0, cdMsg: "", music: { lib: [], links: [], seeded: false }, pics: [], badges: {}, t: 0 };
-  o.set.mapp = "brave"; o.set.launch = "home"; o.set.ytIn = false; o.set.vol = "mid"; o.set.cues = { rest: true, tick: true, go: true, done: true };
+  const o = { v: 3, onb: false, prof: { name: "Mathys", kg: 73, cm: 175, age: 18 }, ex: {}, hist: [], extra: [], bw: [], waist: [], days: {}, prog: { sets: {} }, cd: { ...CD0 }, log: [], cur: null, swap: {}, set: { theme: "dark", sound: true, wake: true }, cycle0: 0, lastBackup: 0, plateauAt: 0, cdMsg: "", music: { lib: [], links: [], seeded: false }, pics: [], badges: {}, lvl: 0, t: 0 };
+  o.set.mapp = "brave"; o.set.launch = "home"; o.set.rem = { days: [0, 2, 4], time: "18:00", photo: true }; o.set.ytIn = false; o.set.vol = "mid"; o.set.cues = { rest: true, tick: true, go: true, done: true };
   if (!d || typeof d !== "object") return o;
   o.onb = !!d.onb;
   if (d.prof && typeof d.prof === "object") o.prof = { name: String(d.prof.name || "Mathys").slice(0, 30), kg: num(d.prof.kg, 73), cm: num(d.prof.cm, 175), age: num(d.prof.age, 18) };
@@ -46,14 +46,14 @@ function clean(d) {
   if (Array.isArray(d.log)) o.log = d.log.slice(-40).map(l => ({ d: num(l && l.d), txt: String(l && l.txt || "").slice(0, 300) }));
   if (d.swap && typeof d.swap === "object") for (const s in SESS) { const v = d.swap[s]; if (v && typeof v === "object") { const r = {}; for (const i in v) { const id = v[i]; if (EX[id] && EX[id].type !== "cardio" && +i >= 0 && +i < SESS[s].ex.length && EX[SESS[s].ex[+i]].type !== "cardio") r[+i] = id } o.swap[s] = r } }
   const st = d.set && typeof d.set === "object" ? d.set : {}; const cu = st.cues && typeof st.cues === "object" ? st.cues : {};
-  o.set = { theme: ["dark", "light", "auto"].includes(st.theme) ? st.theme : "dark", sound: st.sound !== false, wake: st.wake !== false, mapp: ["brave", "youtube", "spotify", "apple", "deezer"].includes(st.mapp) ? st.mapp : "brave", launch: st.launch === "today" ? "today" : "home", ytIn: st.ytIn === true, vol: ["low", "mid", "high"].includes(st.vol) ? st.vol : "mid", cues: { rest: cu.rest !== false, tick: cu.tick !== false, go: cu.go !== false, done: cu.done !== false } };
+  o.set = { theme: ["dark", "light", "auto"].includes(st.theme) ? st.theme : "dark", sound: st.sound !== false, wake: st.wake !== false, mapp: ["brave", "youtube", "spotify", "apple", "deezer"].includes(st.mapp) ? st.mapp : "brave", launch: st.launch === "today" ? "today" : "home", rem: (r => ({ days: Array.isArray(r.days) ? [...new Set(r.days.map(Number).filter(x => x >= 0 && x <= 6))].sort() : [0, 2, 4], time: /^\d\d:\d\d$/.test(r.time) ? r.time : "18:00", photo: r.photo !== false }))(st.rem && typeof st.rem === "object" ? st.rem : {}), ytIn: st.ytIn === true, vol: ["low", "mid", "high"].includes(st.vol) ? st.vol : "mid", cues: { rest: cu.rest !== false, tick: cu.tick !== false, go: cu.go !== false, done: cu.done !== false } };
   const mu = d.music && typeof d.music === "object" ? d.music : {}, MIDS = MOODS.map(m => m.id);
   o.music = { seeded: !!mu.seeded, seeded2: !!mu.seeded2, lib: [], links: [] };
   if (Array.isArray(mu.lib)) o.music.lib = mu.lib.filter(x => x && ["yt", "list", "file"].includes(x.k) && /^[\w-]{6,64}$/.test(String(x.v))).slice(0, 500).map(x => ({ id: String(x.id || Math.random().toString(36).slice(2)).slice(0, 20), k: x.k, v: String(x.v), t: String(x.t || "Son").slice(0, 120), a: String(x.a || "").slice(0, 80), m: MIDS.includes(x.m) ? x.m : "muscu" }));
   if (Array.isArray(mu.links)) mu.links.filter(x => x && /^https:\/\//.test(String(x.u))).slice(0, 50).forEach(x => { const y = P.parseYT(x.u); if (y) o.music.lib.push({ id: Math.random().toString(36).slice(2, 10), k: y.k, v: y.v, t: String(x.n || "Ma playlist").slice(0, 120), a: "", m: "muscu" }); else o.music.links.push({ n: String(x.n || "Ma playlist").slice(0, 60), u: String(x.u).slice(0, 500) }) });
   if (Array.isArray(d.pics)) o.pics = d.pics.filter(p => p && /^[\w]{4,24}$/.test(String(p.id)) && ["face", "profil"].includes(p.k) && num(p.d)).slice(-300).map(p => ({ id: String(p.id), d: num(p.d), k: p.k })).sort((a, b) => a.d - b.d);
   if (d.badges && typeof d.badges === "object") for (const k in d.badges) if (/^[a-z0-9]{1,8}$/.test(k) && num(d.badges[k])) o.badges[k] = num(d.badges[k]);
-  o.cycle0 = num(d.cycle0); o.lastBackup = num(d.lastBackup); o.plateauAt = num(d.plateauAt); o.cdMsg = String(d.cdMsg || "").slice(0, 200);
+  o.lvl = num(d.lvl); o.cycle0 = num(d.cycle0); o.lastBackup = num(d.lastBackup); o.plateauAt = num(d.plateauAt); o.cdMsg = String(d.cdMsg || "").slice(0, 200);
   if (d.cur && SESS[d.cur.sid] && Array.isArray(d.cur.items) && d.cur.items.every(it => it && EX[it.id])) o.cur = d.cur;
   o.t = num(d.t); return o;
 }
@@ -175,7 +175,7 @@ function home() {
   const sid = pick || nextSid(), se = SESS[sid], L = sessEx(sid), wk = weekCount(), cy = cycle(), dk = dkey(Date.now()), dd = S.days[dk] || {}, hn = HAB.filter(h => dd[h[0]]).length, tip = topTip();
   const m = monday(Date.now()), cw = cardioWeek(m, m + 7 * DAY), pd = [...Array(7)].map((_, i) => S.days[dkey(Date.now() - i * DAY)] || {}).filter(d => d.p).length;
   return `${brandBar(`<span class="pill-s"><i></i>Cycle ${cy.n} · sem. ${cy.week}/6${cy.deload ? " · allégée" : ""}</span>`)}
-  <p class="hi">Salut ${esc(S.prof.name)}</p><h1 class="t">Ta séance du jour</h1>${weekStrip()}
+  ${(lv => `<div class="hirow"><p class="hi">Salut ${esc(S.prof.name)}</p><button class="lvc" data-view="prog" aria-label="Niveau ${lv.L}, ${lv.rank}"><span class="md on sm">${lv.L}</span><span><b>${lv.rank}</b><i><u style="width:${(lv.cur / lv.need * 100).toFixed(0)}%"></u></i></span></button></div>`)(level(xpTotal()))}<h1 class="t">Ta séance du jour</h1>${weekStrip()}
   <div class="seg">${["A", "B", "C"].map(k => `<button data-pick="${k}" class="${k === sid ? "on" : ""}" style="${kv(k)}" aria-pressed="${k === sid}"><b>${k}</b>${SESS[k].tag}</button>`).join("")}</div>
   <section class="hero"><div class="row1"><div><p class="kick">SÉANCE ${sid}${sid === nextSid() ? " · LA PROCHAINE" : ""}</p><h2 class="t">${se.name}</h2><p class="sub">${se.sub}</p></div><span class="letter">${sid}</span></div>
   <div class="chips"><span>${L.length - 1} exercices</span><span>~${estMin(L)} min</span><span>+ ${S.cd.min} min de marche</span>${cy.deload ? "<span>semaine allégée</span>" : ""}</div>
@@ -229,6 +229,7 @@ function doneV() {
   const ent = e.ent, prev = [...S.hist].reverse().find(h => h !== ent && h.sid === ent.sid && !h.deload), v = volOf(ent), pv = prev ? volOf(prev) : 0, dv = pv ? Math.round((v / pv - 1) * 100) : null;
   return `<div class="done-h"><span class="big">✓</span><h1 class="t" style="margin-top:16px">Séance ${ent.sid} validée</h1><p class="mute">${fmtD(ent.d)} · ${esc(SESS[ent.sid].name)}</p></div>
   <div class="stats"><div><b>${ent.dur} min</b><span>durée</span></div><div><b>${fmtK(v)}</b><span>volume soulevé${dv != null ? ` · <span class="${dv >= 0 ? "up" : ""}">${dv >= 0 ? "+" : ""}${dv} %</span>` : ""}</span></div><div><b>${ent.ex.reduce((a, x) => a + x.s.length, 0)}</b><span>séries</span></div><div><b>${e.prs.length}</b><span>record${e.prs.length > 1 ? "s" : ""}</span></div></div>
+  ${e.xp ? (() => { const a = level(e.xp[0]), b = level(e.xp[1]), up = b.L > a.L; return `<section class="cardc xpc${up ? " lvup" : ""}"><div class="lvh"><span class="md on${up ? " big" : ""}">${b.L}</span><div><p class="kick">${up ? "NIVEAU SUPÉRIEUR" : "NIVEAU " + b.L + " · " + b.rank.toUpperCase()}</p><h2 class="t">+${fmtXP(e.xp[1] - e.xp[0])} XP</h2>${up ? `<p class="mute" style="margin:2px 0 0">Niveau ${b.L} atteint${b.rank !== a.rank ? ` · nouveau rang : <b>${b.rank}</b>` : ""}</p>` : ""}</div></div><div class="meter"><i style="width:${(b.cur / b.need * 100).toFixed(1)}%"></i></div><div class="ml"><span>${fmtXP(b.cur)} / ${fmtXP(b.need)} XP</span><span>niveau ${b.L + 1} dans ${fmtXP(b.need - b.cur)} XP</span></div></section>` })() : ""}
   ${e.prs.length ? `<section class="cardc"><h2 class="gt">Records battus</h2><ul class="sum">${e.prs.map(n => `<li><span>${esc(n)}</span><span class="up">nouveau record</span></li>`).join("")}</ul></section>` : ""}
   <section class="cardc"><h2>La prochaine fois</h2><ul class="sum">${e.next.map(([n, t, up]) => `<li><span>${esc(n)}</span><span class="${up ? "up" : ""}">${esc(t)}</span></li>`).join("")}</ul></section>
   ${e.nb && e.nb.length ? `<section class="cardc nbd"><h2 class="gt">Nouveau${e.nb.length > 1 ? "x" : ""} badge${e.nb.length > 1 ? "s" : ""}</h2><div class="bdg">${e.nb.map(b => `<button data-bd="${b[0]}" class="on"><span class="md on">${esc(b[2])}</span><small>${esc(b[1])}</small></button>`).join("")}</div></section>` : ""}
@@ -252,6 +253,7 @@ function prog() {
   const recs = Object.keys(EX).filter(id => EX[id].type !== "cardio").map(id => { const s = exSeries(id); if (!s.length) return null; let b = s[0]; s.forEach(x => { if (x.v > b.v) b = x }); return [id, b] }).filter(Boolean);
   const hist = S.hist.slice(-15).reverse().map(e => `<details><summary><span><i class="dot" style="${kv(e.sid)}"></i>Séance ${e.sid} · ${fmtD(e.d)}${e.deload ? " · allégée" : ""}</span><span class="mute">${e.dur} min · ${fmtK(volOf(e))}</span></summary><ul>${e.ex.map(x => `<li><b>${EX[x.id].n}</b> : ${x.s.map(p => setTxt(EX[x.id], p)).join(" · ")}</li>`).join("")}<li><b>Marche</b> : ${e.cardio && e.cardio.done ? `${e.cardio.min} min · ${fmtN(e.cardio.pente)} %` : "pas faite"}</li></ul></details>`).join("");
   return `${brandBar()}<h1 class="t">Tes progrès</h1>
+  ${lvlCard()}
   <div class="stats"><div><b>${S.hist.length}</b><span>séance${S.hist.length > 1 ? "s" : ""}</span></div><div><b>${fmtK(tv)}</b><span>soulevés au total</span></div><div><b>${recs.length}</b><span>exercices suivis</span></div><div><b>${wkOk}</b><span>semaine${wkOk > 1 ? "s" : ""} complète${wkOk > 1 ? "s" : ""} d’affilée</span></div></div>
   ${badgesCard()}
   <section class="cardc"><h2>Séries par muscle <span>cette semaine</span></h2><p class="mute" style="margin-top:0">Le trait = objectif pour un muscle prioritaire. Les séries où le muscle aide comptent pour moitié.</p><div class="vm">${GROUPS.map(g => { const v = g[2].reduce((a, k) => a + (ms[k] || 0), 0), mx = Math.max(20, g[3] * 1.6); return `<div><div class="l">${g[1]}<span>${fmtN(v)} / ${g[3]}</span></div><div class="tr"><i style="width:${Math.min(100, v / mx * 100)}%"></i><u style="left:${g[3] / mx * 100}%"></u></div></div>` }).join("")}</div></section>
@@ -296,7 +298,8 @@ function settings() {
   <button class="opt" data-opt="wake"><span><b>Écran allumé pendant la séance</b><br><small class="mute">Pour garder le chrono sous les yeux.</small></span><i class="sw${S.set.wake ? " on" : ""}"></i></button>
   <div class="opt"><span><b>Marche inclinée</b><br><small class="mute">Durée actuelle</small></span><div class="stp" style="width:150px"><button data-cdset="-1" aria-label="Moins">−</button><input value="${S.cd.min} min" readonly aria-label="Durée de marche"><button data-cdset="1" aria-label="Plus">+</button></div></div>
   ${Object.values(S.swap).some(v => Object.keys(v).length) || Object.keys(S.prog.sets).length ? `<button class="opt" data-resetprog><span><b>Remettre le programme d’origine</b><br><small class="mute">Annule les exercices remplacés.</small></span><span>›</span></button>` : ""}</section>
-  <section class="cardc"><h2>Ta sauvegarde</h2><p class="mute" style="margin-top:0">Tout est enregistré sur ton iPhone, dans l’appli. ${S.lastBackup ? "Dernière sauvegarde : " + fmtD(S.lastBackup) + "." : "Aucune sauvegarde pour l’instant."} Garde-la dans Fichiers ou iCloud : si tu supprimes l’appli ou changes de téléphone, tu retrouves tout.</p><div class="inrow"><button class="btn" data-export>Sauvegarder mes données</button><button class="btn sec" data-import>Restaurer</button></div></section>
+  ${remCard()}
+  <section class="cardc"><h2>Ta sauvegarde</h2><p class="mute" style="margin-top:0">Un seul fichier avec tout : séances, charges, mesures, photos de progression, photos de machines et musiques importées. ${S.lastBackup ? "Dernière sauvegarde : " + fmtD(S.lastBackup) + "." : "Aucune sauvegarde pour l’instant."} Garde-la dans Fichiers ou iCloud : si tu supprimes l’appli ou changes de téléphone, tu retrouves tout.</p><div class="inrow"><button class="btn" data-export>Sauvegarder mes données</button><button class="btn sec" data-import>Restaurer</button></div></section>
   <section class="cardc"><h2>À propos</h2><p class="mute">TRACÉ · ton programme personnel. Photos d’exercices : Free Exercise DB (domaine public). Schéma des muscles : react-body-highlighter (licence MIT). Animations dessinées pour l’appli.</p><button class="lnk" data-replay>Revoir l’accueil</button></section>
   <button class="ghost" data-reset>Tout réinitialiser</button>`;
 }
@@ -452,7 +455,7 @@ function picsCard() {
     cmp += `<div class="pgal">${Object.entries(months).map(([m, l]) => `<h3>${m}</h3><div class="pg">${l.map(p => `<button data-pv="${p.id}" aria-label="Voir la photo du ${fmtD(p.d)}"><img data-pic="${p.id}" alt=""><small>${p.k === "face" ? "Face" : "Profil"} · ${new Date(p.d).getDate()}</small></button>`).join("")}</div>`).join("")}</div>`;
   }
   const rem = ago == null ? `<p class="cal">Prends ta première photo aujourd’hui. Dans 2 mois, tu seras content de pouvoir comparer.</p>` : ago >= 28 ? `<p class="cal">Dernière photo il y a ${ago} jours : c’est le moment de ta photo du mois.</p>` : "";
-  return `<section class="cardc"><h2>Photos de progression <span>${all.length}</span></h2><p class="mute" style="margin-top:0">Une fois par mois, le matin, même endroit, même lumière, même distance. Elles restent dans l’appli sur ton iPhone (pas dans la sauvegarde).</p>${rem}<div class="inrow"><button class="btn" data-padd="face">+ De face</button><button class="btn sec" data-padd="profil">+ De profil</button></div>${cmp}</section>`;
+  return `<section class="cardc"><h2>Photos de progression <span>${all.length}</span></h2><p class="mute" style="margin-top:0">Une fois par mois, le matin, même endroit, même lumière, même distance. Elles restent sur ton iPhone et sont incluses dans ta sauvegarde.</p>${rem}<div class="inrow"><button class="btn" data-padd="face">+ De face</button><button class="btn sec" data-padd="profil">+ De profil</button></div>${cmp}</section>`;
 }
 
 /* ================= badges ================= */
@@ -496,7 +499,7 @@ function bStats() {
   return s;
 }
 function checkBadges(quiet) { const st = bStats(), nw = []; BADGES.forEach(b => { const [v, t] = b[4](st); if (v >= t && !S.badges[b[0]]) { S.badges[b[0]] = Date.now(); nw.push(b); if (!quiet) addLog("Badge débloqué : " + b[1] + ".") } }); if (nw.length) save(); return nw }
-function bump() { const nb = checkBadges(); if (nb.length) { toast(`<span class="md on sm">${esc(nb[0][2])}</span><span><small>Nouveau badge</small><b>${esc(nb[0][1])}</b></span>`); cue("pr") } }
+function bump() { const nb = checkBadges(), up = lvlCheck(); if (up && !nb.length) { lvlToast(up); return } if (nb.length) { toast(`<span class="md on sm">${esc(nb[0][2])}</span><span><small>Nouveau badge</small><b>${esc(nb[0][1])}</b></span>`); cue("pr") } }
 function toast(html) { const t = $("#toast"); t.innerHTML = html; t.hidden = false; clearTimeout(toast.tm); toast.tm = setTimeout(() => { t.hidden = true }, 3500) }
 function badgesCard() {
   const st = bStats(), n = BADGES.filter(b => S.badges[b[0]]).length, pr = b => { const [v, t] = b[4](st); return S.badges[b[0]] ? 2 + S.badges[b[0]] / 1e15 : Math.min(.99, v / t) };
@@ -512,6 +515,86 @@ function launchToday(force) {
   if (S.hist.some(h => dkey(h.d) === t)) return;
   if (!force && S.hist.some(h => dkey(h.d) === y)) return;
   start(nextSid());
+}
+
+/* ================= sauvegarde complète (données + photos + musiques) ================= */
+const BK = "TRACEBK1";
+async function idbKeys(dbo, store) { try { const db = await dbo.open(); return await new Promise(res => { const q = db.transaction(store).objectStore(store).getAllKeys(); q.onsuccess = () => res(q.result || []); q.onerror = () => res([]) }) } catch (e) { return [] } }
+const fmtMo = n => n >= 1048576 ? fmtN(n / 1048576) + " Mo" : Math.max(1, Math.round(n / 1024)) + " Ko";
+async function exportData() {
+  toast(`<span><small>Sauvegarde</small><b>Préparation du fichier…</b></span>`);
+  S.lastBackup = Date.now(); save();
+  const files = [], parts = []; let off = 0, np = 0, na = 0;
+  for (const [db, dbo, store] of [["p", IDB, "photos"], ["a", AUD, "files"]]) for (const k of await idbKeys(dbo, store)) { if (typeof k !== "string") continue; const b = await dbo.get(k); if (!(b instanceof Blob)) continue; files.push({ db, k, t: b.type || "", n: b.size, o: off }); parts.push(b); off += b.size; db === "p" ? np++ : na++ }
+  const head = new TextEncoder().encode(JSON.stringify({ v: 1, d: Date.now(), state: S, files })), pre = BK + String(head.length).padStart(12, "0");
+  const blob = new Blob([pre, head, ...parts], { type: "application/octet-stream" }), name = "trace-sauvegarde-" + dkey(Date.now()) + ".trace";
+  toast(`<span><small>Sauvegarde prête · ${fmtMo(blob.size)}</small><b>${S.hist.length} séances, ${np} photo${np > 1 ? "s" : ""}, ${na} musique${na > 1 ? "s" : ""}</b></span>`);
+  try { const f = new File([blob], name, { type: "application/octet-stream" }); if (navigator.canShare && navigator.canShare({ files: [f] })) { navigator.share({ files: [f], title: "Sauvegarde TRACÉ" }).catch(() => { }); render(); return } } catch (e) { }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove() }, 4000); render();
+}
+async function importFile(f) {
+  let st, files = [], base = 0;
+  try {
+    const pre = await f.slice(0, 20).text();
+    if (pre.startsWith(BK)) { const hl = parseInt(pre.slice(8), 10); const h = JSON.parse(await f.slice(20, 20 + hl).text()); st = clean(h.state); files = (Array.isArray(h.files) ? h.files : []).filter(x => x && ["p", "a"].includes(x.db) && /^[\w:.-]{1,80}$/.test(String(x.k)) && num(x.n) >= 0 && num(x.o) >= 0); base = 20 + hl }
+    else st = clean(JSON.parse(await f.text()));
+    st.onb = true;
+  } catch (err) { ask(`<h2>Fichier illisible</h2><p class="mute">Choisis un fichier de sauvegarde créé par TRACÉ (.trace, ou .json pour les anciennes).</p>`, [["OK", "pri", () => { }]]); return }
+  const np = files.filter(x => x.db === "p").length, na = files.filter(x => x.db === "a").length;
+  ask(`<h2>Restaurer cette sauvegarde ?</h2><p class="mute">${st.hist.length} séances${np ? `, ${np} photo${np > 1 ? "s" : ""}` : ""}${na ? `, ${na} musique${na > 1 ? "s" : ""}` : ""}. Tes données actuelles seront remplacées.</p>`, [["Restaurer", "pri", async () => {
+    toast(`<span><small>Restauration</small><b>Un instant…</b></span>`);
+    for (const x of files) { try { const b = new Blob([await f.slice(base + num(x.o), base + num(x.o) + num(x.n)).arrayBuffer()], { type: String(x.t || "") }); await (x.db === "p" ? IDB : AUD).set(String(x.k), b) } catch (e) { } }
+    for (const k in PU) { URL.revokeObjectURL(PU[k]); delete PU[k] }
+    S = st; if (!S.lvl) S.lvl = level(xpTotal()).L; save(); view = "home"; render(); toast(`<span><small>C’est bon</small><b>Sauvegarde restaurée</b></span>`)
+  }], ["Annuler", "", () => { }]]);
+}
+
+/* ================= rappels dans le Calendrier ================= */
+const WD = [["MO", "Lu"], ["TU", "Ma"], ["WE", "Me"], ["TH", "Je"], ["FR", "Ve"], ["SA", "Sa"], ["SU", "Di"]];
+function icsBuild() {
+  const r = S.set.rem, [hh, mm] = r.time.split(":").map(Number), now = new Date(), dur = estMin(sessEx(nextSid()).filter(id => EX[id].type !== "cardio")) + S.cd.min;
+  const pad = n => String(n).padStart(2, "0"), fmt = d => `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}T${pad(d.getHours())}${pad(d.getMinutes())}00`;
+  const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+/, ""), al = (tr, txt) => ["BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + txt, "TRIGGER:" + tr, "END:VALARM"];
+  const ev = [];
+  r.days.forEach(i => { const d = new Date(now); d.setHours(hh, mm, 0, 0); let add = (i - (d.getDay() + 6) % 7 + 7) % 7; if (add === 0 && d < now) add = 7; d.setDate(d.getDate() + add); const e = new Date(d.getTime() + dur * 60000);
+    ev.push("BEGIN:VEVENT", `UID:trace-${WD[i][0]}-${stamp}@trace-muscu`, "DTSTAMP:" + stamp, "DTSTART:" + fmt(d), "DTEND:" + fmt(e), "RRULE:FREQ=WEEKLY;BYDAY=" + WD[i][0], "SUMMARY:Muscu · séance TRACÉ", "LOCATION:Basic-Fit", "DESCRIPTION:Ouvre TRACÉ : ta séance du jour est prête. Échauffement guidé\\, tes séries\\, puis la marche inclinée.", ...al("-PT60M", "Séance dans 1 h : prépare ton sac"), ...al("PT0M", "C’est l’heure de ta séance"), "END:VEVENT") });
+  if (r.photo) { const d = new Date(now.getFullYear(), now.getMonth() + 1, 1, 9, 0); ev.push("BEGIN:VEVENT", `UID:trace-photo-${stamp}@trace-muscu`, "DTSTAMP:" + stamp, "DTSTART:" + fmt(d), "DTEND:" + fmt(new Date(d.getTime() + 600000)), "RRULE:FREQ=MONTHLY;BYMONTHDAY=1", "SUMMARY:Photo du mois + pesée · TRACÉ", "DESCRIPTION:À jeun\\, même endroit\\, même lumière. Ajoute-les dans TRACÉ → Progrès.", ...al("PT0M", "Photo du mois et pesée"), "END:VEVENT") }
+  const fold = l => { const o = []; let s = l; while (s.length > 60) { o.push(s.slice(0, 60)); s = s.slice(60) } o.push(s); return o.join("\r\n ") };
+  return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//TRACE//muscu//FR", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", "X-WR-CALNAME:TRACÉ", ...ev, "END:VCALENDAR"].map(fold).join("\r\n") + "\r\n";
+}
+function icsOpen(share) {
+  if (!S.set.rem.days.length && !S.set.rem.photo) { ask(`<h2>Aucun jour choisi</h2><p class="mute">Choisis au moins un jour de séance.</p>`, [["OK", "pri", () => { }]]); return }
+  const txt = icsBuild(), blob = new Blob([txt], { type: "text/calendar;charset=utf-8" }), name = "trace-seances.ics";
+  if (share) { try { const f = new File([blob], name, { type: "text/calendar" }); if (navigator.canShare && navigator.canShare({ files: [f] })) { navigator.share({ files: [f], title: "Séances TRACÉ" }).catch(() => { }); return } } catch (e) { } }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); if (share) a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove() }, 4000);
+}
+function remCard() {
+  const r = S.set.rem;
+  return `<section class="cardc"><h2>Rappels de séance</h2><p class="mute" style="margin-top:0">Tes séances dans le Calendrier de ton iPhone, avec une alerte 1 h avant et une à l’heure pile.</p>
+  <div class="d7">${WD.map(([c, l], i) => `<button data-rday="${i}" class="${r.days.includes(i) ? "on" : ""}" aria-pressed="${r.days.includes(i)}">${l}</button>`).join("")}</div>
+  <div class="opt"><b>Heure de la séance</b><input type="time" id="rtime" class="fi" value="${r.time}" aria-label="Heure de la séance"></div>
+  <button class="opt" data-rphoto><span><b>Photo du mois</b><br><small class="mute">Le 1er de chaque mois à 9 h : photo et pesée.</small></span><i class="sw${r.photo ? " on" : ""}"></i></button>
+  <div class="inrow" style="margin-top:6px"><button class="btn" data-ics>Ajouter à mon Calendrier</button><button class="btn sec" data-icsshare>Partager le fichier</button></div>
+  <p class="mute" style="margin:10px 0 0">${r.days.length} séance${r.days.length > 1 ? "s" : ""} par semaine${r.days.length !== 3 ? " (le programme est prévu pour 3)" : ""}. Si tu changes de jours plus tard, supprime d’abord les anciens événements « Muscu · séance TRACÉ » dans Calendrier.</p></section>`;
+}
+
+/* ================= niveaux et XP ================= */
+const XPR = { set: 10, sess: 50, min: 1, pr: 25, badge: 100, hab: 5, pic: 20 };
+const RANKS = ["Recrue", "Habitué", "Solide", "Athlète", "Machine", "Élite", "Légende", "Mythe"];
+const sessXP = h => XPR.sess + h.ex.reduce((a, x) => a + x.s.length, 0) * XPR.set + (h.cardio && h.cardio.done ? h.cardio.min : 0) * XPR.min;
+function xpTotal() { const st = bStats(); return S.hist.reduce((a, h) => a + sessXP(h), 0) + S.extra.reduce((a, x) => a + x.min, 0) * XPR.min + st.prs * XPR.pr + Object.keys(S.badges).length * XPR.badge + Object.values(S.days).reduce((a, d) => a + ["p", "s", "e", "z"].filter(k => d[k]).length, 0) * XPR.hab + S.pics.length * XPR.pic }
+const lvCost = L => 200 + 100 * (L - 1);
+const rankOf = L => RANKS[Math.min(RANKS.length - 1, Math.floor(L / 5))];
+function level(xp) { let L = 1, base = 0; while (xp >= base + lvCost(L)) { base += lvCost(L); L++ } return { L, cur: xp - base, need: lvCost(L), rank: rankOf(L), xp } }
+const fmtXP = n => Math.round(n).toLocaleString("fr-FR");
+function lvlCheck() { const lv = level(xpTotal()); if (lv.L > S.lvl) { const up = lv.L, nr = rankOf(up) !== rankOf(S.lvl); S.lvl = up; save(); return { L: up, nr: nr ? lv.rank : "" } } if (lv.L < S.lvl) { S.lvl = lv.L; save() } return null }
+function lvlToast(u) { toast(`<span class="md on sm">${u.L}</span><span><small>Niveau supérieur${u.nr ? " · nouveau rang" : ""}</small><b>Niveau ${u.L}${u.nr ? " · " + esc(u.nr) : ""}</b></span>`); cue("pr") }
+function lvlCard() {
+  const lv = level(xpTotal()), nxt = Math.ceil((lv.L + 1) / 5) * 5, nextR = lv.L < 35 ? `Prochain rang : <b>${rankOf(nxt)}</b> au niveau ${nxt}.` : "Rang maximum atteint.";
+  return `<section class="cardc lvl"><div class="lvh"><span class="md big on">${lv.L}</span><div><p class="kick">NIVEAU ${lv.L}</p><h2 class="t">${lv.rank}</h2><p class="mute" style="margin:2px 0 0">${fmtXP(lv.xp)} XP au total</p></div></div>
+  <div class="meter"><i style="width:${(lv.cur / lv.need * 100).toFixed(1)}%"></i></div><div class="ml"><span>${fmtXP(lv.cur)} / ${fmtXP(lv.need)} XP</span><span>encore ${fmtXP(lv.need - lv.cur)} XP</span></div>
+  <p class="mute" style="margin:8px 0 0">${nextR}</p>
+  <details class="xpd"><summary>Comment gagner de l’XP <span>›</span></summary><ul class="sum"><li><span>Chaque série validée</span><b>+${XPR.set}</b></li><li><span>Chaque séance terminée</span><b>+${XPR.sess}</b></li><li><span>Chaque minute de marche inclinée</span><b>+${XPR.min}</b></li><li><span>Chaque record battu</span><b>+${XPR.pr}</b></li><li><span>Chaque badge</span><b>+${XPR.badge}</b></li><li><span>Chaque habitude cochée</span><b>+${XPR.hab}</b></li><li><span>Chaque photo de progression</span><b>+${XPR.pic}</b></li></ul></details></section>`;
 }
 
 /* ================= rendu ================= */
@@ -563,20 +646,19 @@ function finish(force) {
   const mn = Math.max(1, Math.round((Date.now() - c.start) / 60000)), res = items.map(it => [EX[it.id], nextFor(EX[it.id], it)]), nc = cit ? nextCardio(cit.cardio, cit.feel) : null;
   const prs = c.deload ? [] : items.filter(it => { const ex = EX[it.id], ser = exSeries(it.id); if (!ser.length) return false; const prev = Math.max(...ser.map(p => p.v)); return Math.max(...it.sets.filter(s => s.done).map(s => score(ex, num(s.w), num(s.r)))) > prev }).map(it => EX[it.id].n);
   const ent = { d: c.start, sid: c.sid, dur: Math.min(mn, 240), deload: !!c.deload, ex: items.map(it => ({ id: it.id, s: it.sets.filter(s => s.done).map(s => [num(s.w), num(s.r)]), f: it.feel })), cardio: cit ? { ...cleanCd(cit.cardio), done: !!cit.cardio.done } : null };
-  const next = [];
+  const next = [], xp0 = xpTotal();
   if (!c.deload) res.forEach(([ex, n]) => { const old = S.ex[ex.id]; S.ex[ex.id] = n; const up = ex.assist ? n.w < n.lw : n.w > n.lw; next.push([ex.n, !ex.inc ? n.tgt[0] + " " + unitL(ex) : n.w !== n.lw ? `${fmtN(n.lw)} → ${fmtN(n.w)} kg${ex.assist ? " d’aide" : ""}` : `${fmtN(n.w)} kg · vise ${n.tgt.join("/")}`, up]); if (old && n.w !== n.lw) addLog(`${ex.n} : ${fmtN(n.lw)} → ${fmtN(n.w)} kg${ex.assist ? " d’aide" : ""}. ${n.msg}`); else if (n.msg.startsWith("Bloqué")) addLog(`${ex.n} : ${n.msg}`) });
   else res.forEach(([ex]) => next.push([ex.n, "charge normale reprise", false]));
   if (nc) { if (nc.cd.min !== S.cd.min || nc.cd.pente !== S.cd.pente || nc.cd.vit !== S.cd.vit) addLog(`Marche inclinée : ${nc.msg} Prochaine : ${nc.cd.min} min, pente ${fmtN(nc.cd.pente)} %, ${fmtN(nc.cd.vit)} km/h.`); next.push(["Marche inclinée", `${nc.cd.min} min · ${fmtN(nc.cd.pente)} %`, nc.cd.min > S.cd.min || nc.cd.pente > S.cd.pente]); S.cd = nc.cd; S.cdMsg = nc.msg }
   if (prs.length) addLog("Record battu : " + prs.join(", ") + ".");
   if (!S.cycle0) S.cycle0 = c.start;
   S.hist.push(ent); if (S.hist.length > 400) S.hist = S.hist.slice(-400);
-  S.cur = null; pick = null; stopT(); autoAdapt(); const nb = checkBadges(); save(); cue("finish"); if (prs.length || nb.length) setTimeout(() => cue("pr"), 900); lastDone = { ent, prs, next, nb }; view = "done"; render(); scrollTo(0, 0);
+  S.cur = null; pick = null; stopT(); autoAdapt(); const nb = checkBadges(), xp1 = xpTotal(), l0 = level(xp0), l1 = level(xp1); S.lvl = Math.max(S.lvl, l1.L); save(); cue("finish"); if (prs.length || nb.length || l1.L > l0.L) setTimeout(() => cue("pr"), 900); lastDone = { ent, prs, next, nb, xp: [xp0, xp1] }; view = "done"; render(); scrollTo(0, 0);
 }
 function start(sid) { const dl = cycle().deload && S.hist.length > 0; S.cur = { sid, start: Date.now(), open: 0, deload: dl, items: sessEx(sid).map(id => mkItem(id, dl)) }; save(); view = "work"; render(); scrollTo(0, 0) }
 function nextInfo(c, i, j) { const it = c.items[i], ex = EX[it.id], s = it.sets[j + 1]; if (s && !s.done) return `Série ${j + 2} : ${ex.inc ? fmtN(s.w) + " kg × " : ""}${s.r} ${unitL(ex)}`; const n = c.items.findIndex((x, k) => k > i && !isDone(x)); return n >= 0 ? `Ensuite : ${EX[c.items[n].id].n}` : "Dernière série faite !" }
 
-function exportData() { S.lastBackup = Date.now(); save(); const blob = new Blob([JSON.stringify(S)], { type: "application/json" }), name = "trace-sauvegarde-" + dkey(Date.now()) + ".json"; try { const f = new File([blob], name, { type: "application/json" }); if (navigator.canShare && navigator.canShare({ files: [f] })) { navigator.share({ files: [f], title: "Sauvegarde TRACÉ" }).catch(() => { }); render(); return } } catch (e) { } const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove() }, 1000); render() }
-$("#imp").addEventListener("change", e => { const f = e.target.files && e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { let d; try { d = clean(JSON.parse(r.result)); d.onb = true } catch (err) { ask(`<h2>Fichier illisible</h2><p class="mute">Choisis un fichier de sauvegarde créé par l’appli.</p>`, [["OK", "pri", () => { }]]); return } ask(`<h2>Restaurer cette sauvegarde ?</h2><p class="mute">${d.hist.length} séances. Tes données actuelles seront remplacées.</p>`, [["Restaurer", "pri", () => { S = d; save(); view = "home"; render() }], ["Annuler", "", () => { }]]) }; r.readAsText(f); e.target.value = "" });
+$("#imp").addEventListener("change", e => { const f = e.target.files && e.target.files[0]; e.target.value = ""; if (f) importFile(f) });
 
 /* ================= événements ================= */
 const ij = s => s.split(":");
@@ -598,6 +680,10 @@ document.addEventListener("click", e => {
   if (d.padd) { picNew = d.padd; $("#pphoto").click(); return }
   if (d.pv) { const p = S.pics.find(x => x.id === d.pv); if (!p) return; ask(`<img class="pbig" data-pic="${p.id}" alt="Photo du ${fmtD(p.d)}"><p class="mute" style="margin:10px 0 0;text-align:center">${p.k === "face" ? "De face" : "De profil"} · ${fmtD(p.d)}</p>`, [["Fermer", "pri", () => { }], ["Supprimer", "red", () => ask(`<h2>Supprimer cette photo ?</h2><p class="mute">Elle sera effacée de l’appli.</p>`, [["Annuler", "pri", () => { }], ["Supprimer", "red", () => { S.pics = S.pics.filter(x => x.id !== p.id); IDB.set("p:" + p.id, null); if (PU[p.id]) { URL.revokeObjectURL(PU[p.id]); delete PU[p.id] } save(); render() }]])]]); loadPics($("#dlg")); return }
   if (d.launch) { S.set.launch = d.launch; save(); render(); return }
+  if (d.rday) { const i = +d.rday, a = S.set.rem.days; S.set.rem.days = a.includes(i) ? a.filter(x => x !== i) : [...a, i].sort(); save(); render(); return }
+  if ("rphoto" in d) { S.set.rem.photo = !S.set.rem.photo; save(); render(); return }
+  if ("ics" in d) { icsOpen(false); return }
+  if ("icsshare" in d) { icsOpen(true); return }
   if (d.ex) { openEx(d.ex, d.ctx || ""); return }
   if ("close" in d) { closeEx(); return }
   if (d.mode) { spMode = d.mode; renderSheet(); return }
@@ -662,6 +748,7 @@ document.addEventListener("input", e => { const t = e.target; if (t.id === "scru
 document.addEventListener("change", e => {
   const t = e.target;
   if (t.id === "cx") { chartEx = t.value; render(); return }
+  if (t.id === "rtime") { if (/^\d\d:\d\d$/.test(t.value)) { S.set.rem.time = t.value; save() } return }
   if (t.id === "pa") { picA = t.value; picB = picB || ($("#pb") || {}).value; render(); return }
   if (t.id === "pb") { picB = t.value; picA = picA || ($("#pa") || {}).value; render(); return }
   if (t.id === "pfn") { S.prof.name = (t.value || "").trim().slice(0, 30) || "Mathys"; save(); return }
@@ -685,7 +772,7 @@ document.addEventListener("input", e => { if (e.target.id === "yl") mDraft = e.t
 /* ================= démarrage ================= */
 $("#mk0").innerHTML = MARK;
 view = S.cur ? "work" : "home";
-checkBadges(true);
+checkBadges(true); if (!S.lvl) { S.lvl = level(xpTotal()).L; save() }
 const HS = location.hash.slice(1);
 if (HS === "go") launchToday(true); else if (!HS && S.set.launch === "today") launchToday(false);
 render();
