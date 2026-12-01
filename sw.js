@@ -1,0 +1,10 @@
+const V="muscu-v1";
+const FILES=["./", "index.html", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png", "icon-maskable.png", "img/assisted-pullup-0.jpg", "img/assisted-pullup-1.jpg", "img/biceps-machine-0.jpg", "img/biceps-machine-1.jpg", "img/cardio-0.jpg", "img/cardio-1.jpg", "img/chest-press-0.jpg", "img/chest-press-1.jpg", "img/crunch-machine-0.jpg", "img/crunch-machine-1.jpg", "img/hammer-rope-0.jpg", "img/hammer-rope-1.jpg", "img/incline-press-0.jpg", "img/incline-press-1.jpg", "img/lat-pulldown-0.jpg", "img/lat-pulldown-1.jpg", "img/lat-raise-0.jpg", "img/lat-raise-1.jpg", "img/leg-curl-0.jpg", "img/leg-curl-1.jpg", "img/leg-ext-0.jpg", "img/leg-ext-1.jpg", "img/leg-press-0.jpg", "img/leg-press-1.jpg", "img/leg-raise-0.jpg", "img/leg-raise-1.jpg", "img/pulldown-close-0.jpg", "img/pulldown-close-1.jpg", "img/rear-delt-0.jpg", "img/rear-delt-1.jpg", "img/seated-row-0.jpg", "img/seated-row-1.jpg", "img/shoulder-press-0.jpg", "img/shoulder-press-1.jpg", "img/side-plank-0.jpg", "img/side-plank-1.jpg", "img/smith-squat-0.jpg", "img/smith-squat-1.jpg", "img/triceps-dip-0.jpg", "img/triceps-dip-1.jpg", "img/triceps-rope-0.jpg", "img/triceps-rope-1.jpg"];
+self.addEventListener("install",e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
+self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
+self.addEventListener("fetch",e=>{const r=e.request;if(r.method!=="GET")return;
+ const u=new URL(r.url);
+ if(u.origin===location.origin&&(r.mode==="navigate"||u.pathname.endsWith("/index.html"))){
+  e.respondWith(fetch(r).then(res=>{const cp=res.clone();caches.open(V).then(c=>c.put("index.html",cp));return res}).catch(()=>caches.match("index.html")));return}
+ e.respondWith(caches.match(r).then(hit=>hit||fetch(r).then(res=>{if(res.ok||res.type==="opaque"){const cp=res.clone();caches.open(V).then(c=>c.put(r,cp))}return res})));
+});
