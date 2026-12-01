@@ -1,5 +1,6 @@
 import { EX, SESS, MUS, GROUPS } from "./data.js";
 import { MOODS, APPS, trackUrl, listUrl, openLink } from "./music.js";
+import * as P from "./player.js";
 import { player, frame, tempoOf } from "./anim.js";
 import { bodyMap } from "./bodymap.js";
 
@@ -29,7 +30,7 @@ const CARDIO_WEEK = 120;
 const LS = "trace-v3", OLD = "muscu-app-v2";
 function cleanCd(c) { c = c && typeof c === "object" ? c : {}; return { min: Math.min(90, Math.max(5, num(c.min, CD0.min))), pente: Math.min(15, Math.max(0, num(c.pente, CD0.pente))), vit: Math.min(8, Math.max(2, num(c.vit, CD0.vit))) } }
 function clean(d) {
-  const o = { v: 3, onb: false, prof: { name: "Mathys", kg: 73, cm: 175, age: 18 }, ex: {}, hist: [], extra: [], bw: [], waist: [], days: {}, prog: { sets: {} }, cd: { ...CD0 }, log: [], cur: null, swap: {}, set: { theme: "dark", sound: true, wake: true }, cycle0: 0, lastBackup: 0, plateauAt: 0, cdMsg: "", music: { fav: [], mine: [], links: [] }, t: 0 };
+  const o = { v: 3, onb: false, prof: { name: "Mathys", kg: 73, cm: 175, age: 18 }, ex: {}, hist: [], extra: [], bw: [], waist: [], days: {}, prog: { sets: {} }, cd: { ...CD0 }, log: [], cur: null, swap: {}, set: { theme: "dark", sound: true, wake: true }, cycle0: 0, lastBackup: 0, plateauAt: 0, cdMsg: "", music: { lib: [], links: [], seeded: false }, t: 0 };
   o.set.mapp = "brave"; o.set.vol = "mid"; o.set.cues = { rest: true, tick: true, go: true, done: true };
   if (!d || typeof d !== "object") return o;
   o.onb = !!d.onb;
@@ -46,14 +47,18 @@ function clean(d) {
   if (d.swap && typeof d.swap === "object") for (const s in SESS) { const v = d.swap[s]; if (v && typeof v === "object") { const r = {}; for (const i in v) { const id = v[i]; if (EX[id] && EX[id].type !== "cardio" && +i >= 0 && +i < SESS[s].ex.length && EX[SESS[s].ex[+i]].type !== "cardio") r[+i] = id } o.swap[s] = r } }
   const st = d.set && typeof d.set === "object" ? d.set : {}; const cu = st.cues && typeof st.cues === "object" ? st.cues : {};
   o.set = { theme: ["dark", "light", "auto"].includes(st.theme) ? st.theme : "dark", sound: st.sound !== false, wake: st.wake !== false, mapp: ["brave", "youtube", "spotify", "apple", "deezer"].includes(st.mapp) ? st.mapp : "brave", vol: ["low", "mid", "high"].includes(st.vol) ? st.vol : "mid", cues: { rest: cu.rest !== false, tick: cu.tick !== false, go: cu.go !== false, done: cu.done !== false } };
-  const mu = d.music && typeof d.music === "object" ? d.music : {};
-  o.music = { fav: Array.isArray(mu.fav) ? mu.fav.filter(x => typeof x === "string").slice(0, 200).map(x => x.slice(0, 160)) : [], mine: Array.isArray(mu.mine) ? mu.mine.filter(x => x && x.t).slice(0, 200).map(x => ({ a: String(x.a || "").slice(0, 80), t: String(x.t).slice(0, 80) })) : [], links: Array.isArray(mu.links) ? mu.links.filter(x => x && /^https:\/\//.test(String(x.u))).slice(0, 50).map(x => ({ n: String(x.n || "Ma playlist").slice(0, 60), u: String(x.u).slice(0, 500) })) : [] };
+  const mu = d.music && typeof d.music === "object" ? d.music : {}, MIDS = MOODS.map(m => m.id);
+  o.music = { seeded: !!mu.seeded, lib: [], links: [] };
+  if (Array.isArray(mu.lib)) o.music.lib = mu.lib.filter(x => x && ["yt", "list", "file"].includes(x.k) && /^[\w-]{6,64}$/.test(String(x.v))).slice(0, 500).map(x => ({ id: String(x.id || Math.random().toString(36).slice(2)).slice(0, 20), k: x.k, v: String(x.v), t: String(x.t || "Son").slice(0, 120), a: String(x.a || "").slice(0, 80), m: MIDS.includes(x.m) ? x.m : "muscu" }));
+  if (Array.isArray(mu.links)) mu.links.filter(x => x && /^https:\/\//.test(String(x.u))).slice(0, 50).forEach(x => { const y = P.parseYT(x.u); if (y) o.music.lib.push({ id: Math.random().toString(36).slice(2, 10), k: y.k, v: y.v, t: String(x.n || "Ma playlist").slice(0, 120), a: "", m: "muscu" }); else o.music.links.push({ n: String(x.n || "Ma playlist").slice(0, 60), u: String(x.u).slice(0, 500) }) });
   o.cycle0 = num(d.cycle0); o.lastBackup = num(d.lastBackup); o.plateauAt = num(d.plateauAt); o.cdMsg = String(d.cdMsg || "").slice(0, 200);
   if (d.cur && SESS[d.cur.sid] && Array.isArray(d.cur.items) && d.cur.items.every(it => it && EX[it.id])) o.cur = d.cur;
   o.t = num(d.t); return o;
 }
 let S = clean(null);
 try { const r = localStorage.getItem(LS) || localStorage.getItem(OLD); if (r) S = clean(JSON.parse(r)); if (!localStorage.getItem(LS) && localStorage.getItem(OLD)) S.onb = false } catch (e) { }
+const SEEDS = [["muscu", "L53gjP-TtGE", "POWER", "Kanye West"], ["muscu", "ytQ5CYE1VZw", "Till I Collapse", "Eminem"], ["bulle", "Dst9gZkq1a8", "goosebumps", "Travis Scott ft. Kendrick Lamar"], ["cardio", "UtF6Jej8yb4", "The Nights", "Avicii"], ["cardio", "cHHLHGNpCSA", "Waiting For Love", "Avicii"]];
+if (!S.music.seeded) { SEEDS.forEach(([m, v, t, a]) => { if (!S.music.lib.some(x => x.v === v)) S.music.lib.push({ id: "s" + v, k: "yt", v, t, a, m }) }); S.music.seeded = true }
 function save() { S.t = Date.now(); try { localStorage.setItem(LS, JSON.stringify(S)) } catch (e) { } }
 try { navigator.storage && navigator.storage.persist && navigator.storage.persist() } catch (e) { }
 
@@ -287,31 +292,35 @@ function settings() {
 }
 
 /* --- musique --- */
-let moodOpen = "muscu";
-function trackRow(a, t, mine, idx) { const key = a + "|" + t, fav = S.music.fav.includes(key); return `<div class="trk"><a href="${esc(trackUrl(S.set.mapp, a + " " + t))}" target="_blank" rel="noopener"><span class="pl">▶</span><span><b>${esc(t)}</b><small>${esc(a)}</small></span></a><button class="heart${fav ? " on" : ""}" data-fav="${esc(key)}" aria-label="${fav ? "Retirer des favoris" : "Ajouter aux favoris"}" aria-pressed="${fav}">${fav ? "♥" : "♡"}</button>${mine ? `<button class="heart" data-mdel="${idx}" aria-label="Supprimer">✕</button>` : ""}</div>` }
+let addMood = "muscu", mDraft = "", mTitle = "", mMsg = "";
+const AUD = { p: null, open() { return this.p || (this.p = new Promise((res, rej) => { try { const r = indexedDB.open("trace-audio", 1); r.onupgradeneeded = () => r.result.createObjectStore("files"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error) } catch (e) { rej(e) } })) }, async get(k) { try { const db = await this.open(); return await new Promise(res => { const q = db.transaction("files").objectStore("files").get(k); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null) }) } catch (e) { return null } }, async set(k, v) { try { const db = await this.open(); await new Promise(res => { const tx = db.transaction("files", "readwrite"), os = tx.objectStore("files"); v == null ? os.delete(k) : os.put(v, k); tx.oncomplete = res; tx.onerror = res }) } catch (e) { } } };
+const IC = { play: `<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>`, pause: `<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>`, prev: `<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg>`, next: `<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg>`, file: `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>`, list: `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h10M4 18h10M17 15l4 3-4 3z"/></svg>` };
+function npHtml() { const st = P.state(); if (!st.cur) return `<p class="mute" style="margin:0">Rien en cours. Choisis une ambiance ci-dessous : ça se lance ici.</p>`; return `<div class="npr"><span class="npt">${st.cur.k === "yt" ? `<img src="https://i.ytimg.com/vi/${esc(st.cur.v)}/mqdefault.jpg" alt="">` : `<i>${st.cur.k === "file" ? IC.file : IC.list}</i>`}</span><span class="npn"><b>${esc(st.cur.t)}</b><small>${esc(st.cur.a || (st.cur.k === "list" ? "playlist" : st.cur.k === "file" ? "fichier" : "YouTube"))}${st.shuffle ? " · aléatoire" : ""}</small></span></div><div class="npc"><button data-pprev aria-label="Précédent">${IC.prev}</button><button class="big" data-ptog aria-label="${st.playing ? "Pause" : "Lecture"}">${st.playing ? IC.pause : IC.play}</button><button data-pnext aria-label="Suivant">${IC.next}</button><button data-pclose aria-label="Arrêter">✕</button></div>` }
+function libRow(x) { const m = MOODS.find(z => z.id === x.m); return `<div class="lrow"><button class="lpl" data-lplay="${esc(x.id)}" aria-label="Lire ${esc(x.t)}"><span class="lth">${x.k === "yt" ? `<img src="https://i.ytimg.com/vi/${esc(x.v)}/mqdefault.jpg" alt="" loading="lazy">` : `<i>${x.k === "file" ? IC.file : IC.list}</i>`}<em>${IC.play}</em></span><span class="npn"><b>${esc(x.t)}</b><small>${esc(x.a || (x.k === "list" ? "playlist YouTube" : x.k === "file" ? "fichier audio" : "YouTube"))}</small></span></button><button class="mtag" data-lmood="${esc(x.id)}" style="--mc:${m.c}" aria-label="Changer d’ambiance">${m.n.split(" ")[0]}</button><button class="heart" data-ldel="${esc(x.id)}" aria-label="Supprimer">✕</button></div>` }
 function musicV() {
-  const ap = APPS[S.set.mapp], favs = S.music.fav.map(k => k.split("|"));
-  return `${brandBar()}<h1 class="t">Ta musique</h1><p class="mute" style="margin-top:8px">Lance ta musique, reviens ici : elle continue, et les sons de l’appli passent par-dessus sans la couper.</p>
-  <section class="cardc"><h2>Ton appli de musique</h2><div class="apps">${Object.entries(APPS).map(([k, v]) => `<button data-mapp="${k}" class="${S.set.mapp === k ? "on" : ""}" aria-pressed="${S.set.mapp === k}"><b>${v.n}</b><small>${v.d}</small></button>`).join("")}</div>
-  <p class="mute" style="margin:10px 0 0">${ap.tip}</p></section>
-  <div class="moods">${MOODS.map(m => `<button data-mood="${m.id}" class="${moodOpen === m.id ? "on" : ""}" style="--mc:${m.c}"><b>${m.n}</b><small>${m.d}</small></button>`).join("")}</div>
-  ${MOODS.filter(m => m.id === moodOpen).map(m => `<section class="cardc mood" style="--mc:${m.c}"><h2>${m.n} <span>${m.tracks.length} sons</span></h2><p class="mute" style="margin-top:0">${m.long}</p>
-   <a class="go" href="${esc(listUrl(S.set.mapp, m.q))}" target="_blank" rel="noopener">▶ Lancer une playlist ${m.n.toLowerCase()}</a>
-   <div class="trks">${m.tracks.map(([a, t]) => trackRow(a, t)).join("")}</div></section>`).join("")}
-  <section class="cardc"><h2>Tes favoris <span>${favs.length}</span></h2>${favs.length ? `<div class="trks">${favs.map(([a, t]) => trackRow(a, t)).join("")}</div>` : `<p class="mute" style="margin:0">Touche ♡ sur un son pour le garder ici.</p>`}</section>
-  <section class="cardc"><h2>Tes sons à toi</h2><p class="mute" style="margin-top:0">Ajoute les sons que tu kiffes : un appui et ils se lancent dans ton appli.</p>
-   <div class="inrow"><input id="mt" class="fi" style="flex:1;min-width:140px" placeholder="Titre" autocomplete="off"><input id="ma" class="fi" style="flex:1;min-width:120px" placeholder="Artiste" autocomplete="off"><button class="btn" data-madd>Ajouter</button></div>
-   ${S.music.mine.length ? `<div class="trks">${S.music.mine.map((x, i) => trackRow(x.a, x.t, true, i)).join("")}</div>` : ""}</section>
-  <section class="cardc"><h2>Tes playlists</h2><p class="mute" style="margin-top:0">Colle le lien d’une playlist YouTube, Spotify, Deezer ou Apple Music. Les liens YouTube s’ouvrent dans Brave si tu l’as choisi.</p>
-   <div class="inrow"><input id="ln" class="fi" style="flex:1;min-width:120px" placeholder="Nom (ex. Rap lourd)" autocomplete="off"><input id="lu" class="fi" style="flex:2;min-width:160px" placeholder="https://…" inputmode="url" autocomplete="off"><button class="btn" data-ladd>Ajouter</button></div>
-   ${S.music.links.length ? `<div class="trks">${S.music.links.map((x, i) => `<div class="trk"><a href="${esc(openLink(S.set.mapp, x.u))}" target="_blank" rel="noopener"><span class="pl">▶</span><span><b>${esc(x.n)}</b><small>${esc(x.u.replace(/^https:\/\/(www\.)?/, "").slice(0, 40))}</small></span></a><button class="heart" data-ldel="${i}" aria-label="Supprimer">✕</button></div>`).join("")}</div>` : ""}</section>
-  <section class="cardc"><h2>Les sons de la séance</h2><p class="mute" style="margin-top:0">De petits signaux courts qui se mélangent à ta musique.</p>
+  const lib = S.music.lib, am = MOODS.find(m => m.id === addMood);
+  return `${brandBar()}<h1 class="t">Ta musique</h1><p class="mute" style="margin-top:8px">Elle se joue ici, dans TRACÉ, et reste enregistrée. Les sons de séance passent par-dessus.</p>
+  <section class="cardc np" id="np">${npHtml()}</section>
+  <div class="moods">${MOODS.map(m => { const n = lib.filter(x => x.m === m.id).length; return `<button data-mplay="${m.id}" style="--mc:${m.c}"><b>${m.n}</b><small>${n} son${n > 1 ? "s" : ""} · ▶ aléatoire</small></button>` }).join("")}</div>
+  <button class="go" data-mplay="all">▶ Tout lancer en aléatoire</button>
+  <section class="cardc"><h2>Ajouter un son</h2><p class="mute" style="margin-top:0">Dans Brave ou YouTube : <b>Partager → Copier le lien</b>, puis colle-le ici. Un son ou une playlist entière.</p>
+   <div class="inrow"><input id="yl" class="fi" style="flex:1;min-width:170px" placeholder="Lien YouTube" inputmode="url" autocomplete="off" value="${esc(mDraft)}"><button class="btn sec" data-paste>Coller</button></div>
+   <input id="ytt" class="fi" style="width:100%;margin-top:8px" placeholder="Titre (facultatif, sinon il se remplit tout seul)" autocomplete="off" value="${esc(mTitle)}">
+   <div class="mchips">${MOODS.map(m => `<button data-amood="${m.id}" class="${addMood === m.id ? "on" : ""}" style="--mc:${m.c}" aria-pressed="${addMood === m.id}">${m.n}</button>`).join("")}</div>
+   <button class="btn" style="width:100%" data-yadd>Enregistrer dans « ${am.n} »</button>${mMsg ? `<p class="mute" style="margin:8px 0 0">${esc(mMsg)}</p>` : ""}
+   <button class="btn sec" style="width:100%;margin-top:10px" data-fimp>Importer mes fichiers audio (MP3, M4A)</button><p class="mute" style="margin:6px 0 0">Depuis l’appli Fichiers : lus sans pub et sans connexion.</p></section>
+  ${MOODS.map(m => { const l = lib.filter(x => x.m === m.id); return `<section class="cardc"><h2>${m.n} <span>${l.length}</span></h2>${l.length ? `<div class="lib">${l.map(libRow).join("")}</div>` : `<p class="mute" style="margin:0">Vide pour l’instant. Ajoute un lien au-dessus.</p>`}</section>` }).join("")}
+  ${S.music.links.length ? `<section class="cardc"><h2>Autres playlists</h2><p class="mute" style="margin-top:0">Pas YouTube : elles s’ouvrent dans leur appli.</p><div class="trks">${S.music.links.map((x, i) => `<div class="trk"><a href="${esc(x.u)}" target="_blank" rel="noopener"><span class="pl">↗</span><span><b>${esc(x.n)}</b><small>${esc(x.u.replace(/^https:\/\/(www\.)?/, "").slice(0, 40))}</small></span></a><button class="heart" data-xdel="${i}" aria-label="Supprimer">✕</button></div>`).join("")}</div></section>` : ""}
+  <section class="cardc hl"><details><summary>Idées de sons à ajouter <span>›</span></summary><p class="mute">Touche un son : il s’ouvre dans Brave. Copie le lien de la vidéo, reviens, colle-le au-dessus.</p>${MOODS.map(m => `<h3 style="margin:14px 0 4px">${m.n}</h3><div class="trks">${m.tracks.map(([a, t]) => `<div class="trk"><a href="${esc(trackUrl("brave", a + " " + t))}" target="_blank" rel="noopener"><span class="pl">↗</span><span><b>${esc(t)}</b><small>${esc(a)}</small></span></a></div>`).join("")}</div>`).join("")}</details></section>
+  <section class="cardc"><h2>Les sons de la séance</h2><p class="mute" style="margin-top:0">Des signaux courts par-dessus ta musique (le son YouTube baisse un instant quand c’est possible).</p>
    <button class="opt" data-opt="sound"><span><b>Sons activés</b></span><i class="sw${S.set.sound ? " on" : ""}"></i></button>
    <div><b>Volume des sons</b><div class="seg3">${[["low", "Discret"], ["mid", "Normal"], ["high", "Fort"]].map(([k, l]) => `<button data-vol="${k}" class="${S.set.vol === k ? "on" : ""}">${l}</button>`).join("")}</div></div>
-   ${[["rest", "Série terminée", "deux notes qui descendent : tu souffles"], ["tick", "Compte à rebours", "3 petits tics avant la reprise"], ["go", "C’est reparti", "notes qui montent : nouvelle série"], ["done", "Exercice et séance finis", "petit accord de victoire"]].map(([k, l, dsc]) => `<div class="opt"><button class="tst" data-cue="${k === "tick" ? "tick" : k === "done" ? "done" : k}" aria-label="Écouter : ${l}">▶</button><span style="flex:1"><b>${l}</b><br><small class="mute">${dsc}</small></span><button class="sw${S.set.cues[k] ? " on" : ""}" data-cuet="${k}" aria-label="${l}" aria-pressed="${S.set.cues[k]}"></button></div>`).join("")}
+   ${[["rest", "Série terminée", "deux notes qui descendent : tu souffles"], ["tick", "Compte à rebours", "3 petits tics avant la reprise"], ["go", "C’est reparti", "notes qui montent : nouvelle série"], ["done", "Exercice et séance finis", "petit accord de victoire"]].map(([k, l, dsc]) => `<div class="opt"><button class="tst" data-cue="${k}" aria-label="Écouter : ${l}">▶</button><span style="flex:1"><b>${l}</b><br><small class="mute">${dsc}</small></span><button class="sw${S.set.cues[k] ? " on" : ""}" data-cuet="${k}" aria-label="${l}" aria-pressed="${S.set.cues[k]}"></button></div>`).join("")}
    <button class="btn sec" style="width:100%;margin-top:6px" data-cuetest>Écouter un repos complet (5 s)</button>
-   <p class="mute" style="margin:12px 0 0">Pour entendre les sons : mode silencieux coupé, et TRACÉ ouvert à l’écran pendant la séance (l’iPhone met en pause une appli web en arrière-plan). L’écran reste allumé tout seul en séance.</p></section>`;
+   <p class="mute" style="margin:12px 0 0">Mode silencieux coupé, et TRACÉ ouvert à l’écran : l’iPhone met en pause une appli web en arrière-plan.</p></section>`;
 }
+function libItems(m) { return S.music.lib.filter(x => m === "all" || x.m === m) }
+function refreshNP() { const el = $("#np"); if (el) el.innerHTML = npHtml(); const st = P.state(), t = $("#ptog"); if (t) t.innerHTML = st.playing ? IC.pause : IC.play; const pt = $("#ptitle"); if (pt) pt.textContent = st.cur ? st.cur.t : "Musique" }
 
 /* --- fiche exercice --- */
 let exOpen = null, exCtx = "", sp = null, mphFor = null, myUrl = null, spMode = "anim";
@@ -386,7 +395,7 @@ function unlockAudio() { try { if (navigator.audioSession && navigator.audioSess
 const VOL = { low: .22, mid: .5, high: .95 };
 const CUES = { rest: [[659, 0, .16], [523, .11, .26]], tick: [[1046, 0, .06, "triangle", .7]], go: [[523, 0, .11], [659, .08, .11], [784, .16, .12], [1046, .24, .34]], done: [[784, 0, .13], [988, .1, .13], [1175, .2, .32]], half: [[880, 0, .14], [880, .2, .18]], finish: [[523, 0, .15], [659, .13, .15], [784, .26, .15], [1046, .39, .55]], pr: [[1318, 0, .1, "triangle"], [1568, .08, .1, "triangle"], [2093, .16, .4, "triangle"]] };
 const CUEMAP = { rest: "rest", tick: "tick", go: "go", half: "go", done: "done", finish: "done", pr: "done" };
-function cue(k, force) { if (!AC || !MG || (!force && (!S.set.sound || !S.set.cues[CUEMAP[k]]))) return; try { MG.gain.value = VOL[S.set.vol] || .5; const t = AC.currentTime + .02; (CUES[k] || []).forEach(([f, dl, d, ty, g]) => { const o = AC.createOscillator(), gn = AC.createGain(); o.type = ty || "sine"; o.frequency.setValueAtTime(f, t + dl); o.connect(gn); gn.connect(MG); gn.gain.setValueAtTime(.0001, t + dl); gn.gain.exponentialRampToValueAtTime(g || 1, t + dl + .012); gn.gain.exponentialRampToValueAtTime(.0001, t + dl + d); o.start(t + dl); o.stop(t + dl + d + .03) }) } catch (e) { } }
+function cue(k, force) { if (!AC || !MG || (!force && (!S.set.sound || !S.set.cues[CUEMAP[k]]))) return; P.duck(1100); try { MG.gain.value = VOL[S.set.vol] || .5; const t = AC.currentTime + .02; (CUES[k] || []).forEach(([f, dl, d, ty, g]) => { const o = AC.createOscillator(), gn = AC.createGain(); o.type = ty || "sine"; o.frequency.setValueAtTime(f, t + dl); o.connect(gn); gn.connect(MG); gn.gain.setValueAtTime(.0001, t + dl); gn.gain.exponentialRampToValueAtTime(g || 1, t + dl + .012); gn.gain.exponentialRampToValueAtTime(.0001, t + dl + d); o.start(t + dl); o.stop(t + dl + d + .03) }) } catch (e) { } }
 
 /* ================= dialogues ================= */
 function ask(html, acts) { $("#dlgb").innerHTML = html; const a = $("#dlga"); a.innerHTML = ""; acts.forEach(([l, c, fn]) => { const b = document.createElement("button"); b.textContent = l; if (c) b.className = c; b.onclick = () => { $("#dlg").hidden = true; fn() }; a.appendChild(b) }); $("#dlg").hidden = false; a.firstChild.focus() }
@@ -441,13 +450,19 @@ document.addEventListener("click", e => {
   if ("waist" in d) { const v = parseFloat(($("#wv").value || "").replace(",", ".")); if (v > 40 && v < 200) { S.waist.push({ d: Date.now(), cm: Math.round(v * 10) / 10 }); S.waist = S.waist.slice(-300); save(); render() } else $("#wv").focus(); return }
   if ("wdel" in d) { S.waist.pop(); save(); render(); return }
   if ("extra" in d) { const m = parseInt($("#xm").value, 10), p = parseFloat(($("#xp").value || "").replace(",", ".")); if (m > 0 && m < 300) { S.extra.push({ d: Date.now(), ...cleanCd({ min: m, pente: isFinite(p) ? p : S.cd.pente, vit: S.cd.vit }) }); S.extra = S.extra.slice(-400); save(); render() } return }
-  if (d.mapp) { S.set.mapp = d.mapp; save(); render(); return }
-  if (d.mood) { moodOpen = d.mood; render(); return }
-  if (d.fav) { const k = d.fav, f = S.music.fav, i = f.indexOf(k); if (i >= 0) f.splice(i, 1); else f.push(k); save(); render(); return }
-  if ("madd" in d) { const t = ($("#mt").value || "").trim(), a = ($("#ma").value || "").trim(); if (t) { S.music.mine.push({ t: t.slice(0, 80), a: a.slice(0, 80) }); save(); render() } else $("#mt").focus(); return }
-  if (d.mdel != null) { S.music.mine.splice(+d.mdel, 1); save(); render(); return }
-  if ("ladd" in d) { let u = ($("#lu").value || "").trim(); const n = ($("#ln").value || "").trim() || "Ma playlist"; if (/^http:\/\//.test(u)) u = "https://" + u.slice(7); if (/^https:\/\/\S+$/.test(u)) { S.music.links.push({ n: n.slice(0, 60), u: u.slice(0, 500) }); save(); render() } else $("#lu").focus(); return }
-  if (d.ldel != null) { S.music.links.splice(+d.ldel, 1); save(); render(); return }
+  if (d.mplay) { const l = libItems(d.mplay); if (!l.length) { mMsg = "Aucun son dans cette ambiance : ajoute un lien."; render(); return } unlockAudio(); P.playQueue(l, Math.floor(Math.random() * l.length), true); return }
+  if (d.lplay) { const it = S.music.lib.find(x => x.id === d.lplay); if (!it) return; const l = libItems(it.m); P.playQueue(l, l.indexOf(it), false); return }
+  if ("paste" in d) { if (navigator.clipboard && navigator.clipboard.readText) navigator.clipboard.readText().then(t => { mDraft = t.trim(); const el = $("#yl"); if (el) el.value = mDraft }).catch(() => { const el = $("#yl"); if (el) el.focus() }); else $("#yl").focus(); return }
+  if (d.amood) { addMood = d.amood; mDraft = ($("#yl") || {}).value || ""; mTitle = ($("#ytt") || {}).value || ""; render(); return }
+  if ("yadd" in d) { const raw = ($("#yl").value || "").trim(), ttl = ($("#ytt").value || "").trim(), y = P.parseYT(raw); if (!y) { if (/^https:\/\/\S+$/.test(raw)) { S.music.links.push({ n: ttl || "Ma playlist", u: raw.slice(0, 500) }); mMsg = "Lien enregistré dans « Autres playlists » (il s’ouvrira dans son appli)."; mDraft = ""; mTitle = ""; save(); render() } else { mMsg = "Ce n’est pas un lien YouTube. Copie le lien depuis le bouton Partager."; mDraft = raw; mTitle = ttl; render() } return } if (S.music.lib.some(x => x.k === y.k && x.v === y.v && x.m === addMood)) { mMsg = "Déjà enregistré ici."; render(); return } S.music.lib.push({ id: Math.random().toString(36).slice(2, 10), k: y.k, v: y.v, t: ttl || (y.k === "list" ? "Playlist YouTube" : "Son YouTube"), a: "", m: addMood }); mDraft = ""; mTitle = ""; mMsg = "Enregistré. Touche-le pour l’écouter."; save(); render(); return }
+  if (d.lmood) { const it = S.music.lib.find(x => x.id === d.lmood); if (it) { const ids = MOODS.map(m => m.id); it.m = ids[(ids.indexOf(it.m) + 1) % ids.length]; save(); render() } return }
+  if (d.ldel) { const i = S.music.lib.findIndex(x => x.id === d.ldel); if (i >= 0) { const it = S.music.lib[i]; ask(`<h2>Supprimer ce son ?</h2><p class="mute">${esc(it.t)}</p>`, [["Supprimer", "red", () => { S.music.lib.splice(i, 1); if (it.k === "file") AUD.set(it.v, null); save(); render() }], ["Annuler", "", () => { }]]) } return }
+  if (d.xdel != null) { S.music.links.splice(+d.xdel, 1); save(); render(); return }
+  if ("fimp" in d) { $("#aimp").click(); return }
+  if ("pprev" in d) { P.prev(); return }
+  if ("pnext" in d) { P.next(); return }
+  if ("ptog" in d) { P.toggle(); return }
+  if ("pclose" in d) { P.stop(); return }
   if (d.vol) { S.set.vol = d.vol; save(); render(); cue("go", true); return }
   if (d.cuet) { S.set.cues[d.cuet] = !S.set.cues[d.cuet]; save(); render(); return }
   if (d.cue) { cue(d.cue, true); return }
@@ -490,6 +505,11 @@ document.addEventListener("change", e => {
 document.addEventListener("focusin", e => { if (e.target.matches && e.target.matches(".stp input")) e.target.select() });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && exOpen) closeEx() });
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { if (T.end) tick(); if (view === "home" && !exOpen) render(); wake(view === "work" && !!S.cur) } });
+
+/* ================= lecteur ================= */
+P.init({ onChange: refreshNP, getFile: k => AUD.get(k), onTitle: (it, title) => { const x = S.music.lib.find(z => z.id === it.id); if (x && /^(Son YouTube|Playlist YouTube|Ma playlist)$/.test(x.t)) { const m = title.match(/^(.+?)\s+[-–—]\s+(.+)$/); if (m) { x.a = m[1].slice(0, 80); x.t = m[2].replace(/\s*[\(\[].*?(clip|video|vidéo|audio|lyric).*?[\)\]]\s*/ig, " ").trim().slice(0, 120) } else x.t = title.slice(0, 120); it.t = x.t; it.a = x.a; save(); if (view === "music") render(); refreshNP() } } });
+$("#aimp").addEventListener("change", async e => { const fs = [...(e.target.files || [])]; e.target.value = ""; let n = 0; for (const f of fs.slice(0, 100)) { if (!/^audio\//.test(f.type) && !/\.(mp3|m4a|aac|wav|ogg)$/i.test(f.name)) continue; const id = "f" + Math.random().toString(36).slice(2, 12); await AUD.set(id, f); S.music.lib.push({ id: Math.random().toString(36).slice(2, 10), k: "file", v: id, t: f.name.replace(/\.[^.]+$/, "").slice(0, 120), a: "", m: addMood }); n++ } mMsg = n ? `${n} fichier${n > 1 ? "s" : ""} importé${n > 1 ? "s" : ""}.` : "Aucun fichier audio reconnu."; save(); render() });
+document.addEventListener("input", e => { if (e.target.id === "yl") mDraft = e.target.value; if (e.target.id === "ytt") mTitle = e.target.value });
 
 /* ================= démarrage ================= */
 $("#mk0").innerHTML = MARK;
