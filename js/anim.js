@@ -249,6 +249,8 @@ export function frame(id, k, mp, ms, o = {}) {
   return DEFS + pr.s + ghost + glow(drawSide(j, mp, ms)) + pr.top;
 }
 export const hasAnim = id => !!P[id];
+export const poseDef = id => P[id];
+export { solve, lerp, ease };
 export function tempoOf(id) { const d = P[id]; return d && d.walk ? TEMPO.walk : d && d.iso ? TEMPO.iso : TEMPO.def }
 
 // Lecteur : vitesse 0,5× / 1× / 2×, pause, curseur.
