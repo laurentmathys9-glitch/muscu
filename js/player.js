@@ -1,85 +1,60 @@
-// Lecteur intégré : YouTube (lecteur officiel intégré, visible) + fichiers audio importés.
+// Lecteur audio de TRACÉ : sons Audius en streaming + fichiers importés. Aucune pub, aucune redirection.
+import { streamUrl, hostCount } from "./music.js";
 const $ = q => document.querySelector(q);
-let ytApi = null, yt = null, ytReady = false, pendingYT = null;
-let queue = [], idx = -1, playing = false, cur = null, shuffle = false, onChange = () => { }, getFile = async () => null, onTitle = () => { };
-let fileUrl = null;
 const aud = () => $("#aud");
+const SILENT = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
+let queue = [], idx = -1, cur = null, playing = false, loading = false, label = "", refill = null, refilling = false, page = 0, fails = 0, hostTry = 0, err = "";
+let onChange = () => { }, getFile = async () => null, onTime = () => { }, fileUrl = null, unlocked = false;
 
-export function parseYT(u) {
-  u = String(u || "").trim(); if (!u) return null;
-  if (/^[\w-]{11}$/.test(u)) return { k: "yt", v: u };
-  let m = u.match(/[?&]list=([\w-]{10,})/); const v = u.match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/|\/live\/)([\w-]{11})/);
-  if (v) return { k: "yt", v: v[1], list: m ? m[1] : null };
-  if (m) return { k: "list", v: m[1] };
-  return null;
-}
-export const thumb = it => it.k === "yt" ? `https://i.ytimg.com/vi/${it.v}/mqdefault.jpg` : null;
+function session(type) { try { if (navigator.audioSession && navigator.audioSession.type !== type) navigator.audioSession.type = type } catch (e) { } }
+// À appeler pendant un appui : débloque la lecture audio sur iPhone.
+export function unlock() { const a = aud(); if (unlocked || !a || cur) return; session("playback"); try { a.src = SILENT; const p = a.play(); if (p) p.then(() => { unlocked = true }).catch(() => { }) } catch (e) { } }
 
-function loadApi() {
-  if (ytApi) return ytApi;
-  ytApi = new Promise(res => {
-    window.onYouTubeIframeAPIReady = () => res(window.YT);
-    const s = document.createElement("script"); s.src = "https://www.youtube.com/iframe_api"; s.onerror = () => res(null); document.head.appendChild(s);
-  });
-  return ytApi;
-}
-async function ensureYT() {
-  if (yt) return yt; const Y = await loadApi(); if (!Y) return null;
-  return new Promise(res => {
-    yt = new Y.Player("ytp", {
-      width: 200, height: 200, playerVars: { playsinline: 1, rel: 0, modestbranding: 1 },
-      events: {
-        onReady: () => { ytReady = true; res(yt) },
-        onStateChange: e => {
-          if (e.data === 1) { playing = true; const d = yt.getVideoData && yt.getVideoData(); if (d && d.title && cur) onTitle(cur, d.title); }
-          if (e.data === 2) playing = false;
-          if (e.data === 0) { playing = false; if (cur && cur.k === "list") { return } next() }
-          onChange();
-        },
-        onError: () => { setTimeout(next, 800) }
-      }
-    });
-  });
-}
-function show(kind) { const p = $("#player"); p.hidden = false; p.dataset.kind = kind; }
 async function playItem(it) {
-  cur = it; onChange();
-  if (it.k === "file") {
-    try { if (yt && ytReady) yt.pauseVideo() } catch (e) { }
-    const blob = await getFile(it.v); if (!blob) { next(); return }
-    if (fileUrl) URL.revokeObjectURL(fileUrl); fileUrl = URL.createObjectURL(blob);
-    const a = aud(); a.src = fileUrl; show("file"); try { await a.play(); playing = true } catch (e) { playing = false }
-    meta(it); onChange(); return;
-  }
-  aud().pause(); show("yt");
-  const p = await ensureYT(); if (!p) { playing = false; onChange(); return }
-  if (it.k === "yt") p.loadVideoById(it.v); else p.loadPlaylist({ list: it.v, listType: "playlist", index: 0 });
-  meta(it); onChange();
+  cur = it; loading = true; err = ""; hostTry = 0; onChange();
+  const a = aud(); session("playback");
+  if (it.k === "file") { const blob = await getFile(it.v); if (!blob) { loading = false; skip(); return } if (fileUrl) URL.revokeObjectURL(fileUrl); fileUrl = URL.createObjectURL(blob); a.src = fileUrl }
+  else a.src = streamUrl(it.v);
+  meta(it);
+  try { await a.play(); playing = true; fails = 0 } catch (e) { playing = false; if (e && e.name === "NotAllowedError") { loading = false; err = "Touche ▶ pour lancer la musique."; onChange(); return } }
+  loading = false; onChange(); maybeRefill();
 }
-function meta(it) { try { if ("mediaSession" in navigator) { navigator.mediaSession.metadata = new MediaMetadata({ title: it.t || "TRACÉ", artist: it.a || "Ta musique", artwork: [{ src: "icon-512.png", sizes: "512x512", type: "image/png" }] }); navigator.mediaSession.setActionHandler("nexttrack", () => next()); navigator.mediaSession.setActionHandler("previoustrack", () => prev()); navigator.mediaSession.setActionHandler("play", () => toggle()); navigator.mediaSession.setActionHandler("pause", () => toggle()) } } catch (e) { } }
+function skip() { fails++; if (fails >= 6) { playing = false; loading = false; err = "Pas de réseau pour la musique. Réessaie dans un instant."; onChange(); return } setTimeout(next, 500) }
+function meta(it) {
+  try {
+    if (!("mediaSession" in navigator)) return;
+    navigator.mediaSession.metadata = new MediaMetadata({ title: it.t || "TRACÉ", artist: it.a || "TRACÉ", album: label || "TRACÉ", artwork: it.art ? [{ src: it.art, sizes: "480x480", type: "image/jpeg" }] : [{ src: "icon-512.png", sizes: "512x512", type: "image/png" }] });
+    navigator.mediaSession.setActionHandler("nexttrack", () => next()); navigator.mediaSession.setActionHandler("previoustrack", () => prev());
+    navigator.mediaSession.setActionHandler("play", () => toggle()); navigator.mediaSession.setActionHandler("pause", () => toggle());
+  } catch (e) { }
+}
+async function maybeRefill() {
+  if (!refill || refilling || queue.length - idx > 4) return; refilling = true;
+  try { page++; const more = await refill(page); const seen = new Set(queue.map(x => x.k + x.v)); queue.push(...more.filter(x => !seen.has(x.k + x.v))); if (queue.length > 400) { const cut = Math.min(idx - 5, queue.length - 400); if (cut > 0) { queue.splice(0, cut); idx -= cut } } } catch (e) { }
+  refilling = false; onChange();
+}
 
 export function init(o) {
-  onChange = o.onChange || onChange; getFile = o.getFile || getFile; onTitle = o.onTitle || onTitle;
-  const a = aud(); a.addEventListener("ended", () => next()); a.addEventListener("play", () => { playing = true; onChange() }); a.addEventListener("pause", () => { playing = false; onChange() });
-  // déplacement du lecteur flottant
-  const p = $("#player"), h = $("#pgrip"); let sx, sy, ox, oy, drag = false;
-  const pos = JSON.parse(localStorage.getItem("trace-ppos") || "null"); if (pos) { p.style.left = pos.x + "px"; p.style.top = pos.y + "px"; p.style.right = "auto"; p.style.bottom = "auto" }
-  h.addEventListener("pointerdown", e => { drag = true; const r = p.getBoundingClientRect(); sx = e.clientX; sy = e.clientY; ox = r.left; oy = r.top; h.setPointerCapture(e.pointerId) });
-  h.addEventListener("pointermove", e => { if (!drag) return; const x = Math.max(4, Math.min(innerWidth - p.offsetWidth - 4, ox + e.clientX - sx)), y = Math.max(4, Math.min(innerHeight - p.offsetHeight - 4, oy + e.clientY - sy)); p.style.left = x + "px"; p.style.top = y + "px"; p.style.right = "auto"; p.style.bottom = "auto" });
-  h.addEventListener("pointerup", () => { if (!drag) return; drag = false; const r = p.getBoundingClientRect(); try { localStorage.setItem("trace-ppos", JSON.stringify({ x: r.left, y: r.top })) } catch (e) { } });
+  onChange = o.onChange || onChange; getFile = o.getFile || getFile; onTime = o.onTime || onTime;
+  const a = aud();
+  a.addEventListener("ended", () => { if (cur) next() });
+  a.addEventListener("play", () => { if (!cur) return; playing = true; onChange() });
+  a.addEventListener("pause", () => { if (!cur) return; playing = false; onChange() });
+  a.addEventListener("timeupdate", () => { if (cur) onTime(a.currentTime, a.duration || (cur && cur.dur) || 0) });
+  a.addEventListener("error", () => { if (!cur || a.src === SILENT) return; if (cur.k === "au" && hostTry < hostCount - 1) { hostTry++; a.src = streamUrl(cur.v, hostTry); a.play().catch(() => { }); return } skip() });
 }
-export function playQueue(items, start = 0, shuf = false) {
-  if (!items.length) return; shuffle = shuf; queue = items.slice();
-  if (shuffle) { const first = queue.splice(start, 1)[0]; for (let i = queue.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[queue[i], queue[j]] = [queue[j], queue[i]] } queue.unshift(first); start = 0 }
+// items : liste de sons ; opts.refill(page) : renvoie d'autres sons quand la file se vide (radio sans fin).
+export function playQueue(items, start = 0, opts = {}) {
+  if (!items.length) return; queue = items.slice(); label = opts.label || ""; refill = opts.refill || null; page = opts.page || 0; fails = 0;
+  if (opts.shuffle) { const first = queue.splice(start, 1)[0]; for (let i = queue.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[queue[i], queue[j]] = [queue[j], queue[i]] } queue.unshift(first); start = 0 }
   idx = start; playItem(queue[idx]);
 }
-export function next() { if (cur && cur.k === "list" && yt && ytReady) { const pl = yt.getPlaylist && yt.getPlaylist(), pi = yt.getPlaylistIndex && yt.getPlaylistIndex(); if (pl && pi < pl.length - 1) { yt.nextVideo(); return } } if (!queue.length) return; idx = (idx + 1) % queue.length; playItem(queue[idx]) }
-export function prev() { if (cur && cur.k === "list" && yt && ytReady && yt.getPlaylistIndex && yt.getPlaylistIndex() > 0) { yt.previousVideo(); return } if (!queue.length) return; idx = (idx - 1 + queue.length) % queue.length; playItem(queue[idx]) }
-export function toggle() {
-  if (!cur) return;
-  if (cur.k === "file") { const a = aud(); if (a.paused) a.play().catch(() => { }); else a.pause(); return }
-  if (yt && ytReady) { if (playing) yt.pauseVideo(); else yt.playVideo() }
-}
-export function stop() { try { if (yt && ytReady) yt.stopVideo() } catch (e) { } aud().pause(); playing = false; cur = null; queue = []; idx = -1; $("#player").hidden = true; onChange() }
-export function duck(ms = 900) { try { if (yt && ytReady && playing && cur && cur.k !== "file") { const v = yt.getVolume(); yt.setVolume(Math.round(v * .35)); setTimeout(() => { try { yt.setVolume(v) } catch (e) { } }, ms) } } catch (e) { } }
-export const state = () => ({ cur, playing, shuffle, left: queue.length - idx - 1 });
+export function setLoading(l, lab) { loading = l; if (lab != null) label = lab; err = ""; onChange() }
+export function setError(m) { loading = false; err = m; onChange() }
+export function next() { if (!queue.length) return; if (idx + 1 >= queue.length) { if (refill) { maybeRefill().then(() => { if (idx + 1 < queue.length) { idx++; playItem(queue[idx]) } }); return } idx = -1 } idx++; playItem(queue[idx]) }
+export function prev() { const a = aud(); if (a.currentTime > 4) { a.currentTime = 0; return } if (!queue.length) return; idx = Math.max(0, idx - 1); playItem(queue[idx]) }
+export function toggle() { const a = aud(); if (!cur) return; session("playback"); if (a.paused) { a.play().then(() => { err = ""; onChange() }).catch(() => { }) } else a.pause() }
+export function seek(f) { const a = aud(); if (a.duration) a.currentTime = Math.max(0, Math.min(.999, f)) * a.duration }
+export function stop() { const a = aud(); a.pause(); a.removeAttribute("src"); try { a.load() } catch (e) { } playing = false; cur = null; queue = []; idx = -1; refill = null; label = ""; err = ""; loading = false; session("ambient"); onChange() }
+export function duck(ms = 900) { const a = aud(); if (!cur || a.paused) return; const v = a.volume; try { a.volume = Math.max(.25, v * .4); setTimeout(() => { a.volume = v }, ms) } catch (e) { } }
+export const state = () => ({ cur, playing, loading, label, err, up: queue.slice(idx + 1, idx + 4) });

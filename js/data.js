@@ -3,7 +3,7 @@ export const EX={
  set:"Règle le dossier pour que tes genoux arrivent à environ 90° en bas. Pieds largeur d’épaules, au milieu de la plateforme.",
  how:["Pousse avec tout le pied jusqu’à jambes presque tendues, sans verrouiller les genoux.","Redescends lentement (2–3 s) jusqu’à ~90° aux genoux.","Bas du dos et fesses restent collés au dossier.","Souffle en poussant, inspire en descendant."],
  no:["Genoux qui rentrent vers l’intérieur","Fesses qui décollent en bas","Rebondir en bas du mouvement"],alt:"Hack squat, ou squat au Smith machine."},
-"chest-press":{n:"Développé couché machine",m:"Chest Press",mu:"Pecs · triceps · épaules avant",sets:3,min:8,max:12,rest:120,start:35,inc:5,
+"chest-press":{n:"Développé couché machine",m:"Chest Press",mu:"Pecs · triceps · épaules avant",sets:4,min:8,max:12,rest:120,start:35,inc:5,
  set:"Règle le siège pour que les poignées soient à hauteur du milieu de ta poitrine.",
  how:["Omoplates serrées et collées au dossier, poitrine sortie.","Pousse jusqu’à bras presque tendus.","Reviens lentement (2–3 s) jusqu’à sentir l’étirement des pecs.","Coudes à environ 45° du corps, pas écartés à 90°."],
  no:["Épaules qui remontent vers les oreilles","Décoller le dos du dossier","Demi-mouvements"],alt:"Développé couché au Smith machine."},
@@ -108,7 +108,7 @@ Object.assign(EX,{
  set:"Règle le siège pour que tes coudes soient alignés avec l’axe de la machine, bien posés sur le pupitre.",
  how:["Coudes fixes, pousse jusqu’à bras complètement tendus.","Serre les triceps 1 s.","Reviens lentement jusqu’à ~90°."],
  no:["Coudes qui décollent","Utiliser les épaules"],alt:"Poulie haute avec la corde."},
-"rope-crunch":{n:"Crunch à la poulie",m:"Poulie haute + corde, à genoux",mu:"Abdos",sets:4,min:12,max:15,rest:60,start:25,inc:5,
+"rope-crunch":{n:"Crunch à la poulie",m:"Poulie haute + corde, à genoux",mu:"Abdos",sets:3,min:12,max:15,rest:60,start:25,inc:5,
  set:"Poulie tout en haut, corde accrochée. À genoux face à la poulie, la corde de chaque côté de la tête.",
  how:["Hanches fixes, enroule le dos en rapprochant les coudes des cuisses.","Souffle tout ton air en bas, serre 1 s.","Remonte lentement sans laisser la charge te tirer."],
  no:["S’asseoir sur les talons (ça fait bouger les hanches)","Tirer avec les bras"],alt:"Crunch machine."},
@@ -167,10 +167,14 @@ MUSC["reverse-crunch"]=[["abs"],["obliques"],"reverse crunch"];
 for(const k in MUSC){EX[k].mp=MUSC[k][0];EX[k].ms=MUSC[k][1];EX[k].yt=MUSC[k][2]}
 for(const k in EX)EX[k].id=k;
 export const SESS={
- A:{tag:"Push",name:"Pecs, épaules & triceps",sub:"+ quadris et abdos",ex:["leg-press","chest-press","shoulder-press","assisted-dip","lat-raise","triceps-rope","crunch-machine","cardio"]},
+ A:{tag:"Push",name:"Pecs, épaules & triceps",sub:"+ abdos · grosse séance pecs",ex:["chest-press","incline-press","shoulder-press","lat-raise","triceps-rope","crunch-machine","cardio"],ss:[["lat-raise","triceps-rope"]]},
  B:{tag:"Pull",name:"Dos large & biceps",sub:"+ bas du ventre",ex:["assisted-pullup","seated-row","pulldown-close","rear-delt","biceps-machine","hammer-rope","reverse-crunch","cardio"]},
- C:{tag:"Legs",name:"Quadris & abdos",sub:"+ ischios et taille",ex:["hack-squat","leg-ext","leg-curl","leg-raise","side-plank","cardio"]},
- D:{tag:"Bras",name:"Gros bras & épaules",sub:"+ abdos · ta séance priorité",ex:["cable-curl","overhead-tri","biceps-machine","triceps-dip","lat-raise","rope-crunch","cardio"]}
+ C:{tag:"Legs",name:"Quadris & abdos",sub:"+ ischios et taille",ex:["hack-squat","leg-press","leg-ext","leg-curl","leg-raise","side-plank","cardio"]},
+ D:{tag:"Bras",name:"Gros bras, pecs & épaules",sub:"+ abdos · supersets bras",ex:["assisted-dip","pec-deck","cable-curl","overhead-tri","biceps-machine","lat-raise","rope-crunch","cardio"],ss:[["cable-curl","overhead-tri"],["biceps-machine","lat-raise"]]}
 };
+// exercices polyarticulaires (les "gros" exercices)
+export const COMP=["leg-press","chest-press","shoulder-press","assisted-pullup","seated-row","hack-squat","smith-squat","incline-press","pulldown-close","lat-pulldown","assisted-dip"];
+// muscles prioritaires : +1 série dans les phases de volume
+export const PRIO=["biceps","triceps","chest","delt-side","abs"];
 // regroupement pour le volume par muscle
-export const GROUPS=[["abs","Abdos",["abs","obliques"],16],["arms-b","Biceps",["biceps"],12],["arms-t","Triceps",["triceps"],12],["delts","Épaules",["delt-side","delt-front","delt-rear"],14],["back","Dos",["lats","midback","traps"],10],["chest","Pecs",["chest"],6],["quads","Quadriceps",["quads"],10],["post","Ischios & fessiers",["hamstrings","glutes"],3]];
+export const GROUPS=[["abs","Abdos",["abs","obliques"],16],["arms-b","Biceps",["biceps"],12],["arms-t","Triceps",["triceps"],12],["chest","Pecs",["chest"],12],["delts","Épaules",["delt-side","delt-front","delt-rear"],14],["back","Dos",["lats","midback","traps"],10],["quads","Quadriceps",["quads"],10],["post","Ischios & fessiers",["hamstrings","glutes"],3]];

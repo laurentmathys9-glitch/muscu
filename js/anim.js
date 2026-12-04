@@ -83,6 +83,20 @@ function seg(a, b, w, col, cls = "") { return `<line x1="${f(a[0])}" y1="${f(a[1
 const OUT = "rgba(4,6,9,.6)";
 function limb(a, b, w, col) { return seg(a, b, w + 3, OUT) + seg(a, b, w, col) }
 function half(a, b, w, col, side) { const d = [b[0] - a[0], b[1] - a[1]], l = Math.hypot(d[0], d[1]) || 1, n = [d[1] / l * side, -d[0] / l * side], o = w / 4; return seg(add(a, n, o), add(b, n, o), w / 2, col, "glow") }
+// membre musclé : fuseau effilé avec renflement avant (bf) et arrière (bb)
+const PT = q => f(q[0]) + " " + f(q[1]);
+function axes(a, b) { const d = [b[0] - a[0], b[1] - a[1]], l = Math.hypot(d[0], d[1]) || 1, u = [d[0] / l, d[1] / l]; return { l, u, n: [u[1], -u[0]] } }
+function mus(a, b, w0, w1, bf, bb, col, cls = "") {
+  const { l, u, n } = axes(a, b), m = add(a, u, l * .42), wm = (w0 + w1) / 2;
+  const p1 = add(a, n, w0 / 2), p2 = add(b, n, w1 / 2), p3 = add(b, n, -w1 / 2), p4 = add(a, n, -w0 / 2), c1 = add(m, n, wm / 2 + bf), c2 = add(m, n, -(wm / 2 + bb));
+  return `<path d="M${PT(p1)}Q${PT(c1)} ${PT(p2)}A${f(w1 / 2)} ${f(w1 / 2)} 0 0 1 ${PT(p3)}Q${PT(c2)} ${PT(p4)}A${f(w0 / 2)} ${f(w0 / 2)} 0 0 1 ${PT(p1)}Z" fill="${col}" stroke="${OUT}" stroke-width="1.3"${cls ? ` class="${cls}"` : ""}/>`;
+}
+// moitié de muscle qui s'allume (side = 1 avant, -1 arrière)
+function musHalf(a, b, w0, w1, bulge, side, col) {
+  const { l, u, n } = axes(a, b), m = add(a, u, l * .45), wm = (w0 + w1) / 2, s1 = [n[0] * side, n[1] * side];
+  const a0 = add(add(a, u, l * .1), s1, .5), b0 = add(add(b, u, -l * .12), s1, .5), e1 = add(add(a, u, l * .1), s1, w0 / 2 - 1.2), e2 = add(add(b, u, -l * .12), s1, w1 / 2 - 1.2), c = add(m, s1, (wm / 2 + bulge) * .98);
+  return `<path class="glow" d="M${PT(a0)}L${PT(e1)}Q${PT(c)} ${PT(e2)}L${PT(b0)}Z" fill="${col}"/>`;
+}
 function zone(mp, ms, ...keys) { return keys.some(k => mp.includes(k)) ? C.p : keys.some(k => ms.includes(k)) ? C.s : null }
 
 function drawSide(j, mp, ms, far) {
@@ -90,15 +104,15 @@ function drawSide(j, mp, ms, far) {
   const limbCol = far ? C.far : C.base;
   // jambe lointaine / bras lointain
   const legSvg = (G, isFar) => {
-    const col = isFar ? C.far : C.base; let o = limb(j.hip, G.k, 15, col) + limb(G.k, G.a, 12, col) + limb(G.a, G.t, 6, col);
+    const col = isFar ? C.far : C.base; let o = limb(G.a, G.t, 6, col) + mus(G.k, G.a, 12.5, 7, .6, 3.6, col) + mus(j.hip, G.k, 18, 11.5, 3.4, 2.4, col) + `<circle cx="${f(G.k[0])}" cy="${f(G.k[1])}" r="5.6" fill="${col}"/>`;
     const q = zone(mp, ms, "quads"), h = zone(mp, ms, "hamstrings"), c = zone(mp, ms, "calves");
-    if (!isFar || true) { if (q) o += half(j.hip, G.k, 15, q, 1); if (h) o += half(j.hip, G.k, 15, h, -1); if (c) o += half(G.k, G.a, 12, c, -1) }
+    if (q) o += musHalf(j.hip, G.k, 18, 11.5, 3.4, 1, q); if (h) o += musHalf(j.hip, G.k, 18, 11.5, 2.4, -1, h); if (c) o += musHalf(G.k, G.a, 12.5, 7, 3.6, -1, c);
     return o
   };
   const armSvg = (A, isFar) => {
-    const col = isFar ? C.far : C.base; let o = limb(j.sho, A.e, 11, col) + limb(A.e, A.w, 9, col) + `<circle cx="${f(A.w[0])}" cy="${f(A.w[1])}" r="4.6" fill="${col}" stroke="${OUT}" stroke-width="1.5"/>`;
+    const col = isFar ? C.far : C.base; let o = mus(A.e, A.w, 10, 6.4, 1.6, 1, col) + mus(j.sho, A.e, 12.5, 8.6, 2.6, 2.2, col) + `<circle cx="${f(A.e[0])}" cy="${f(A.e[1])}" r="4.4" fill="${col}"/>` + `<circle cx="${f(A.w[0])}" cy="${f(A.w[1])}" r="4.6" fill="${col}" stroke="${OUT}" stroke-width="1.5"/>`;
     const b = zone(mp, ms, "biceps"), tr = zone(mp, ms, "triceps"), fo = zone(mp, ms, "forearms");
-    if (b) o += half(j.sho, A.e, 11, b, 1); if (tr) o += half(j.sho, A.e, 11, tr, -1); if (fo) o += seg(A.e, A.w, 7, fo, "glow");
+    if (b) o += musHalf(j.sho, A.e, 12.5, 8.6, 2.6, 1, b); if (tr) o += musHalf(j.sho, A.e, 12.5, 8.6, 2.2, -1, tr); if (fo) o += musHalf(A.e, A.w, 10, 6.4, 1.6, 1, fo);
     return o
   };
   s += `<g opacity=".78">${legSvg(j.G2, true)}${armSvg(j.A2, true)}</g>`;
@@ -110,7 +124,10 @@ function drawSide(j, mp, ms, far) {
   // torse en 4 zones
   const M = add(j.hip, u, L.torso * .5), S = j.sho, H = j.hip;
   const poly = (pts, col) => `<path d="M${pts.map(p => f(p[0]) + " " + f(p[1])).join("L")}Z" fill="${col}" stroke="${OUT}" stroke-width="8" stroke-linejoin="round"/><path d="M${pts.map(p => f(p[0]) + " " + f(p[1])).join("L")}Z" fill="${col}" stroke="${col}" stroke-width="5" stroke-linejoin="round"/>`;
-  s += poly([add(S, n, 13), add(M, n, 11.5), add(H, n, 11), add(H, n, -12), add(M, n, -11), add(S, n, -12)], C.base);
+  { const T = L.torso, a1 = add(S, n, 13.5), a2 = add(M, n, 10.5), a3 = add(H, n, 10), b3 = add(H, n, -11.5), b2 = add(M, n, -10.5), b1 = add(S, n, -13), cp = add(add(S, u, -T * .2), n, 16.5), ca = add(add(M, u, -T * .26), n, 10), cl = add(add(M, u, -T * .26), n, -11.5), ct = add(add(S, u, -T * .2), n, -15);
+    s += `<path d="M${PT(a1)}Q${PT(cp)} ${PT(a2)}Q${PT(ca)} ${PT(a3)}L${PT(b3)}Q${PT(cl)} ${PT(b2)}Q${PT(ct)} ${PT(b1)}Q${PT(add(S, u, 6))} ${PT(a1)}Z" fill="${C.base}" stroke="${OUT}" stroke-width="1.4"/>`;
+    s += `<path d="M${PT(add(add(S, u, -T * .36), n, 13.2))}Q${PT(add(add(S, u, -T * .38), n, 7))} ${PT(add(add(S, u, -T * .34), n, 2))}" stroke="rgba(40,48,60,.35)" stroke-width="1.2" fill="none"/>`;
+    [.24, .42, .6].forEach(k => { const y = add(H, u, T * k); s += `<line x1="${f(add(y, n, 9.6)[0])}" y1="${f(add(y, n, 9.6)[1])}" x2="${f(add(y, n, 6)[0])}" y2="${f(add(y, n, 6)[1])}" stroke="rgba(40,48,60,.32)" stroke-width="1.1" stroke-linecap="round"/>` }) }
   const zc = zone(mp, ms, "chest"), za = zone(mp, ms, "abs"), zo = zone(mp, ms, "obliques"), zb = zone(mp, ms, "lats", "midback", "traps"), zl = zone(mp, ms, "lowerback");
   const zpoly = (pts, col) => `<path class="glow" d="M${pts.map(p => f(p[0]) + " " + f(p[1])).join("L")}Z" fill="${col}" stroke="${col}" stroke-width="2.5" stroke-linejoin="round"/>`;
   if (zc) s += zpoly([add(add(S, n, 11), u, -3), add(add(M, n, 9.5), u, 6), add(add(M, [0, 0]), u, 6), add(S, u, -3)], zc);
@@ -119,7 +136,8 @@ function drawSide(j, mp, ms, far) {
   if (zb) s += zpoly([add(add(S, n, -10), u, -3), add(add(M, n, -9.5), u, 2), add(add(M, n, -2), u, 2), add(add(S, n, -2), u, -3)], zb);
   if (zl) s += zpoly([add(add(M, n, -9.5), u, 1), add(add(H, n, -10), u, 5), add(add(H, n, -3), u, 5), add(add(M, n, -3), u, 1)], zl);
   // tête
-  s += limb(j.sho, j.neck, 8, C.base) + `<circle cx="${f(j.head[0])}" cy="${f(j.head[1])}" r="10" fill="${C.base}" stroke="${OUT}" stroke-width="1.5"/>`;
+  s += limb(j.sho, j.neck, 8.5, C.base) + `<circle cx="${f(j.head[0])}" cy="${f(j.head[1])}" r="10" fill="${C.base}" stroke="${OUT}" stroke-width="1.5"/>`;
+  { const hc = j.head, hp = add(add(hc, n, 10 * .5), u, 10 * .86), hb = add(add(hc, n, -10 * .93), u, 10 * .1); s += `<path d="M${PT(hp)}A10 10 0 0 0 ${PT(hb)}Q${PT(add(hc, u, 3))} ${PT(hp)}Z" fill="#2b313b"/>` }
   // jambe proche
   s += legSvg(j.G, false);
   // épaule + bras proche
@@ -135,14 +153,14 @@ function drawFront(p, mp, ms, back) {
   let s = "";
   const col = C.base;
   // jambes
-  if (p.stand) { const sp = (p.spread || 0) * 16; s += limb([cx - 9, hy], [cx - 11 - sp, hy + 72 - sp * .3], 14, col) + limb([cx + 9, hy], [cx + 11 + sp, hy + 72 - sp * .3], 14, col); const q = zone(mp, ms, back ? "hamstrings" : "quads"); if (q) s += seg([cx - 9, hy + 4], [cx - 10, hy + 34], 9, q, "glow") + seg([cx + 9, hy + 4], [cx + 10, hy + 34], 9, q, "glow") }
+  if (p.stand) { const sp = (p.spread || 0) * 16, lg = sd => { const t = [cx + sd * 9, hy], an = [cx + sd * (11 + sp), hy + 72 - sp * .3], k = [(t[0] + an[0]) / 2 + sd * 1.5, (t[1] + an[1]) / 2]; return mus(k, an, 12, 7.5, 1.6, 1.6, col) + mus(t, k, 17, 11.5, 2, 2, col) }; s += lg(-1) + lg(1); const q = zone(mp, ms, back ? "hamstrings" : "quads"); if (q) s += seg([cx - 9, hy + 4], [cx - 10, hy + 34], 9, q, "glow") + seg([cx + 9, hy + 4], [cx + 10, hy + 34], 9, q, "glow") }
   else { s += seg([cx - 11, hy + 2], [cx - 14, hy + 26], 15, col) + seg([cx + 11, hy + 2], [cx + 14, hy + 26], 15, col) + seg([cx - 14, hy + 26], [cx - 15, hy + 60], 11, col) + seg([cx + 14, hy + 26], [cx + 15, hy + 60], 11, col) }
   // bras (derrière le torse si raccourcis vers l'avant)
   const arm = (side, a, fs) => {
     const sh = [cx + side * 17, sy + 3], d = [Math.sin(rad(a)) * side, Math.cos(rad(a))];
     const e = add(sh, d, L.ua * fs), b = rad(p.bend || 0), d2 = [Math.sin(rad(a) - b * Math.sign(1)) * side, Math.cos(rad(a) - b)];
     const w = add(e, d2, L.fa * fs);
-    let o = limb(sh, e, 11, col) + limb(e, w, 9, col) + `<circle cx="${f(w[0])}" cy="${f(w[1])}" r="4.8" fill="${col}"/>`;
+    let o = mus(e, w, 9.5, 6.4, 1.2, 1.2, col) + mus(sh, e, 12.5, 8.6, 2, 2, col) + `<circle cx="${f(w[0])}" cy="${f(w[1])}" r="4.8" fill="${col}"/>`;
     const bz = zone(mp, ms, back ? "triceps" : "biceps"); if (bz && fs > .5) o += seg(sh, e, 6, bz, "glow");
     return { o, w };
   };
@@ -152,6 +170,7 @@ function drawFront(p, mp, ms, back) {
   // torse
   s += `<path d="M${cx - 21} ${sy}Q${cx} ${sy - 7} ${cx + 21} ${sy}L${cx + 15} ${hy - 6}Q${cx} ${hy + 4} ${cx - 15} ${hy - 6}Z" fill="${col}"/>`;
   if (!back) {
+    s += `<path d="M${cx - 16} ${sy + 18}Q${cx - 8} ${sy + 22} ${cx} ${sy + 17}Q${cx + 8} ${sy + 22} ${cx + 16} ${sy + 18}" stroke="rgba(40,48,60,.35)" stroke-width="1.3" fill="none"/><line x1="${cx}" y1="${sy + 20}" x2="${cx}" y2="${hy - 6}" stroke="rgba(40,48,60,.3)" stroke-width="1.1"/>` + [.45, .62, .79].map(k => `<line x1="${cx - 6}" y1="${f(sy + (hy - sy) * k)}" x2="${cx + 6}" y2="${f(sy + (hy - sy) * k)}" stroke="rgba(40,48,60,.28)" stroke-width="1.1"/>`).join("");
     const zc = zone(mp, ms, "chest"); if (zc) s += `<path class="glow" d="M${cx - 2} ${sy + 3}L${cx - 17} ${sy + 3}Q${cx - 19} ${sy + 16} ${cx - 2} ${sy + 19}Z M${cx + 2} ${sy + 3}L${cx + 17} ${sy + 3}Q${cx + 19} ${sy + 16} ${cx + 2} ${sy + 19}Z" fill="${zc}"/>`;
     const za = zone(mp, ms, "abs"); if (za) s += `<rect class="glow" x="${cx - 6}" y="${sy + 22}" width="12" height="${hy - sy - 28}" rx="3" fill="${za}"/>`;
   } else {
@@ -166,9 +185,20 @@ function drawFront(p, mp, ms, back) {
   return { s, R: R.w, Lw: Lf.w, cx, sy, hy };
 }
 
+let KK = 0;
+function stackSvg(x, lift) {
+  let o = `<line x1="${x + 2}" y1="66" x2="${x + 2}" y2="184" stroke="#2c333d" stroke-width="2"/><line x1="${x + 22}" y1="66" x2="${x + 22}" y2="184" stroke="#2c333d" stroke-width="2"/><rect x="${x - 2}" y="60" width="28" height="6" rx="2" fill="${C.prop}"/><circle cx="${x + 12}" cy="63" r="4" fill="${C.prop2}"/>`;
+  for (let i = 0; i < 10; i++) { const y = 136 + i * 4.8, up = i < 4 ? lift : 0; o += `<rect x="${x + 3}" y="${f(y - up)}" width="18" height="4" rx="1" fill="${i < 4 ? "#6b7685" : "#454e5b"}"/>` }
+  o += `<line x1="${x + 12}" y1="67" x2="${x + 12}" y2="${f(136 - lift)}" stroke="#9aa3ae" stroke-width="1.3"/><rect x="${x + 9}" y="${f(150.5 - lift)}" width="6" height="2.6" rx="1" fill="#ff6a3d"/>`;
+  return o;
+}
 function props(def, j, fr) {
   const pr = def.props || {}; let s = "", top = "";
   const P1 = C.prop, P2 = C.prop2;
+  { const machine = pr.handle || pr.roller || pr.rollerTop || pr.cableLow || pr.cableHigh || pr.cableSide || pr.cableTop || pr.shoulderpad || pr.seatF || pr.cableBack, assist = pr.pullbar || pr.dipbars;
+    if (machine || assist) { const x = pr.cableBack ? 4 : pr.cableSide ? 212 : 206, lift = (assist ? 1 - KK : KK) * 30; s += stackSvg(x, lift); if (pr.handle && j) s += `<line x1="${f(j.A.w[0])}" y1="${f(j.A.w[1])}" x2="${x + 12}" y2="63" stroke="#9aa3ae" stroke-width="1.4"/>` } }
+  if (pr.floor && !fr && j) { const cx = (j.G.a[0] + j.hip[0]) / 2; s += `<ellipse cx="${f(cx)}" cy="185" rx="38" ry="3.6" fill="#000" opacity=".35"/>` }
+  if (pr.floor && fr) s += `<ellipse cx="120" cy="185" rx="34" ry="3.6" fill="#000" opacity=".35"/>`;
   if (pr.floor) s += `<rect x="0" y="184" width="240" height="16" fill="${P1}" opacity=".55"/>`;
   if (pr.mat) s += `<rect x="40" y="181" width="160" height="5" rx="2" fill="${P2}"/>`;
   if (fr) {
@@ -208,12 +238,15 @@ function props(def, j, fr) {
 
 const DEFS = `<defs><linearGradient id="gBody" gradientUnits="userSpaceOnUse" x1="40" y1="0" x2="200" y2="200"><stop offset="0" stop-color="#dfe5ec"/><stop offset="1" stop-color="#97a2b0"/></linearGradient><linearGradient id="gFar" gradientUnits="userSpaceOnUse" x1="40" y1="0" x2="200" y2="200"><stop offset="0" stop-color="#8a95a3"/><stop offset="1" stop-color="#5c6674"/></linearGradient><filter id="gl" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><style>.glow{filter:url(#gl)}</style>`;
 
-export function frame(id, k, mp, ms) {
+export function frame(id, k, mp, ms, o = {}) {
   const def = P[id]; if (!def) return "";
-  const p = lerp(def.a, def.b, k);
-  if (def.view) { const fr = drawFront(p, mp, ms, def.view === "back"); const pr = props(def, null, fr); return DEFS + pr.s + fr.s + pr.top }
+  const p = lerp(def.a, def.b, k); KK = k;
+  const gop = def.iso || def.walk ? .9 : (.45 + .55 * k).toFixed(2), glow = x => x.replace(/class="glow"/g, `class="glow" opacity="${gop}"`);
+  let ghost = "";
+  if (o.ghost && !def.iso && !def.walk && k < .97) ghost = `<g opacity="${f(.2 * (1 - k))}">${def.view ? drawFront(def.b, [], [], def.view === "back").s : drawSide(solve(def.b), [], [])}</g>`;
+  if (def.view) { const fr = drawFront(p, mp, ms, def.view === "back"); const pr = props(def, null, fr); return DEFS + pr.s + ghost + glow(fr.s) + pr.top }
   const j = solve(p), pr = props(def, j, null);
-  return DEFS + pr.s + drawSide(j, mp, ms) + pr.top;
+  return DEFS + pr.s + ghost + glow(drawSide(j, mp, ms)) + pr.top;
 }
 export const hasAnim = id => !!P[id];
 export function tempoOf(id) { const d = P[id]; return d && d.walk ? TEMPO.walk : d && d.iso ? TEMPO.iso : TEMPO.def }
@@ -223,7 +256,7 @@ export function player(svg, id, mp, ms, onPhase) {
   const tp = tempoOf(id), tot = tp.reduce((a, b) => a + b, 0);
   let speed = 1, playing = true, t = 0, last = performance.now(), raf = 0, lastPh = "";
   const kAt = tt => { let x = tt % tot; if (x < tp[0]) return { k: ease(x / tp[0]), ph: P[id].walk ? "" : "effort" }; x -= tp[0]; if (x < tp[1]) return { k: 1, ph: P[id].walk ? "" : "tiens" }; x -= tp[1]; if (x < tp[2]) return { k: 1 - ease(x / tp[2]), ph: P[id].walk ? "" : "retour" }; return { k: 0, ph: P[id].walk ? "" : "départ" } };
-  const draw = () => { const r = kAt(t); svg.innerHTML = frame(id, r.k, mp, ms); if (onPhase && r.ph !== lastPh) { lastPh = r.ph; onPhase(r.ph, t % tot / tot) } else if (onPhase) onPhase(null, t % tot / tot) };
+  const draw = () => { const r = kAt(t); svg.innerHTML = frame(id, r.k, mp, ms, { ghost: true }); if (onPhase && r.ph !== lastPh) { lastPh = r.ph; onPhase(r.ph, t % tot / tot) } else if (onPhase) onPhase(null, t % tot / tot) };
   const loop = now => { const dt = Math.min(.1, (now - last) / 1000); last = now; if (playing) t += dt * speed; draw(); raf = requestAnimationFrame(loop) };
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches; if (reduce) playing = false;
   raf = requestAnimationFrame(loop);

@@ -276,18 +276,6 @@ summary::-webkit-details-marker{display:none}
 .tst{flex:none;width:40px;height:40px;border-radius:12px;background:var(--soft);font-size:13px}
 .opt .sw{border:0}
 /* lecteur */
-#player{position:fixed;right:10px;bottom:calc(env(safe-area-inset-bottom) + 160px);z-index:8;width:214px;background:#14171d;border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:6px;box-shadow:0 18px 40px -10px rgba(0,0,0,.7);color:#fff}
-#player[hidden]{display:none}
-.pgrip{display:flex;align-items:center;gap:8px;padding:2px 2px 6px 6px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
-.pgrip i{flex:none;width:18px;height:4px;border-radius:2px;background:rgba(255,255,255,.3)}
-.pgrip span{flex:1;font-size:13px;font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pgrip button{flex:none;width:32px;height:32px;border-radius:10px;background:rgba(255,255,255,.1);font-weight:800}
-#ytwrap{width:200px;height:200px;border-radius:14px;overflow:hidden;background:#000}
-#ytwrap iframe{display:block;width:200px;height:200px}
-#player[data-kind=file] #ytwrap{display:none}
-.pctl{display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:6px;margin-top:6px}
-.pctl button{min-height:44px;border-radius:12px;background:rgba(255,255,255,.1);display:grid;place-items:center}
-.pctl .big{background:var(--grad)}
 .np{display:grid;gap:12px}
 .npr,.lpl{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;align-items:center;text-align:left}
 .npt,.lth{position:relative;width:56px;height:56px;border-radius:14px;overflow:hidden;background:var(--soft);display:grid;place-items:center}
@@ -347,6 +335,42 @@ img.miss{min-height:60px}
 .xpd{margin-top:10px;border-top:1px solid var(--line)}.xpd summary{display:flex;justify-content:space-between;padding:12px 0 6px;font-weight:750;cursor:pointer;list-style:none}.xpd summary::-webkit-details-marker{display:none}.xpd .sum b{color:var(--br2)}
 .d7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:4px 0 6px}.d7 button{min-height:44px;border-radius:12px;background:var(--soft);font-weight:800;font-size:14px;color:var(--mute)}.d7 button.on{background:var(--grad);color:#fff}
 input[type=time].fi{width:120px}
+
+/* lecteur de musique */
+#player{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 70px);width:min(540px,calc(100% - 16px));z-index:7;display:grid;grid-template-columns:minmax(0,1fr) 44px 50px 44px;gap:4px;align-items:center;padding:7px 8px 9px 7px;border-radius:18px;background:color-mix(in srgb,#14171d 90%,transparent);-webkit-backdrop-filter:blur(20px) saturate(1.4);backdrop-filter:blur(20px) saturate(1.4);border:1px solid rgba(255,255,255,.08);box-shadow:0 16px 36px -14px rgba(0,0,0,.7);color:#fff;overflow:hidden}
+#player[hidden]{display:none}
+.mpi{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:center;text-align:left;min-height:44px;color:#fff}
+.mpa{width:44px;height:44px;border-radius:11px;overflow:hidden;background:rgba(255,255,255,.08);display:grid;place-items:center}.mpa img{width:100%;height:100%;object-fit:cover}.mpa i{display:grid;color:rgba(255,255,255,.6)}.mpa i svg{width:20px;height:20px}
+.mpn b{display:block;font-size:14px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mpn small{display:block;font-size:12px;color:rgba(255,255,255,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mpb{height:44px;border-radius:12px;display:grid;place-items:center;color:#fff}.mpb.big{height:46px;border-radius:14px;background:var(--grad)}
+.mpbar{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.1)}.mpbar u{display:block;height:100%;width:0;background:var(--grad);transition:width .25s linear}
+body.hasP #rest{bottom:calc(env(safe-area-inset-bottom) + 138px)}
+.spin{display:inline-block;width:20px;height:20px;border-radius:50%;border:2.5px solid color-mix(in srgb,var(--ink) 25%,transparent);border-top-color:var(--br2);animation:sp .8s linear infinite;vertical-align:middle}.spin.w{border-color:rgba(255,255,255,.3);border-top-color:#fff}
+@keyframes sp{to{transform:rotate(360deg)}}
+.npl{display:flex;gap:14px;align-items:center}
+.npbig{display:grid;grid-template-columns:92px minmax(0,1fr) 44px;gap:14px;align-items:center;margin-bottom:12px}
+.npart{width:92px;height:92px;border-radius:18px;overflow:hidden;background:var(--soft);display:grid;place-items:center;box-shadow:0 12px 26px -12px rgba(0,0,0,.6)}.npart img{width:100%;height:100%;object-fit:cover}.npart i{color:var(--mute);display:grid}
+.npm b{display:block;font:850 19px/1.15 Archivo,system-ui,sans-serif;font-stretch:85%;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.npm small{display:block;color:var(--mute);font-size:14px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hb{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:var(--mute);background:var(--soft)}.hb.on{color:#ff4a5a}
+#npseek{width:100%;accent-color:var(--br2);height:28px;margin:0}
+.np .npc{margin-top:8px}
+.upn{margin:12px 0 0;font-size:13px;line-height:1.5}.upn b{color:var(--ink);font-weight:700}
+.sech{font:850 20px/1.1 Archivo,system-ui,sans-serif;font-stretch:85%;margin:22px 4px 0}
+.moods button.on{box-shadow:0 0 0 2px var(--mc) inset}
+
+/* plan annuel */
+.goalc{width:100%;display:grid;grid-template-columns:auto minmax(0,1fr) 14px;gap:14px;align-items:center;text-align:left;margin-top:12px;background:linear-gradient(135deg,color-mix(in srgb,var(--br1) 16%,var(--card)),var(--card) 60%);border:1px solid var(--line);border-radius:18px;padding:12px 14px;min-height:64px}
+.goalc small{display:block;font-size:11px;font-weight:850;letter-spacing:.06em;color:var(--mute)}.goalc .gd b{display:block;font:900 26px/1 Archivo,system-ui,sans-serif;font-stretch:72%;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.goalc .gp small{letter-spacing:0;font-size:13px;font-weight:650}.goalc .gp b{color:var(--ink)}.gbar{display:block;height:6px;border-radius:3px;background:var(--soft);margin-top:7px;overflow:hidden}.gbar u{display:block;height:100%;background:var(--grad)}.gch{color:var(--mute);font-size:20px}
+.plan{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:2px}
+.plan li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px;padding:10px 0;border-top:1px solid var(--line)}.plan li:first-child{border-top:0}
+.plan i{width:30px;height:30px;border-radius:10px;background:var(--soft);display:grid;place-items:center;font-style:normal;font-weight:850;font-size:13px;color:var(--mute)}
+.plan li.past i{background:color-mix(in srgb,var(--ok) 22%,var(--soft));color:var(--ok)}.plan li.cur i{background:var(--grad);color:#fff}
+.plan b{display:block;font-size:15px}.plan small{display:block;font-size:13px;color:var(--mute)}.plan em{display:block;font-style:normal;font-size:13px;margin-top:4px;line-height:1.4}.plan li.past b{color:var(--mute)}
+.proj li b em{font-style:normal;color:var(--ok)}
+.rec{color:var(--br2);font-weight:800}
+.tip.ss{border-left:3px solid var(--D,#a05cff)}.tip.hot{border-left:3px solid var(--br2)}
+.ssb{font-style:normal;color:var(--D,#a05cff);font-weight:800}
 </style></head><body>
 <div id="splash"><div><svg viewBox="0 0 100 100" id="mk0"></svg><b>TRACÉ</b></div></div>
 <main id="app"></main>
@@ -367,6 +391,6 @@ input[type=time].fi{width:120px}
 <div id="guide" class="sheet" hidden role="dialog" aria-modal="true" aria-label="Séance guidée"><div class="sheet-in" id="guidec"></div></div>
 <div id="toast" hidden role="status" aria-live="polite"></div>
 <input type="file" id="aimp" accept="audio/*,.mp3,.m4a,.aac,.wav" multiple hidden>
-<div id="player" hidden><div id="pgrip" class="pgrip" title="Glisse pour déplacer"><i></i><span id="ptitle">Musique</span><button data-pclose aria-label="Arrêter la musique">✕</button></div><div id="ytwrap"><div id="ytp"></div></div><div class="pctl"><button data-pprev aria-label="Précédent"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button><button data-ptog id="ptog" class="big" aria-label="Lecture ou pause"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg></button><button data-pnext aria-label="Suivant"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button></div><audio id="aud" playsinline></audio></div>
+<div id="player" hidden><button class="mpi" data-view="music" aria-label="Ouvrir la musique"><span class="mpa" id="mpa"></span><span class="mpn"><b id="ptitle">Musique</b><small id="part"></small></span></button><button class="mpb" data-pprev aria-label="Précédent"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button><button class="mpb big" id="ptog" data-ptog aria-label="Lecture"></button><button class="mpb" data-pnext aria-label="Suivant"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button><i class="mpbar"><u id="mpbar"></u></i><audio id="aud" preload="auto" playsinline></audio></div>
 <script type="module" src="js/app.js"></script>
 </body></html>
