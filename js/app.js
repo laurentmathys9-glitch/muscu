@@ -25,13 +25,14 @@ const CI = `<svg viewBox="0 0 24 24" width="16" height="16" style="fill:none;str
 const HAB = [["p", "Protéines", "~130 g dans la journée"], ["s", "8 000 pas", "en plus de la salle"], ["e", "2 L d’eau", "Yanga comprise"], ["z", "8 h de sommeil", "la récup fait le muscle"]];
 const CD0 = { min: 25, pente: 10, vit: 5 };
 const CARDIO_WEEK = 120;
+const SIDS = Object.keys(SESS), PW = SIDS.length, PROG_V = 2;
 
 /* ================= état ================= */
 const LS = "trace-v3", OLD = "muscu-app-v2";
 function cleanCd(c) { c = c && typeof c === "object" ? c : {}; return { min: Math.min(90, Math.max(5, num(c.min, CD0.min))), pente: Math.min(15, Math.max(0, num(c.pente, CD0.pente))), vit: Math.min(8, Math.max(2, num(c.vit, CD0.vit))) } }
 function clean(d) {
-  const o = { v: 3, onb: false, prof: { name: "Mathys", kg: 73, cm: 175, age: 18 }, ex: {}, hist: [], extra: [], bw: [], waist: [], days: {}, prog: { sets: {} }, cd: { ...CD0 }, log: [], cur: null, swap: {}, set: { theme: "dark", sound: true, wake: true }, cycle0: 0, lastBackup: 0, plateauAt: 0, cdMsg: "", music: { lib: [], links: [], seeded: false }, pics: [], badges: {}, lvl: 0, t: 0 };
-  o.set.mapp = "brave"; o.set.launch = "home"; o.set.rem = { days: [0, 2, 4], time: "18:00", photo: true }; o.set.ytIn = false; o.set.vol = "mid"; o.set.cues = { rest: true, tick: true, go: true, done: true };
+  const o = { v: 3, onb: false, prof: { name: "Mathys", kg: 73, cm: 175, age: 18 }, ex: {}, hist: [], extra: [], bw: [], waist: [], days: {}, prog: { sets: {} }, cd: { ...CD0 }, log: [], cur: null, swap: {}, set: { theme: "dark", sound: true, wake: true }, cycle0: 0, lastBackup: 0, plateauAt: 0, cdMsg: "", music: { lib: [], links: [], seeded: false }, pics: [], badges: {}, lvl: 0, progV: PROG_V, t: 0 };
+  o.set.mapp = "brave"; o.set.launch = "home"; o.set.rem = { days: [0, 1, 3, 4], time: "18:00", photo: true }; o.set.ytIn = false; o.set.vol = "mid"; o.set.cues = { rest: true, tick: true, go: true, done: true };
   if (!d || typeof d !== "object") return o;
   o.onb = !!d.onb;
   if (d.prof && typeof d.prof === "object") o.prof = { name: String(d.prof.name || "Mathys").slice(0, 30), kg: num(d.prof.kg, 73), cm: num(d.prof.cm, 175), age: num(d.prof.age, 18) };
@@ -46,14 +47,14 @@ function clean(d) {
   if (Array.isArray(d.log)) o.log = d.log.slice(-40).map(l => ({ d: num(l && l.d), txt: String(l && l.txt || "").slice(0, 300) }));
   if (d.swap && typeof d.swap === "object") for (const s in SESS) { const v = d.swap[s]; if (v && typeof v === "object") { const r = {}; for (const i in v) { const id = v[i]; if (EX[id] && EX[id].type !== "cardio" && +i >= 0 && +i < SESS[s].ex.length && EX[SESS[s].ex[+i]].type !== "cardio") r[+i] = id } o.swap[s] = r } }
   const st = d.set && typeof d.set === "object" ? d.set : {}; const cu = st.cues && typeof st.cues === "object" ? st.cues : {};
-  o.set = { theme: ["dark", "light", "auto"].includes(st.theme) ? st.theme : "dark", sound: st.sound !== false, wake: st.wake !== false, mapp: ["brave", "youtube", "spotify", "apple", "deezer"].includes(st.mapp) ? st.mapp : "brave", launch: st.launch === "today" ? "today" : "home", rem: (r => ({ days: Array.isArray(r.days) ? [...new Set(r.days.map(Number).filter(x => x >= 0 && x <= 6))].sort() : [0, 2, 4], time: /^\d\d:\d\d$/.test(r.time) ? r.time : "18:00", photo: r.photo !== false }))(st.rem && typeof st.rem === "object" ? st.rem : {}), ytIn: st.ytIn === true, vol: ["low", "mid", "high"].includes(st.vol) ? st.vol : "mid", cues: { rest: cu.rest !== false, tick: cu.tick !== false, go: cu.go !== false, done: cu.done !== false } };
+  o.set = { theme: ["dark", "light", "auto"].includes(st.theme) ? st.theme : "dark", sound: st.sound !== false, wake: st.wake !== false, mapp: ["brave", "youtube", "spotify", "apple", "deezer"].includes(st.mapp) ? st.mapp : "brave", launch: st.launch === "today" ? "today" : "home", rem: (r => ({ days: Array.isArray(r.days) ? [...new Set(r.days.map(Number).filter(x => x >= 0 && x <= 6))].sort() : [0, 1, 3, 4], time: /^\d\d:\d\d$/.test(r.time) ? r.time : "18:00", photo: r.photo !== false }))(st.rem && typeof st.rem === "object" ? st.rem : {}), ytIn: st.ytIn === true, vol: ["low", "mid", "high"].includes(st.vol) ? st.vol : "mid", cues: { rest: cu.rest !== false, tick: cu.tick !== false, go: cu.go !== false, done: cu.done !== false } };
   const mu = d.music && typeof d.music === "object" ? d.music : {}, MIDS = MOODS.map(m => m.id);
   o.music = { seeded: !!mu.seeded, seeded2: !!mu.seeded2, lib: [], links: [] };
   if (Array.isArray(mu.lib)) o.music.lib = mu.lib.filter(x => x && ["yt", "list", "file"].includes(x.k) && /^[\w-]{6,64}$/.test(String(x.v))).slice(0, 500).map(x => ({ id: String(x.id || Math.random().toString(36).slice(2)).slice(0, 20), k: x.k, v: String(x.v), t: String(x.t || "Son").slice(0, 120), a: String(x.a || "").slice(0, 80), m: MIDS.includes(x.m) ? x.m : "muscu" }));
   if (Array.isArray(mu.links)) mu.links.filter(x => x && /^https:\/\//.test(String(x.u))).slice(0, 50).forEach(x => { const y = P.parseYT(x.u); if (y) o.music.lib.push({ id: Math.random().toString(36).slice(2, 10), k: y.k, v: y.v, t: String(x.n || "Ma playlist").slice(0, 120), a: "", m: "muscu" }); else o.music.links.push({ n: String(x.n || "Ma playlist").slice(0, 60), u: String(x.u).slice(0, 500) }) });
   if (Array.isArray(d.pics)) o.pics = d.pics.filter(p => p && /^[\w]{4,24}$/.test(String(p.id)) && ["face", "profil"].includes(p.k) && num(p.d)).slice(-300).map(p => ({ id: String(p.id), d: num(p.d), k: p.k })).sort((a, b) => a.d - b.d);
   if (d.badges && typeof d.badges === "object") for (const k in d.badges) if (/^[a-z0-9]{1,8}$/.test(k) && num(d.badges[k])) o.badges[k] = num(d.badges[k]);
-  o.lvl = num(d.lvl); o.cycle0 = num(d.cycle0); o.lastBackup = num(d.lastBackup); o.plateauAt = num(d.plateauAt); o.cdMsg = String(d.cdMsg || "").slice(0, 200);
+  o.lvl = num(d.lvl); o.progV = num(d.progV); o.cycle0 = num(d.cycle0); o.lastBackup = num(d.lastBackup); o.plateauAt = num(d.plateauAt); o.cdMsg = String(d.cdMsg || "").slice(0, 200);
   if (d.cur && SESS[d.cur.sid] && Array.isArray(d.cur.items) && d.cur.items.every(it => it && EX[it.id])) o.cur = d.cur;
   o.t = num(d.t); return o;
 }
@@ -71,7 +72,7 @@ const sessEx = sid => SESS[sid].ex.map((id, i) => S.swap[sid] && EX[S.swap[sid][
 const curW = id => S.ex[id] ? S.ex[id].w : EX[id].start;
 const allProgIds = () => [...new Set(["A", "B", "C"].flatMap(sessEx))].filter(id => EX[id].type !== "cardio");
 function cycle() { const c0 = S.cycle0 || Date.now(), w = Math.max(0, Math.floor((monday(Date.now()) - monday(c0)) / (7 * DAY))); return { week: w % 6 + 1, n: Math.floor(w / 6) + 1, deload: w % 6 === 5 } }
-const nextSid = () => { const l = S.hist[S.hist.length - 1]; if (!l) return "A"; const o = ["A", "B", "C"]; return o[(o.indexOf(l.sid) + 1) % 3] };
+const nextSid = () => { const l = S.hist[S.hist.length - 1]; if (!l) return SIDS[0]; return SIDS[(SIDS.indexOf(l.sid) + 1) % PW] };
 const weekCount = () => S.hist.filter(e => e.d >= monday(Date.now())).length;
 function cardioWeek(a, b) { let m = 0; S.hist.forEach(e => { if (e.d >= a && e.d < b && e.cardio && e.cardio.done) m += e.cardio.min }); S.extra.forEach(x => { if (x.d >= a && x.d < b) m += x.min }); return m }
 function estMin(L) { let s = 300; L.forEach(id => { const e = EX[id]; if (e.type === "cardio") return; const w = e.unit === "s" ? e.max : 40; s += nS(e) * (e.rest + w * (e.uni ? 2 : 1)) }); return Math.round(s / 300) * 5 }
@@ -132,7 +133,7 @@ function analyse() {
   const since = Math.floor((now - last.d) / DAY);
   if (since >= 4) out.push(["bad", `${since} jours sans séance`, `Ta prochaine, c’est la ${nextSid()}. Même courte, elle compte : vas-y aujourd’hui.`]);
   if (cy.deload) out.push(["", "Semaine allégée", "Semaine 6 du cycle : charges −10 % et une série de moins. Tes muscles et tes articulations récupèrent, tu repars plus fort la semaine prochaine."]);
-  if (weekCount() >= 3) out.push(["good", "Semaine validée", "3 séances cette semaine. C’est la régularité qui fait les abdos et les bras."]);
+  if (weekCount() >= PW) out.push(["good", "Semaine validée", PW + " séances cette semaine. C’est la régularité qui fait les abdos et les bras."]);
   const r = rate(S.bw, "kg", 28);
   if (r) { const p = r.perWeek; if (p < -.8) out.push(["warn", `Tu perds vite (${fmtN(p)} kg/sem)`, "Au-delà de 0,8 kg par semaine, tu risques de perdre du muscle. Ajoute une portion de féculents par jour."]); else if (p <= -.2) out.push(["good", `Rythme de sèche idéal (${fmtN(p)} kg/sem)`, "Le gras part, le muscle reste. Continue exactement comme ça."]); else if (r.span >= 14) out.push(["warn", "Ton poids ne bouge plus", "Si ton tour de taille ne baisse pas non plus : enlève un petit extra par jour (~150 kcal) et garde la marche inclinée. J’ai rallongé ta marche."]) }
   const wr = rate(S.waist, "cm", 42); if (wr && wr.last < wr.first) out.push(["good", `Tour de taille : ${fmtN(wr.last - wr.first)} cm`, "La meilleure preuve que les poignées d’amour fondent, même si la balance bouge peu."]);
@@ -165,7 +166,7 @@ function brandBar(right) { return `<div class="brand"><span class="lg">${markSvg
 
 function onb() {
   const dots = `<div class="dots">${[0, 1, 2].map(i => `<i class="${i <= onbStep ? "on" : ""}"></i>`).join("")}</div>`;
-  if (onbStep === 0) return `<div class="onb"><svg class="mk" viewBox="0 0 100 100">${MARK}</svg>${dots}<h1 class="t">Sec. Défini.<br><span class="gt">Tracé.</span></h1><p class="mute" style="font-size:16px;margin-top:12px">Ton programme de muscu Basic-Fit, réglé sur toi : 3 séances par semaine, marche inclinée, et une progression qui s’adapte à chaque série.</p><button class="go" data-onb="1">Commencer</button></div>`;
+  if (onbStep === 0) return `<div class="onb"><svg class="mk" viewBox="0 0 100 100">${MARK}</svg>${dots}<h1 class="t">Sec. Défini.<br><span class="gt">Tracé.</span></h1><p class="mute" style="font-size:16px;margin-top:12px">Ton programme de muscu Basic-Fit, réglé sur toi : 4 séances par semaine (bras et abdos en priorité), marche inclinée, et une progression qui s’adapte à chaque série.</p><button class="go" data-onb="1">Commencer</button></div>`;
   if (onbStep === 1) { const p = S.prof; const st = (k, v, s) => `<div class="stp"><button data-pf="${k}:-${s}" aria-label="Moins">−</button><input inputmode="decimal" data-pfi="${k}" value="${fmtN(v)}"><button data-pf="${k}:${s}" aria-label="Plus">+</button></div>`; return `<div class="onb">${dots}<h1 class="t">Toi</h1><p class="mute">Pour calculer tes objectifs de protéines et suivre ta sèche.</p><div class="fl"><label>Prénom</label><input class="fi" style="width:100%" id="pfn" value="${esc(p.name)}" autocomplete="given-name"></div><div class="fl"><label>Poids (kg)</label>${st("kg", p.kg, 0.5)}</div><div class="fl"><label>Taille (cm)</label>${st("cm", p.cm, 1)}</div><div class="fl"><label>Âge</label>${st("age", p.age, 1)}</div><button class="go" data-onb="2">Suivant</button></div>` }
   return `<div class="onb" style="justify-content:flex-start;padding-top:10px">${dots}<h1 class="t">Tes charges</h1><p class="mute">Mets ce que tu soulèves déjà. Pour les tractions et les dips, c’est l’aide (5 kg pour toi). Si tu ne sais pas, laisse : l’appli ajustera dès la 1re séance.</p><div class="cardc">${loadsList()}</div><button class="go" data-onb="3">C’est parti</button></div>`;
 }
@@ -176,12 +177,12 @@ function home() {
   const m = monday(Date.now()), cw = cardioWeek(m, m + 7 * DAY), pd = [...Array(7)].map((_, i) => S.days[dkey(Date.now() - i * DAY)] || {}).filter(d => d.p).length;
   return `${brandBar(`<span class="pill-s"><i></i>Cycle ${cy.n} · sem. ${cy.week}/6${cy.deload ? " · allégée" : ""}</span>`)}
   ${(lv => `<div class="hirow"><p class="hi">Salut ${esc(S.prof.name)}</p><button class="lvc" data-view="prog" aria-label="Niveau ${lv.L}, ${lv.rank}"><span class="md on sm">${lv.L}</span><span><b>${lv.rank}</b><i><u style="width:${(lv.cur / lv.need * 100).toFixed(0)}%"></u></i></span></button></div>`)(level(xpTotal()))}<h1 class="t">Ta séance du jour</h1>${weekStrip()}
-  <div class="seg">${["A", "B", "C"].map(k => `<button data-pick="${k}" class="${k === sid ? "on" : ""}" style="${kv(k)}" aria-pressed="${k === sid}"><b>${k}</b>${SESS[k].tag}</button>`).join("")}</div>
+  <div class="seg">${SIDS.map(k => `<button data-pick="${k}" class="${k === sid ? "on" : ""}" style="${kv(k)}" aria-pressed="${k === sid}"><b>${k}</b>${SESS[k].tag}</button>`).join("")}</div>
   <section class="hero"><div class="row1"><div><p class="kick">SÉANCE ${sid}${sid === nextSid() ? " · LA PROCHAINE" : ""}</p><h2 class="t">${se.name}</h2><p class="sub">${se.sub}</p></div><span class="letter">${sid}</span></div>
   <div class="chips"><span>${L.length - 1} exercices</span><span>~${estMin(L)} min</span><span>+ ${S.cd.min} min de marche</span>${cy.deload ? "<span>semaine allégée</span>" : ""}</div>
   <button class="go" data-start="${sid}">${S.cur && S.cur.sid === sid ? "Reprendre la séance" : "Commencer"}<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></section>
   ${S.cur ? "" : `<div class="gbtns">${gBtn("warm", "avant", 1)}${gBtn("stretch", "après", 1)}</div>`}
-  <div class="rings">${ring(wk, 3, "séances", wk + "/3")}${ring(cw, CARDIO_WEEK, "marche / sem.", cw + " min")}${ring(pd, 7, "jours protéines", pd + "/7")}</div>
+  <div class="rings">${ring(wk, PW, "séances", wk + "/" + PW)}${ring(cw, CARDIO_WEEK, "marche / sem.", cw + " min")}${ring(pd, 7, "jours protéines", pd + "/7")}</div>
   ${tip ? `<button class="coachmini" data-view="coach"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/></svg></span><span><b>${esc(tip[1])}</b><span>${esc(tip[2])}</span></span></button>` : ""}
   <section class="cardc"><h2>Ta journée <span>${hn}/4</span></h2><div class="hab">${HAB.map(h => `<button data-hab="${h[0]}" class="${dd[h[0]] ? "on" : ""}" aria-pressed="${!!dd[h[0]]}"><i>${dd[h[0]] ? "✓" : ""}</i><span>${h[1]}<small>${h[2]}</small></span></button>`).join("")}</div></section>
   <div class="sect"><h2>Au programme</h2><span>touche pour voir</span></div>
@@ -274,7 +275,7 @@ function coachV() {
   const met = (l, v, t, u) => `<div class="ml"><span>${l}</span><span>${u === "%" ? v + " %" : v + " / " + t + u}</span></div><div class="meter"><i style="width:${Math.min(100, v / t * 100)}%"></i></div>`;
   return `${brandBar()}<h1 class="t">Ton coach</h1><p class="mute" style="margin-top:8px">Il lit tes séances, ta marche, ton poids et ta journée, puis ajuste tes charges, tes reps et ta marche.</p>
   <section class="cardc"><h2>Cycle ${cy.n} <span>semaine ${cy.week}/6</span></h2><div class="cyc">${[1, 2, 3, 4, 5, 6].map(i => `<i class="${i < cy.week ? "d" : i === cy.week ? "c" : i === 6 ? "l" : ""}"></i>`).join("")}</div><p class="mute" style="margin:0">Semaines 1 à 5 : tu progresses. Semaine 6 : semaine allégée (−10 %, une série de moins) pour récupérer et éviter de stagner. Puis un nouveau cycle repart plus fort.</p></section>
-  <section class="cardc"><h2>Cette semaine</h2>${met("Séances", wk, 3, "")}${met("Marche inclinée", cw, CARDIO_WEEK, " min")}${met("Habitudes (7 jours)", hp, 100, "%")}</section>
+  <section class="cardc"><h2>Cette semaine</h2>${met("Séances", wk, PW, "")}${met("Marche inclinée", cw, CARDIO_WEEK, " min")}${met("Habitudes (7 jours)", hp, 100, "%")}</section>
   <section class="cardc"><h2>Ce que je vois</h2><ul class="al">${a.map(([c, t, x]) => `<li class="${c}"><b>${esc(t)}</b>${esc(x)}</li>`).join("")}</ul></section>
   <section class="cardc"><h2>Ce que j’ai ajusté</h2>${S.log.length ? `<ul class="al">${S.log.slice(-15).reverse().map(l => `<li><b>${fmtD(l.d)}</b>${esc(l.txt)}</li>`).join("")}</ul>` : `<p class="mute">Après chaque séance, tu verras ici chaque charge montée, baissée ou relancée.</p>`}</section>
   <section class="cardc hl"><h2>Les règles du jeu</h2>
@@ -293,7 +294,7 @@ function settings() {
   <section class="cardc"><h2>Mes charges</h2><p class="mute" style="margin-top:0">Change ta charge de départ quand tu veux. Tractions et dips : c’est l’aide.</p>${loadsList()}</section>
   <section class="cardc"><h2>Options</h2>
   <div><b>Thème</b><div class="seg3">${[["dark", "Sombre"], ["light", "Clair"], ["auto", "Auto"]].map(([k, l]) => `<button data-theme="${k}" class="${S.set.theme === k ? "on" : ""}">${l}</button>`).join("")}</div></div>
-  <div style="border-top:1px solid var(--line);padding-top:10px;margin-top:4px"><b>À l’ouverture de l’appli</b><div class="seg3 two">${[["home", "Accueil"], ["today", "Ma séance du jour"]].map(([k, l]) => `<button data-launch="${k}" class="${S.set.launch === k ? "on" : ""}">${l}</button>`).join("")}</div><p class="mute" style="margin:0 0 10px">« Ma séance du jour » : TRACÉ s’ouvre direct sur ta séance en cours, ou lance la prochaine si tu ne t’es entraîné ni hier ni aujourd’hui.</p></div>
+  <div style="border-top:1px solid var(--line);padding-top:10px;margin-top:4px"><b>À l’ouverture de l’appli</b><div class="seg3 two">${[["home", "Accueil"], ["today", "Ma séance du jour"]].map(([k, l]) => `<button data-launch="${k}" class="${S.set.launch === k ? "on" : ""}">${l}</button>`).join("")}</div><p class="mute" style="margin:0 0 10px">« Ma séance du jour » : TRACÉ s’ouvre direct sur ta séance en cours, ou lance la prochaine. Pas de lancement auto si tu t’es déjà entraîné aujourd’hui, ou hier et avant-hier (jour de repos).</p></div>
   <button class="opt" data-view="music"><span><b>Sons et musique</b><br><small class="mute">Bips de séance, volume, ton appli de musique.</small></span><span>›</span></button>
   <button class="opt" data-opt="wake"><span><b>Écran allumé pendant la séance</b><br><small class="mute">Pour garder le chrono sous les yeux.</small></span><i class="sw${S.set.wake ? " on" : ""}"></i></button>
   <div class="opt"><span><b>Marche inclinée</b><br><small class="mute">Durée actuelle</small></span><div class="stp" style="width:150px"><button data-cdset="-1" aria-label="Moins">−</button><input value="${S.cd.min} min" readonly aria-label="Durée de marche"><button data-cdset="1" aria-label="Plus">+</button></div></div>
@@ -465,8 +466,8 @@ const BADGES = [
   ["s25", "25 séances", "25", "25 séances : c’est devenu une habitude.", s => [s.n, 25]],
   ["s50", "50 séances", "50", "50 séances. Respect.", s => [s.n, 50]],
   ["s100", "100 séances", "100", "100 séances. Niveau machine.", s => [s.n, 100]],
-  ["w1", "Semaine parfaite", "3/3", "3 séances dans la même semaine.", s => [s.bestWeek, 3]],
-  ["w4", "4 semaines parfaites", "4×", "4 semaines d’affilée à 3 séances.", s => [s.streak, 4]],
+  ["w1", "Semaine parfaite", PW + "/" + PW, PW + " séances dans la même semaine.", s => [s.bestWeek, PW]],
+  ["w4", "4 semaines parfaites", "4×", "4 semaines d’affilée à " + PW + " séances.", s => [s.streak, 4]],
   ["t10", "10 tonnes", "10 t", "10 000 kg soulevés au total.", s => [s.ton, 10]],
   ["t50", "50 tonnes", "50 t", "50 000 kg soulevés au total.", s => [s.ton, 50]],
   ["t100", "100 tonnes", "100 t", "100 000 kg soulevés : le poids d’une baleine bleue.", s => [s.ton, 100]],
@@ -486,7 +487,7 @@ function bStats() {
   const now = Date.now(), s = { n: S.hist.length }, wk = {};
   S.hist.forEach(h => { const k = monday(h.d); wk[k] = (wk[k] || 0) + 1 });
   s.bestWeek = Math.max(0, ...Object.values(wk));
-  let best = 0, run = 0, prev = null; Object.keys(wk).map(Number).sort((a, b) => a - b).forEach(k => { if (wk[k] >= 3) { run = run && prev != null && Math.round((k - prev) / (7 * DAY)) === 1 ? run + 1 : 1; best = Math.max(best, run) } else run = 0; prev = k }); s.streak = best;
+  let best = 0, run = 0, prev = null; Object.keys(wk).map(Number).sort((a, b) => a - b).forEach(k => { if (wk[k] >= PW) { run = run && prev != null && Math.round((k - prev) / (7 * DAY)) === 1 ? run + 1 : 1; best = Math.max(best, run) } else run = 0; prev = k }); s.streak = best;
   s.ton = S.hist.reduce((a, h) => a + volOf(h), 0) / 1000;
   s.walkH = (S.hist.reduce((a, h) => a + (h.cardio && h.cardio.done ? h.cardio.min : 0), 0) + S.extra.reduce((a, x) => a + x.min, 0)) / 60;
   const aid = id => { const f = Math.max(1, num(S.ex[id] && S.ex[id].first, EX[id].start)); return S.hist.some(h => h.ex.some(x => x.id === id && x.s.some(p => p[0] <= 0 && p[1] >= 1))) ? [f, f] : [Math.min(f * .95, Math.max(0, f - curW(id))), f] };
@@ -513,7 +514,8 @@ function launchToday(force) {
   if (!S.onb) return; if (S.cur) { view = "work"; return }
   const t = dkey(Date.now()), y = dkey(Date.now() - DAY);
   if (S.hist.some(h => dkey(h.d) === t)) return;
-  if (!force && S.hist.some(h => dkey(h.d) === y)) return;
+  const y2 = dkey(Date.now() - 2 * DAY);
+  if (!force && S.hist.some(h => dkey(h.d) === y) && S.hist.some(h => dkey(h.d) === y2)) return;
   start(nextSid());
 }
 
@@ -575,7 +577,7 @@ function remCard() {
   <div class="opt"><b>Heure de la séance</b><input type="time" id="rtime" class="fi" value="${r.time}" aria-label="Heure de la séance"></div>
   <button class="opt" data-rphoto><span><b>Photo du mois</b><br><small class="mute">Le 1er de chaque mois à 9 h : photo et pesée.</small></span><i class="sw${r.photo ? " on" : ""}"></i></button>
   <div class="inrow" style="margin-top:6px"><button class="btn" data-ics>Ajouter à mon Calendrier</button><button class="btn sec" data-icsshare>Partager le fichier</button></div>
-  <p class="mute" style="margin:10px 0 0">${r.days.length} séance${r.days.length > 1 ? "s" : ""} par semaine${r.days.length !== 3 ? " (le programme est prévu pour 3)" : ""}. Si tu changes de jours plus tard, supprime d’abord les anciens événements « Muscu · séance TRACÉ » dans Calendrier.</p></section>`;
+  <p class="mute" style="margin:10px 0 0">${r.days.length} séance${r.days.length > 1 ? "s" : ""} par semaine${r.days.length !== PW ? ` (le programme est prévu pour ${PW})` : ""}. Si tu changes de jours plus tard, supprime d’abord les anciens événements « Muscu · séance TRACÉ » dans Calendrier.</p></section>`;
 }
 
 /* ================= niveaux et XP ================= */
@@ -773,10 +775,13 @@ document.addEventListener("input", e => { if (e.target.id === "yl") mDraft = e.t
 $("#mk0").innerHTML = MARK;
 view = S.cur ? "work" : "home";
 checkBadges(true); if (!S.lvl) { S.lvl = level(xpTotal()).L; save() }
+let newProg = false;
+if (S.progV !== PROG_V) { S.swap = {}; S.progV = PROG_V; newProg = S.onb; if (newProg) addLog("Nouveau programme : 4 séances par semaine, bras et abdos en priorité."); save() }
 const HS = location.hash.slice(1);
 if (HS === "go") launchToday(true); else if (!HS && S.set.launch === "today") launchToday(false);
 render();
 if (HS === "warm" || HS === "stretch") guideOpen(HS);
+if (newProg) ask(`<h2>Nouveau programme</h2><p class="mute" style="margin-top:0">4 séances par semaine, bras et abdos en priorité.</p><ul class="sum">${SIDS.map(k => `<li><span><b style="color:var(--${k})">${k}</b> · ${SESS[k].name}</span><b>${SESS[k].ex.length - 1} exos</b></li>`).join("")}</ul><p class="mute">Par semaine : ~13 séries biceps, ~13 triceps, ~16 abdos, ~14 épaules. Tes charges et ta progression sont gardées.</p>`, [["C’est parti", "pri", () => { }]]);
 addEventListener("hashchange", () => { const h = location.hash.slice(1); if (h === "go") { launchToday(true); render() } else if (h === "warm" || h === "stretch") guideOpen(h); if (h) try { history.replaceState(null, "", location.pathname + location.search) } catch (e) { } });
 if (HS) try { history.replaceState(null, "", location.pathname + location.search) } catch (e) { }
 setTimeout(() => { $("#splash").classList.add("out"); setTimeout(() => $("#splash").remove(), 500) }, 750);

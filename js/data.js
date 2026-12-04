@@ -3,7 +3,7 @@ export const EX={
  set:"Règle le dossier pour que tes genoux arrivent à environ 90° en bas. Pieds largeur d’épaules, au milieu de la plateforme.",
  how:["Pousse avec tout le pied jusqu’à jambes presque tendues, sans verrouiller les genoux.","Redescends lentement (2–3 s) jusqu’à ~90° aux genoux.","Bas du dos et fesses restent collés au dossier.","Souffle en poussant, inspire en descendant."],
  no:["Genoux qui rentrent vers l’intérieur","Fesses qui décollent en bas","Rebondir en bas du mouvement"],alt:"Hack squat, ou squat au Smith machine."},
-"chest-press":{n:"Développé couché machine",m:"Chest Press",mu:"Pecs · triceps · épaules avant",sets:4,min:8,max:12,rest:120,start:35,inc:5,
+"chest-press":{n:"Développé couché machine",m:"Chest Press",mu:"Pecs · triceps · épaules avant",sets:3,min:8,max:12,rest:120,start:35,inc:5,
  set:"Règle le siège pour que les poignées soient à hauteur du milieu de ta poitrine.",
  how:["Omoplates serrées et collées au dossier, poitrine sortie.","Pousse jusqu’à bras presque tendus.","Reviens lentement (2–3 s) jusqu’à sentir l’étirement des pecs.","Coudes à environ 45° du corps, pas écartés à 90°."],
  no:["Épaules qui remontent vers les oreilles","Décoller le dos du dossier","Demi-mouvements"],alt:"Développé couché au Smith machine."},
@@ -16,7 +16,7 @@ export const EX={
  set:"Genou aligné avec l’axe de rotation de la machine (petit repère coloré). Le boudin repose juste au-dessus des chevilles.",
  how:["Tends complètement les jambes et serre les quadris 1 s en haut.","Redescends lentement en 3 s.","Tiens les poignées, fesses collées au siège."],
  no:["Donner de l’élan","Laisser la charge retomber"],alt:"Presse à cuisses pieds bas et serrés."},
-"lat-raise":{n:"Élévations latérales à la poulie",m:"Poulie basse, poignée simple (ou machine Lateral Raise si ton club l’a)",mu:"Épaules (côté)",sets:3,min:12,max:15,rest:60,start:5,inc:2.5,uni:true,
+"lat-raise":{n:"Élévations latérales à la poulie",m:"Poulie basse, poignée simple (ou machine Lateral Raise si ton club l’a)",mu:"Épaules (côté)",sets:4,min:12,max:15,rest:60,start:5,inc:2.5,uni:true,
  why:"C’est le muscle qui élargit les épaules et donne la carrure en V. Charge et reps par bras.",
  set:"Poulie réglée tout en bas. Mets-toi de profil, la poignée dans la main la plus éloignée de la poulie.",
  how:["Bras légèrement fléchi, monte le bras sur le côté jusqu’à hauteur d’épaule.","Pense à pousser avec le coude, pas avec la main.","Redescends lentement en 2–3 s.","Fais toutes les reps d’un bras, puis l’autre : c’est guidé et équilibré, contrairement aux haltères."],
@@ -26,7 +26,7 @@ export const EX={
  set:"Règle le siège pour que les poignées soient à hauteur des côtes quand tes coudes sont pliés à 90°.",
  how:["Buste droit, coudes près du corps, pousse les poignées vers le bas jusqu’à bras tendus.","Serre les triceps 1 s en bas.","Remonte lentement jusqu’à ~90° aux coudes."],
  no:["Se pencher en avant (ça fait travailler les pecs à la place)","Coudes qui s’écartent"],alt:"Machine Triceps Extension, ou poulie haute avec la corde."},
-"crunch-machine":{n:"Crunch machine",m:"Abdominal Crunch",mu:"Abdos (grand droit)",sets:3,min:12,max:15,rest:60,start:30,inc:5,
+"crunch-machine":{n:"Crunch machine",m:"Abdominal Crunch",mu:"Abdos (grand droit)",sets:4,min:12,max:15,rest:60,start:30,inc:5,
  why:"Des abdos plus épais se voient plus tôt quand tu sèches. On les charge comme n’importe quel muscle.",
  set:"Règle le siège pour que les poignées (ou les coussins) soient à hauteur des épaules. Pieds calés.",
  how:["Enroule le buste : rapproche les côtes du bassin.","Souffle tout ton air en descendant.","Tiens 1 s contracté, puis remonte lentement."],
@@ -108,7 +108,7 @@ Object.assign(EX,{
  set:"Règle le siège pour que tes coudes soient alignés avec l’axe de la machine, bien posés sur le pupitre.",
  how:["Coudes fixes, pousse jusqu’à bras complètement tendus.","Serre les triceps 1 s.","Reviens lentement jusqu’à ~90°."],
  no:["Coudes qui décollent","Utiliser les épaules"],alt:"Poulie haute avec la corde."},
-"rope-crunch":{n:"Crunch à la poulie",m:"Poulie haute + corde, à genoux",mu:"Abdos",sets:3,min:12,max:15,rest:60,start:25,inc:5,
+"rope-crunch":{n:"Crunch à la poulie",m:"Poulie haute + corde, à genoux",mu:"Abdos",sets:4,min:12,max:15,rest:60,start:25,inc:5,
  set:"Poulie tout en haut, corde accrochée. À genoux face à la poulie, la corde de chaque côté de la tête.",
  how:["Hanches fixes, enroule le dos en rapprochant les coudes des cuisses.","Souffle tout ton air en bas, serre 1 s.","Remonte lentement sans laisser la charge te tirer."],
  no:["S’asseoir sur les talons (ça fait bouger les hanches)","Tirer avec les bras"],alt:"Crunch machine."},
@@ -145,12 +145,32 @@ EX["assisted-dip"]={n:"Dips assistés",m:"Machine Assisted Chin/Dip (genoux sur 
  how:["Bras tendus en haut, buste légèrement penché en avant.","Descends lentement (2–3 s) jusqu’à ce que tes coudes soient à 90°.","Pousse fort pour remonter jusqu’à bras tendus.","Garde les coudes vers l’arrière, pas écartés."],
  no:["Descendre trop bas (épaules qui partent en avant)","Hausser les épaules","Rebondir en bas"],alt:"Triceps machine (pousser)."};
 MUSC["assisted-dip"]=[["triceps","chest"],["delt-front"],"assisted dip machine"];
+EX["cable-curl"]={n:"Curl biceps à la poulie",m:"Poulie basse + barre droite (ou barre EZ)",mu:"Biceps · avant-bras",sets:4,min:8,max:12,rest:75,start:15,inc:2.5,
+ why:"La poulie garde le biceps sous tension du début à la fin, même bras tendus. C’est l’exercice qui gonfle le biceps, en complément de la machine.",
+ set:"Poulie tout en bas, accroche la barre. Debout face à la poulie, un petit pas en arrière, pieds largeur de hanches.",
+ how:["Paumes vers le haut, bras tendus.","Coudes collés aux côtes, monte la barre jusqu’aux épaules en serrant fort le biceps.","Tiens 1 s en haut.","Redescends en 2–3 s jusqu’à bras tendus."],
+ no:["Balancer le buste","Avancer les coudes","Laisser tomber la barre"],alt:"Curl à la poulie avec la corde, ou curl haltères."};
+EX["overhead-tri"]={n:"Extension triceps au-dessus de la tête",m:"Poulie + corde, dos à la machine",mu:"Triceps (longue portion)",sets:4,min:10,max:15,rest:75,start:10,inc:2.5,
+ why:"Bras au-dessus de la tête, la longue portion du triceps est étirée au maximum. C’est elle qui fait l’essentiel du volume du bras : indispensable pour des gros bras.",
+ set:"Poulie en bas ou à mi-hauteur, accroche la corde. Dos à la machine, corde derrière la tête, un pied en avant pour être stable.",
+ how:["Coudes pointés vers le haut, près de la tête, mains derrière la nuque.","Tends les bras vers le haut sans bouger les coudes.","En haut, écarte un peu la corde et serre le triceps 1 s.","Redescends lentement jusqu’à bien sentir l’étirement."],
+ no:["Écarter les coudes","Cambrer le bas du dos","Pousser avec les épaules"],alt:"Machine Triceps Extension, ou extension avec un haltère tenu à deux mains."};
+EX["reverse-crunch"]={n:"Crunch inversé",m:"Au sol, sur un tapis",mu:"Abdos (bas du ventre)",sets:3,min:10,max:15,rest:60,start:0,inc:0,
+ hard:"3 × 15 faciles : tiens 2 s en haut et redescends en 4 s.",
+ why:"Cible le bas du ventre, la partie la plus dure à faire ressortir. En enroulant le bassin (et pas juste en levant les jambes), ce sont vraiment les abdos qui travaillent.",
+ set:"Allongé sur le dos, bras le long du corps, paumes au sol. Genoux pliés à 90°, cuisses à la verticale.",
+ how:["Expire et enroule le bassin : ramène les genoux vers la poitrine en décollant les fesses.","Monte jusqu’à ce que le bas du dos décolle un peu.","Tiens 1 s, ventre serré.","Redescends lentement sans reposer les pieds."],
+ no:["Prendre de l’élan avec les jambes","Pousser avec les mains","Reposer les pieds entre les répétitions"],alt:"Relevés de jambes à la chaise romaine."};
+MUSC["cable-curl"]=[["biceps"],["forearms"],"cable biceps curl"];
+MUSC["overhead-tri"]=[["triceps"],[],"overhead cable rope triceps extension"];
+MUSC["reverse-crunch"]=[["abs"],["obliques"],"reverse crunch"];
 for(const k in MUSC){EX[k].mp=MUSC[k][0];EX[k].ms=MUSC[k][1];EX[k].yt=MUSC[k][2]}
 for(const k in EX)EX[k].id=k;
 export const SESS={
- A:{tag:"Push",name:"Pecs, épaules & triceps",sub:"+ quadris et abdos",ex:["leg-press","chest-press","assisted-dip","shoulder-press","lat-raise","triceps-rope","crunch-machine","cardio"]},
- B:{tag:"Pull",name:"Dos large & biceps",sub:"+ abdos",ex:["assisted-pullup","seated-row","pulldown-close","rear-delt","biceps-machine","hammer-rope","leg-raise","cardio"]},
- C:{tag:"Legs",name:"Quadris, bras & épaules",sub:"+ abdos et taille",ex:["hack-squat","leg-ext","leg-curl","lat-raise","biceps-machine","triceps-dip","crunch-machine","side-plank","cardio"]}
+ A:{tag:"Push",name:"Pecs, épaules & triceps",sub:"+ quadris et abdos",ex:["leg-press","chest-press","shoulder-press","assisted-dip","lat-raise","triceps-rope","crunch-machine","cardio"]},
+ B:{tag:"Pull",name:"Dos large & biceps",sub:"+ bas du ventre",ex:["assisted-pullup","seated-row","pulldown-close","rear-delt","biceps-machine","hammer-rope","reverse-crunch","cardio"]},
+ C:{tag:"Legs",name:"Quadris & abdos",sub:"+ ischios et taille",ex:["hack-squat","leg-ext","leg-curl","leg-raise","side-plank","cardio"]},
+ D:{tag:"Bras",name:"Gros bras & épaules",sub:"+ abdos · ta séance priorité",ex:["cable-curl","overhead-tri","biceps-machine","triceps-dip","lat-raise","rope-crunch","cardio"]}
 };
 // regroupement pour le volume par muscle
-export const GROUPS=[["abs","Abdos",["abs","obliques"],12],["arms-b","Biceps",["biceps"],10],["arms-t","Triceps",["triceps"],10],["delts","Épaules",["delt-side","delt-front","delt-rear"],12],["back","Dos",["lats","midback","traps"],12],["chest","Pecs",["chest"],8],["quads","Quadriceps",["quads"],10],["post","Ischios & fessiers",["hamstrings","glutes"],6]];
+export const GROUPS=[["abs","Abdos",["abs","obliques"],16],["arms-b","Biceps",["biceps"],12],["arms-t","Triceps",["triceps"],12],["delts","Épaules",["delt-side","delt-front","delt-rear"],14],["back","Dos",["lats","midback","traps"],10],["chest","Pecs",["chest"],6],["quads","Quadriceps",["quads"],10],["post","Ischios & fessiers",["hamstrings","glutes"],3]];

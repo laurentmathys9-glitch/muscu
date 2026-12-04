@@ -15,7 +15,7 @@
 <style>
 /* TRACÉ — charte : fond encre, surfaces graphite, accent braise (orange → rouge), séances A braise / B azur / C or. Archivo étroit très gras pour les titres. */
 :root{color-scheme:dark;--bg:#0a0b0e;--card:#14171d;--card2:#1b1f27;--soft:#20252e;--line:#252a34;--ink:#f3f5f8;--mute:#8d96a3;--mus:#2c323c;--mus2:#1e232b;
- --br1:#ff8a2e;--br2:#ff4a24;--br3:#e5173c;--grad:linear-gradient(135deg,#ff8a2e 0%,#ff4a24 52%,#e5173c 100%);--A:#ff5a24;--B:#2f80ff;--C:#ffbf1a;--ok:#2ed47a;--warn:#ffbf1a;--bad:#ff4a5a;--s:var(--A);--on:#fff}
+ --br1:#ff8a2e;--br2:#ff4a24;--br3:#e5173c;--grad:linear-gradient(135deg,#ff8a2e 0%,#ff4a24 52%,#e5173c 100%);--A:#ff5a24;--B:#2f80ff;--C:#ffbf1a;--D:#a05cff;--ok:#2ed47a;--warn:#ffbf1a;--bad:#ff4a5a;--s:var(--A);--on:#fff}
 :root[data-theme=light]{color-scheme:light;--bg:#f3f2ee;--card:#fff;--card2:#f7f6f2;--soft:#eceae4;--line:#e2dfd7;--ink:#111317;--mute:#5d646e;--mus:#d7d3ca;--mus2:#e8e5de;--ok:#16a35a}
 @media(prefers-color-scheme:light){:root[data-theme=auto]{color-scheme:light;--bg:#f3f2ee;--card:#fff;--card2:#f7f6f2;--soft:#eceae4;--line:#e2dfd7;--ink:#111317;--mute:#5d646e;--mus:#d7d3ca;--mus2:#e8e5de;--ok:#16a35a}}
 *{box-sizing:border-box;min-width:0}
@@ -46,7 +46,7 @@ p{margin:6px 0}
 .ws i.cx{background:color-mix(in srgb,var(--ok) 22%,var(--card));color:var(--ink)}
 .ws .today span{color:var(--ink)}.ws .today i:not(.on){border:2px solid var(--ink);color:var(--ink)}
 /* sélecteur séance */
-.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:var(--card);border:1px solid var(--line);padding:5px;border-radius:16px;margin-bottom:12px}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;background:var(--card);border:1px solid var(--line);padding:5px;border-radius:16px;margin-bottom:12px}
 .seg button{min-height:46px;border-radius:12px;font-weight:750;font-size:15px;color:var(--mute);display:flex;align-items:center;justify-content:center;gap:8px}
 .seg button b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:8px;background:var(--k);color:var(--ko);font-size:13px;flex:none}
 .seg button.on{background:var(--soft);color:var(--ink)}

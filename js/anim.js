@@ -41,6 +41,11 @@ P["lat-raise"] = { view: "front", props: { floor: 1, cableSide: 1 }, a: { stand:
 P["pec-deck"] = { view: "front", props: { seatF: 1 }, a: { stand: 0, aR: 86, aL: 86, fsR: 1, fsL: 1, bend: 30 }, b: { stand: 0, aR: 88, aL: 88, fsR: .28, fsL: .28, bend: 30 } };
 P["rear-delt"] = { view: "back", props: { seatF: 1 }, a: { stand: 0, aR: 88, aL: 88, fsR: .28, fsL: .28, bend: 8 }, b: { stand: 0, aR: 88, aL: 88, fsR: 1, fsL: 1, bend: 8 } };
 
+// nouveaux exercices bras / abdos
+P["cable-curl"] = { props: { floor: 1, cableLow: 1, bar: 1 }, a: { ...STAND, ua: -4, fa: 6 }, b: { ...STAND, ua: -10, fa: 150 } };
+P["overhead-tri"] = { props: { floor: 1, cableBack: 1, rope: 1 }, a: { ...STAND, t: 18, ua: 150, fa: -24 }, b: { ...STAND, t: 18, ua: 154, fa: 158 } };
+P["reverse-crunch"] = { props: { floor: 1, mat: 1 }, a: { hip: [130, 166], t: -90, th: 180, sh: 90, ft: 90, ua: 92, fa: 92 }, b: { hip: [126, 156], t: -100, th: 204, sh: 172, ft: 180, ua: 96, fa: 92 } };
+
 // échauffement et étirements
 P["armcircle"] = { view: "front", props: { floor: 1 }, a: { stand: 1, aR: 8, aL: 8, fsR: 1, fsL: 1 }, b: { stand: 1, aR: 175, aL: 175, fsR: 1, fsL: 1 } };
 P["jacks"] = { view: "front", props: { floor: 1 }, walk: 1, a: { stand: 1, aR: 12, aL: 12, fsR: 1, fsL: 1, spread: 0 }, b: { stand: 1, aR: 165, aL: 165, fsR: 1, fsL: 1, spread: 1 } };
@@ -186,6 +191,7 @@ function props(def, j, fr) {
   if (pr.bar) top += seg([w[0] - 3, w[1]], [w[0] + 3, w[1]], 5, "#9aa3ae") + `<circle cx="${f(w[0])}" cy="${f(w[1])}" r="3" fill="${P2}"/>`;
   if (pr.cableLow) { s += `<rect x="186" y="40" width="12" height="146" rx="3" fill="${P1}"/><circle cx="186" cy="176" r="5" fill="${P2}"/>`; top += `<line x1="186" y1="176" x2="${f(w[0])}" y2="${f(w[1])}" stroke="#9aa3ae" stroke-width="1.4"/>` }
   if (pr.cableHigh) { s += `<rect x="186" y="6" width="12" height="178" rx="3" fill="${P1}"/><circle cx="186" cy="16" r="5" fill="${P2}"/>`; top += `<line x1="186" y1="16" x2="${f(w[0])}" y2="${f(w[1])}" stroke="#9aa3ae" stroke-width="1.4"/>` }
+  if (pr.cableBack) { s += `<rect x="30" y="40" width="12" height="146" rx="3" fill="${P1}"/><circle cx="42" cy="176" r="5" fill="${P2}"/>`; top += `<line x1="42" y1="176" x2="${f(w[0])}" y2="${f(w[1])}" stroke="#9aa3ae" stroke-width="1.4"/>` }
   if (pr.rope) top += `<circle cx="${f(w[0])}" cy="${f(w[1])}" r="3.2" fill="#c9a36b"/>`;
   if (pr.pullbar || pr.dipbars) { const hx = def.a.hx, hy = def.a.hy; s += `<rect x="${hx + 22}" y="6" width="12" height="180" rx="3" fill="${P1}"/>` + seg([hx - 6, hy], [hx + 28, hy], 7, P2) }
   if (pr.kneepad) { const k = j.G.k; s += seg([k[0] - 26, k[1] + 7], [k[0] + 8, k[1] + 7], 8, P2) + `<line x1="${f(k[0] - 6)}" y1="${f(k[1] + 11)}" x2="${f(k[0] - 6)}" y2="184" stroke="${P1}" stroke-width="6"/>` }
