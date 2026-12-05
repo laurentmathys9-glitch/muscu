@@ -167,10 +167,10 @@ MUSC["reverse-crunch"]=[["abs"],["obliques"],"reverse crunch"];
 for(const k in MUSC){EX[k].mp=MUSC[k][0];EX[k].ms=MUSC[k][1];EX[k].yt=MUSC[k][2]}
 for(const k in EX)EX[k].id=k;
 export const SESS={
- A:{tag:"Push",name:"Pecs, épaules & triceps",sub:"+ abdos · grosse séance pecs",ex:["chest-press","incline-press","shoulder-press","lat-raise","triceps-rope","crunch-machine","cardio"],ss:[["lat-raise","triceps-rope"]]},
+ A:{tag:"Push",name:"Pecs, épaules & triceps",sub:"+ abdos · grosse séance pecs",ex:["chest-press","incline-press","shoulder-press","lat-raise","triceps-rope","crunch-machine","cardio"]},
  B:{tag:"Pull",name:"Dos large & biceps",sub:"+ bas du ventre",ex:["assisted-pullup","seated-row","pulldown-close","rear-delt","biceps-machine","hammer-rope","reverse-crunch","cardio"]},
  C:{tag:"Legs",name:"Quadris & abdos",sub:"+ ischios et taille",ex:["hack-squat","leg-press","leg-ext","leg-curl","leg-raise","side-plank","cardio"]},
- D:{tag:"Bras",name:"Gros bras, pecs & épaules",sub:"+ abdos · supersets bras",ex:["assisted-dip","pec-deck","cable-curl","overhead-tri","biceps-machine","lat-raise","rope-crunch","cardio"],ss:[["cable-curl","overhead-tri"],["biceps-machine","lat-raise"]]}
+ D:{tag:"Bras",name:"Gros bras, pecs & épaules",sub:"+ abdos · ta séance priorité",ex:["assisted-dip","pec-deck","cable-curl","overhead-tri","biceps-machine","lat-raise","rope-crunch","cardio"]}
 };
 // exercices polyarticulaires (les "gros" exercices)
 export const COMP=["leg-press","chest-press","shoulder-press","assisted-pullup","seated-row","hack-squat","smith-squat","incline-press","pulldown-close","lat-pulldown","assisted-dip"];

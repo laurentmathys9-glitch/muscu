@@ -395,6 +395,14 @@ body.hasP #rest{bottom:calc(env(safe-area-inset-bottom) + 138px)}
 .prg summary span{font:850 20px/1.1 Archivo,system-ui,sans-serif;font-stretch:85%}.prg summary small{color:var(--mute);font-weight:700}.prg[open] summary small{opacity:.5}
 .brand .lvc{min-height:40px}
 #rcoach{display:block;font-size:12.5px;font-weight:650;color:#ffb38a;margin-top:3px;line-height:1.3}#rcoach:empty{display:none}
+
+/* fiche : photo réelle en incrustation + consigne synchronisée */
+.pip{position:absolute;right:10px;bottom:52px;z-index:3;width:84px;border-radius:12px;overflow:hidden;border:2px solid rgba(255,255,255,.85);box-shadow:0 10px 24px -8px rgba(0,0,0,.7);display:none;background:#000}
+.is3d .pip{display:block}.pip img{display:block;width:100%;height:60px;object-fit:cover}.pip span{display:block;font-size:10px;font-weight:850;text-align:center;padding:3px 0;background:rgba(0,0,0,.75);color:#fff;letter-spacing:.02em}
+.is3d .v3hint{bottom:56px;left:12px;right:auto}
+.cap{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:center;margin:10px 2px 0;padding:10px 12px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:14.5px;font-weight:650;line-height:1.35;min-height:58px}
+.cap b{width:28px;height:28px;border-radius:9px;background:var(--grad);color:#fff;display:grid;place-items:center;font-size:14px}
+.cap.in span{animation:capin .35s ease}@keyframes capin{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 </style></head><body>
 <div id="splash"><div><svg viewBox="0 0 100 100" id="mk0"></svg><b>TRACÉ</b></div></div>
 <main id="app"></main>
