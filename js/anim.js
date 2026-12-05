@@ -21,46 +21,50 @@ P["assisted-dip"] = { props: { dipbars: 1, kneepad: 1 }, a: { anc: "hand", hx: 1
 P["assisted-pullup"] = { props: { pullbar: 1, kneepad: 1 }, a: { anc: "hand", hx: 118, hy: 46, t: -2, ua: 178, fa: 179, th: 6, sh: -92, ft: 0 }, b: { anc: "hand", hx: 118, hy: 46, t: -8, ua: -28, fa: 172, th: 10, sh: -92, ft: 0 } };
 P["lat-pulldown"] = { props: { seat: 1, thighpad: 1, cableTop: 1, bar: 1, floor: 1 }, a: { ...SIT, t: -12, ua: 172, fa: 176 }, b: { ...SIT, t: -16, ua: -22, fa: 152 } };
 P["pulldown-close"] = { props: { seat: 1, thighpad: 1, cableTop: 1, handle: 1, floor: 1 }, a: { ...SIT, t: -14, ua: 170, fa: 174 }, b: { ...SIT, t: -18, ua: -28, fa: 140 } };
-P["seated-row"] = { props: { seat: 1, chestpad: 1, handle: 1, floor: 1 }, a: { ...SIT, t: 6, ua: 86, fa: 88 }, b: { ...SIT, t: 0, ua: -58, fa: 84 } };
+P["seated-row"] = { props: { seat: 1, chestpad: 1, handle: 1, floor: 1 }, a: { ...SIT, t: 4, ua: 86, fa: 88 }, b: { ...SIT, t: 4, ua: -58, fa: 84 } };
 P["biceps-machine"] = { props: { seat: 1, preacher: 1, handle: 1, floor: 1 }, a: { ...SIT, t: 14, ua: 52, fa: 62 }, b: { ...SIT, t: 14, ua: 52, fa: 186 } };
 P["triceps-ext"] = { props: { seat: 1, back: 1, preacher: 1, handle: 1, floor: 1 }, a: { ...SIT, t: 0, ua: 58, fa: 178 }, b: { ...SIT, t: 0, ua: 58, fa: 64 } };
-P["hammer-rope"] = { props: { floor: 1, cableLow: 1, rope: 1 }, a: { ...STAND, ua: -4, fa: 4 }, b: { ...STAND, ua: -8, fa: 160 } };
-P["triceps-rope"] = { props: { floor: 1, cableHigh: 1, rope: 1 }, a: { ...STAND, t: 10, ua: -6, fa: 150 }, b: { ...STAND, t: 10, ua: -6, fa: 6 } };
-P["crunch-machine"] = { props: { seat: 1, handle: 1, floor: 1 }, a: { ...SIT, t: -6, rel: 1, ua: 32, fa: 160 }, b: { ...SIT, t: 34, rel: 1, ua: 32, fa: 160 } };
-P["rope-crunch"] = { props: { floor: 1, cableHigh: 1, rope: 1 }, a: { hip: [104, 142], t: 10, th: 0, sh: -92, ft: 0, rel: 1, ua: 150, fa: 20 }, b: { hip: [104, 142], t: 70, th: 0, sh: -92, ft: 0, rel: 1, ua: 150, fa: 20 } };
-P["leg-raise"] = { props: { captain: 1 }, a: { hip: [104, 112], t: 0, ua: 2, fa: 90, th: 2, sh: 2, ft: -60 }, b: { hip: [104, 112], t: -4, ua: 2, fa: 90, th: 104, sh: 18, ft: 10 } };
-P["hack-squat"] = { props: { floor: 1, hackpad: 1 }, a: { ...STAND, t: -12, th: -6, sh: -6, ua: -12, fa: 168 }, b: { ...STAND, t: -4, th: 82, sh: -38, ua: -12, fa: 168 } };
-P["smith-squat"] = { props: { floor: 1, smith: 1 }, a: { ...STAND, t: 4, th: -2, sh: -2, ua: -40, fa: 150 }, b: { ...STAND, t: 30, th: 84, sh: -34, ua: -40, fa: 150 } };
+P["hammer-rope"] = { props: { floor: 1, cableLow: 1, rope: 1 }, a: { ...STAND, ua: -4, fa: 4 }, b: { ...STAND, ua: -8, fa: 134 } };
+P["triceps-rope"] = { props: { floor: 1, cableHigh: 1, rope: 1 }, a: { ...STAND, t: 10, ua: -6, fa: 112 }, b: { ...STAND, t: 10, ua: -6, fa: 6 } };
+P["crunch-machine"] = { props: { seat: 1, handle: 1, crunchpad: 1, floor: 1 }, a: { ...SIT, t: -6, pt: -6, rel: 1, ua: 32, fa: 160 }, b: { ...SIT, t: 36, pt: -2, rel: 1, ua: 32, fa: 160 } };
+P["rope-crunch"] = { props: { floor: 1, cableHigh: 1, rope: 1 }, a: { hip: [104, 142], t: 10, pt: 10, th: 0, sh: -92, ft: 0, rel: 1, ua: 150, fa: 20 }, b: { hip: [104, 142], t: 66, pt: 18, th: 0, sh: -92, ft: 0, rel: 1, ua: 150, fa: 20 } };
+P["leg-raise"] = { props: { captain: 1 }, a: { hip: [104, 112], t: 0, pt: 0, ua: 2, fa: 90, th: 4, sh: 0, ft: -60 }, b: { hip: [104, 112], t: 0, pt: -16, ua: 2, fa: 90, th: 100, sh: 14, ft: 6 } };
+P["hack-squat"] = { flip: 1, props: { floor: 1, hackpad: 1 }, a: { ...STAND, t: -32, th: 36, sh: 26, ft: 28, ua: -12, fa: 168 }, b: { ...STAND, t: -32, th: 36, sh: 26, ft: 28, ua: -12, fa: 168 } };
+P["smith-squat"] = { flip: 1, props: { floor: 1, smith: 1 }, a: { ...STAND, t: 4, th: -2, sh: -2, ua: -40, fa: 150 }, b: { ...STAND, t: 30, th: 84, sh: -34, ua: -40, fa: 150 } };
 P["incline-press"] = { props: { bench: 1, smithBar: 1, floor: 1 }, a: { hip: [96, 132], t: -58, th: 80, sh: -2, ft: 0, ua: -10, fa: 150 }, b: { hip: [96, 132], t: -58, th: 80, sh: -2, ft: 0, ua: 140, fa: 142 } };
 P["calf-raise"] = { props: { floor: 1, step: 1, shoulderpad: 1 }, a: { anc: "toe", tx: 120, ty: 170, th: 0, sh: 0, t: 0, ft: 24, ua: -12, fa: 170 }, b: { anc: "toe", tx: 120, ty: 170, th: 0, sh: 0, t: 0, ft: -40, ua: -12, fa: 170 } };
 P["plank"] = { props: { floor: 1, mat: 1 }, iso: 1, a: { hip: [112, 153], t: 95, ua: 0, fa: 92, th: -76, sh: -76, ft: -90 }, b: { hip: [112, 150], t: 94, ua: 0, fa: 92, th: -75, sh: -75, ft: -90 } };
 P["side-plank"] = { props: { floor: 1, mat: 1 }, iso: 1, a: { hip: [112, 160], t: 72, ua: 2, fa: 92, th: -108, sh: -108, ft: -110 }, b: { hip: [112, 157], t: 72, ua: 2, fa: 92, th: -106, sh: -106, ft: -110 } };
 P["cardio"] = { props: { treadmill: 1 }, walk: 1, a: { hip: [116, 98], t: 4, th: 24, sh: 4, ft: 12, th2: -22, sh2: -36, ft2: -20, ua: -22, fa: 4, ua2: 24, fa2: 50 }, b: { hip: [116, 98], t: 4, th: -22, sh: -36, ft: -20, th2: 24, sh2: 4, ft2: 12, ua: 24, fa: 50, ua2: -22, fa2: 4 } };
 // vue de face / de dos
-P["lat-raise"] = { view: "front", props: { floor: 1, cableSide: 1 }, a: { stand: 1, aR: 10, aL: 8, fsR: 1, fsL: 1, one: 1 }, b: { stand: 1, aR: 88, aL: 8, fsR: 1, fsL: 1, one: 1 } };
-P["pec-deck"] = { view: "front", props: { seatF: 1 }, a: { stand: 0, aR: 86, aL: 86, fsR: 1, fsL: 1, bend: 30 }, b: { stand: 0, aR: 88, aL: 88, fsR: .28, fsL: .28, bend: 30 } };
-P["rear-delt"] = { view: "back", props: { seatF: 1 }, a: { stand: 0, aR: 88, aL: 88, fsR: .28, fsL: .28, bend: 8 }, b: { stand: 0, aR: 88, aL: 88, fsR: 1, fsL: 1, bend: 8 } };
+P["lat-raise"] = { view: "front", props: { floor: 1, cableSide: 1 }, a: { stand: 1, aR: 12, aL: 8, hzR: 22, hzL: 10, dropR: 10, fsR: 1, fsL: 1, one: 1 }, b: { stand: 1, aR: 86, aL: 8, hzR: 22, hzL: 10, dropR: 14, fsR: 1, fsL: 1, one: 1 } };
+P["pec-deck"] = { view: "front", props: { seatF: 1, fly: 1 }, a: { stand: 0, aR: 84, aL: 84, hzR: -10, hzL: -10, bendR: 16, bendL: 16, fsR: 1, fsL: 1 }, b: { stand: 0, aR: 84, aL: 84, hzR: 97, hzL: 97, bendR: 16, bendL: 16, fsR: 1, fsL: 1 } };
+P["rear-delt"] = { view: "back", props: { seatF: 1, fly: 1 }, a: { stand: 0, aR: 86, aL: 86, hzR: 95, hzL: 95, bendR: 8, bendL: 8, fsR: 1, fsL: 1 }, b: { stand: 0, aR: 86, aL: 86, hzR: -6, hzL: -6, bendR: 8, bendL: 8, fsR: 1, fsL: 1 } };
 
 // nouveaux exercices bras / abdos
-P["cable-curl"] = { props: { floor: 1, cableLow: 1, bar: 1 }, a: { ...STAND, ua: -4, fa: 6 }, b: { ...STAND, ua: -10, fa: 150 } };
-P["overhead-tri"] = { props: { floor: 1, cableBack: 1, rope: 1 }, a: { ...STAND, t: 18, ua: 150, fa: -24 }, b: { ...STAND, t: 18, ua: 154, fa: 158 } };
-P["reverse-crunch"] = { props: { floor: 1, mat: 1 }, a: { hip: [130, 166], t: -90, th: 180, sh: 90, ft: 90, ua: 92, fa: 92 }, b: { hip: [126, 156], t: -100, th: 204, sh: 172, ft: 180, ua: 96, fa: 92 } };
+P["cable-curl"] = { props: { floor: 1, cableLow: 1, bar: 1 }, a: { ...STAND, ua: -4, fa: 6 }, b: { ...STAND, ua: -10, fa: 132 } };
+P["overhead-tri"] = { props: { floor: 1, cableBack: 1, rope: 1 }, a: { ...STAND, t: 18, ua: 150, fa: 290 }, b: { ...STAND, t: 18, ua: 154, fa: 158 } };
+P["reverse-crunch"] = { props: { floor: 1, mat: 1 }, a: { hip: [130, 166], t: -90, pt: -90, th: 178, sh: 88, ft: 90, ua: 92, fa: 92 }, b: { hip: [130, 166], t: -90, pt: -122, th: 222, sh: 132, ft: 132, ua: 92, fa: 92 } };
 
 // échauffement et étirements
 P["armcircle"] = { view: "front", props: { floor: 1 }, a: { stand: 1, aR: 8, aL: 8, fsR: 1, fsL: 1 }, b: { stand: 1, aR: 175, aL: 175, fsR: 1, fsL: 1 } };
 P["jacks"] = { view: "front", props: { floor: 1 }, walk: 1, a: { stand: 1, aR: 12, aL: 12, fsR: 1, fsL: 1, spread: 0 }, b: { stand: 1, aR: 165, aL: 165, fsR: 1, fsL: 1, spread: 1 } };
-P["bw-squat"] = { props: { floor: 1 }, a: { ...STAND, t: 2, th: -2, sh: -2, ua: 10, fa: 20 }, b: { ...STAND, t: 28, th: 82, sh: -34, ua: 85, fa: 88 } };
+P["bw-squat"] = { flip: 1, props: { floor: 1 }, a: { ...STAND, t: 2, th: -2, sh: -2, ua: 10, fa: 20 }, b: { ...STAND, t: 28, th: 82, sh: -34, ua: 85, fa: 88 } };
 P["st-quad"] = { props: { floor: 1 }, iso: 1, a: { hip: [112, 104], t: 4, th: -18, sh: -168, ft: 175, th2: 0, sh2: 0, ft2: 0, ua: -21, fa: -24, ua2: 8, fa2: 12 }, b: { hip: [112, 104], t: 6, th: -24, sh: -172, ft: 178, th2: 0, sh2: 0, ft2: 0, ua: -26, fa: -30, ua2: 8, fa2: 12 } };
 P["st-ham"] = { props: { floor: 1 }, iso: 1, a: { ...STAND, t: 68, ua: 2, fa: 2 }, b: { ...STAND, t: 78, ua: 4, fa: 4 } };
 P["st-chest"] = { props: { floor: 1 }, iso: 1, a: { ...STAND, t: -4, ua: -58, fa: -70 }, b: { ...STAND, t: -6, ua: -66, fa: -78 } };
 P["st-tri"] = { view: "back", props: { floor: 1 }, iso: 1, a: { stand: 1, aR: 172, aL: 150, fsR: 1, fsL: 1, bend: 150 }, b: { stand: 1, aR: 176, aL: 152, fsR: 1, fsL: 1, bend: 156 } };
-P["st-child"] = { props: { floor: 1, mat: 1 }, iso: 1, a: { hip: [80, 156], t: 102, th: 52, sh: -92, ft: -90, ua: 76, fa: 86 }, b: { hip: [79, 157], t: 105, th: 54, sh: -92, ft: -90, ua: 78, fa: 88 } };
-P["st-cobra"] = { props: { floor: 1, mat: 1 }, iso: 1, a: { hip: [100, 174], t: 48, th: -91, sh: -91, ft: -90, ua: 22, fa: 48 }, b: { hip: [100, 174], t: 38, th: -91, sh: -91, ft: -90, ua: 18, fa: 30 } };
+P["st-child"] = { props: { floor: 1, mat: 1 }, iso: 1, a: { hip: [80, 156], t: 102, pt: 66, th: 52, sh: -92, ft: -90, ua: 76, fa: 86 }, b: { hip: [79, 157], t: 105, pt: 66, th: 54, sh: -92, ft: -90, ua: 78, fa: 88 } };
+P["st-cobra"] = { props: { floor: 1, mat: 1 }, iso: 1, a: { hip: [100, 174], t: 48, pt: 90, th: -91, sh: -91, ft: -90, ua: 22, fa: 48 }, b: { hip: [100, 174], t: 38, pt: 90, th: -91, sh: -91, ft: -90, ua: 18, fa: 30 } };
 
-const TEMPO = { def: [1.0, 0.5, 2.4, 0.4], walk: [0.55, 0, 0.55, 0], iso: [1.6, 0.2, 1.6, 0.2] };
+// rythme d'une répétition : [montée (effort), contraction tenue, descente contrôlée, pause en bas sans rebond] en secondes
+const TEMPO = { comp: [1.0, 0.3, 2.5, 0.4], iso: [1.0, 0.8, 2.2, 0.35], abs: [1.0, 1.0, 2.0, 0.35], calf: [0.8, 1.0, 1.6, 0.8], walk: [0.525, 0, 0.525, 0], hold: [1.6, 0.2, 1.6, 0.2], warm: [0.45, 0.05, 0.45, 0.05] };
+const KIND = { comp: ["chest-press", "incline-press", "shoulder-press", "seated-row", "lat-pulldown", "pulldown-close", "assisted-pullup", "assisted-dip", "triceps-dip", "hack-squat", "leg-press", "smith-squat", "bw-squat"], abs: ["crunch-machine", "rope-crunch", "leg-raise", "reverse-crunch"], calf: ["calf-raise"], warm: ["armcircle", "jacks"] };
 
 function lerp(a, b, k) { const o = {}; for (const key in a) { const x = a[key], y = b[key]; o[key] = Array.isArray(x) ? [x[0] + (y[0] - x[0]) * k, x[1] + (y[1] - x[1]) * k] : (typeof x === "number" && typeof y === "number" ? x + (y - x) * k : x) } return o }
-const ease = k => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+// montée : profil « minimum jerk » (accélère puis freine comme un geste humain) ; descente : vitesse régulière, départ et arrivée en douceur
+const ease = k => k <= 0 ? 0 : k >= 1 ? 1 : k * k * k * (10 - 15 * k + 6 * k * k);
+const easeR = (k, a = .2, d = .3) => { if (k <= 0) return 0; if (k >= 1) return 1; const tot = 1 - a / 2 - d / 2; if (k < a) return (k / 2 - a / (2 * Math.PI) * Math.sin(Math.PI * k / a)) / tot; if (k <= 1 - d) return (a / 2 + k - a) / tot; const y = 1 - k; return (tot - (y / 2 - d / (2 * Math.PI) * Math.sin(Math.PI * y / d))) / tot };
 
 function solve(p) {
   const ua = (p.rel ? p.t : 0) + p.ua, fa = (p.rel ? p.t : 0) + p.fa;
@@ -250,15 +254,15 @@ export function frame(id, k, mp, ms, o = {}) {
 }
 export const hasAnim = id => !!P[id];
 export const poseDef = id => P[id];
-export { solve, lerp, ease };
-export function tempoOf(id) { const d = P[id]; return d && d.walk ? TEMPO.walk : d && d.iso ? TEMPO.iso : TEMPO.def }
+export { solve, lerp, ease, easeR };
+export function tempoOf(id) { const d = P[id]; if (!d) return TEMPO.iso; for (const k in KIND) if (KIND[k].includes(id)) return TEMPO[k]; return d.walk ? TEMPO.walk : d.iso ? TEMPO.hold : TEMPO.iso }
 
 // Lecteur : vitesse 0,5× / 1× / 2×, pause, curseur.
 export function player(svg, id, mp, ms, onPhase) {
   const tp = tempoOf(id), tot = tp.reduce((a, b) => a + b, 0);
   let speed = 1, playing = true, t = 0, last = performance.now(), raf = 0, lastPh = "";
-  const kAt = tt => { let x = tt % tot; if (x < tp[0]) return { k: ease(x / tp[0]), ph: P[id].walk ? "" : "effort" }; x -= tp[0]; if (x < tp[1]) return { k: 1, ph: P[id].walk ? "" : "tiens" }; x -= tp[1]; if (x < tp[2]) return { k: 1 - ease(x / tp[2]), ph: P[id].walk ? "" : "retour" }; return { k: 0, ph: P[id].walk ? "" : "départ" } };
-  const draw = () => { const r = kAt(t); svg.innerHTML = frame(id, r.k, mp, ms, { ghost: true }); if (onPhase && r.ph !== lastPh) { lastPh = r.ph; onPhase(r.ph, t % tot / tot) } else if (onPhase) onPhase(null, t % tot / tot) };
+  const kAt = tt => { let x = tt % tot; if (x < tp[0]) return { k: ease(x / tp[0]), ph: P[id].walk ? "" : "effort" }; x -= tp[0]; if (x < tp[1]) return { k: 1, ph: P[id].walk ? "" : "tiens" }; x -= tp[1]; if (x < tp[2]) return { k: 1 - (P[id].walk ? ease : easeR)(x / tp[2]), ph: P[id].walk ? "" : "retour" }; return { k: 0, ph: P[id].walk ? "" : "départ" } };
+  const draw = () => { const r = kAt(t); svg.innerHTML = frame(id, P[id].flip ? 1 - r.k : r.k, mp, ms, { ghost: true }); if (onPhase && r.ph !== lastPh) { lastPh = r.ph; onPhase(r.ph, t % tot / tot) } else if (onPhase) onPhase(null, t % tot / tot) };
   const loop = now => { const dt = Math.min(.1, (now - last) / 1000); last = now; if (playing) t += dt * speed; draw(); raf = requestAnimationFrame(loop) };
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches; if (reduce) playing = false;
   raf = requestAnimationFrame(loop);

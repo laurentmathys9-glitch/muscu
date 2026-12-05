@@ -1,7 +1,7 @@
 import { EX, SESS, MUS, GROUPS, COMP, PRIO } from "./data.js";
 import * as M from "./music.js";
 import * as P from "./player.js";
-import { player, frame, tempoOf, poseDef, solve, lerp, ease } from "./anim.js";
+import { player, frame, tempoOf, poseDef, solve, lerp, ease, easeR } from "./anim.js";
 import { bodyMap } from "./bodymap.js";
 
 /* ================= utilitaires ================= */
@@ -472,7 +472,7 @@ function webglOk() { try { const c = document.createElement("canvas"); return !!
 function mount3D(box, id, mp, ms, onPhase, ready) {
   if (!box || v3dFail || !webglOk() || !poseDef(id)) return;
   box.classList.add("ld");
-  load3D().then(m => m.mount(box, { id, url: "body.glb", def: poseDef(id), solve, lerp, ease, tempo: tempoOf(id), mp, ms, onPhase }))
+  load3D().then(m => m.mount(box, { id, url: "body.glb", def: poseDef(id), solve, lerp, ease, easeR, tempo: tempoOf(id), mp, ms, onPhase }))
     .then(c => { if (!box.isConnected) { c.stop(); return } box.classList.remove("ld"); box.classList.add("on"); ready(c) })
     .catch(() => { box.classList.remove("ld") });
 }
