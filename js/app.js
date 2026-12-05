@@ -386,7 +386,7 @@ function settings() {
   ${Object.values(S.swap).some(v => Object.keys(v).length) || Object.keys(S.prog.sets).length ? `<button class="opt" data-resetprog><span><b>Remettre le programme d’origine</b><br><small class="mute">Annule les exercices remplacés.</small></span><span>›</span></button>` : ""}</section>
   ${remCard()}
   <section class="cardc"><h2>Ta sauvegarde</h2><p class="mute" style="margin-top:0">Un seul fichier avec tout : séances, charges, mesures, photos de progression, photos de machines et musiques importées. ${S.lastBackup ? "Dernière sauvegarde : " + fmtD(S.lastBackup) + "." : "Aucune sauvegarde pour l’instant."} Garde-la dans Fichiers ou iCloud : si tu supprimes l’appli ou changes de téléphone, tu retrouves tout.</p><div class="inrow"><button class="btn" data-export>Sauvegarder mes données</button><button class="btn sec" data-import>Restaurer</button></div></section>
-  <section class="cardc"><h2>À propos</h2><p class="mute">TRACÉ · ton programme personnel. Photos d’exercices : Free Exercise DB (domaine public). Schéma des muscles : react-body-highlighter (licence MIT). Personnage 3D : X Bot (Mixamo), moteur three.js (licence MIT). Musique : Audius.</p><button class="lnk" data-replay>Revoir l’accueil</button></section>
+  <section class="cardc"><h2>À propos</h2><p class="mute">TRACÉ · ton programme personnel. Photos d’exercices : Free Exercise DB (domaine public). Schéma des muscles : react-body-highlighter (licence MIT). Personnage 3D généré à partir des données MakeHuman (CC0), moteur three.js (licence MIT). Musique : Audius.</p><button class="lnk" data-replay>Revoir l’accueil</button></section>
   <button class="ghost" data-reset>Tout réinitialiser</button>`;
 }
 
@@ -472,7 +472,7 @@ function webglOk() { try { const c = document.createElement("canvas"); return !!
 function mount3D(box, id, mp, ms, onPhase, ready) {
   if (!box || v3dFail || !webglOk() || !poseDef(id)) return;
   box.classList.add("ld");
-  load3D().then(m => m.mount(box, { url: "body.glb", def: poseDef(id), solve, lerp, ease, tempo: tempoOf(id), mp, ms, onPhase }))
+  load3D().then(m => m.mount(box, { id, url: "body.glb", def: poseDef(id), solve, lerp, ease, tempo: tempoOf(id), mp, ms, onPhase }))
     .then(c => { if (!box.isConnected) { c.stop(); return } box.classList.remove("ld"); box.classList.add("on"); ready(c) })
     .catch(() => { box.classList.remove("ld") });
 }
