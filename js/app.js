@@ -49,7 +49,7 @@ function clean(d) {
   const st = d.set && typeof d.set === "object" ? d.set : {}; const cu = st.cues && typeof st.cues === "object" ? st.cues : {};
   o.set = { theme: ["dark", "light", "auto"].includes(st.theme) ? st.theme : "dark", sound: st.sound !== false, wake: st.wake !== false, mapp: ["brave", "youtube", "spotify", "apple", "deezer"].includes(st.mapp) ? st.mapp : "brave", launch: st.launch === "today" ? "today" : "home", rem: (r => ({ days: Array.isArray(r.days) ? [...new Set(r.days.map(Number).filter(x => x >= 0 && x <= 6))].sort() : [0, 1, 3, 4], time: /^\d\d:\d\d$/.test(r.time) ? r.time : "18:00", photo: r.photo !== false }))(st.rem && typeof st.rem === "object" ? st.rem : {}), ytIn: st.ytIn === true, vol: ["low", "mid", "high"].includes(st.vol) ? st.vol : "mid", cues: { rest: cu.rest !== false, tick: cu.tick !== false, go: cu.go !== false, done: cu.done !== false } };
   const mu = d.music && typeof d.music === "object" ? d.music : {};
-  o.music = { st: M.STATIONS.some(x => x.id === mu.st) ? mu.st : "beast", auto: mu.auto !== false, lib: [] };
+  o.music = { st: M.STATIONS.some(x => x.id === mu.st) || M.liveById(mu.st) ? mu.st : "beast", auto: mu.auto !== false, lib: [] };
   if (Array.isArray(mu.lib)) o.music.lib = mu.lib.filter(x => x && ["au", "file"].includes(x.k) && /^[\w-]{1,64}$/.test(String(x.v))).slice(0, 500).map(x => ({ id: String(x.id || Math.random().toString(36).slice(2)).slice(0, 20), k: x.k, v: String(x.v), t: String(x.t || "Son").slice(0, 120), a: String(x.a || "").slice(0, 80), art: /^https:\/\/[^\s"'<>]+$/.test(String(x.art || "")) ? String(x.art) : "", dur: num(x.dur) }));
   if (Array.isArray(d.pics)) o.pics = d.pics.filter(p => p && /^[\w]{4,24}$/.test(String(p.id)) && ["face", "profil"].includes(p.k) && num(p.d)).slice(-300).map(p => ({ id: String(p.id), d: num(p.d), k: p.k })).sort((a, b) => a.d - b.d);
   if (d.badges && typeof d.badges === "object") for (const k in d.badges) if (/^[a-z0-9]{1,8}$/.test(k) && num(d.badges[k])) o.badges[k] = num(d.badges[k]);
@@ -391,14 +391,21 @@ function settings() {
 }
 
 const AUD = { p: null, open() { return this.p || (this.p = new Promise((res, rej) => { try { const r = indexedDB.open("trace-audio", 1); r.onupgradeneeded = () => r.result.createObjectStore("files"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error) } catch (e) { rej(e) } })) }, async get(k) { try { const db = await this.open(); return await new Promise(res => { const q = db.transaction("files").objectStore("files").get(k); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null) }) } catch (e) { return null } }, async set(k, v) { try { const db = await this.open(); await new Promise(res => { const tx = db.transaction("files", "readwrite"), os = tx.objectStore("files"); v == null ? os.delete(k) : os.put(v, k); tx.oncomplete = res; tx.onerror = res }) } catch (e) { } } };
-const IC = { play: `<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>`, pause: `<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>`, prev: `<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg>`, next: `<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg>`, file: `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>`, list: `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h10M4 18h10M17 15l4 3-4 3z"/></svg>` };
+const IC = { radio: `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="2.2" fill="currentColor"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 16.2a6 6 0 0 0 0-8.4M4.9 4.9a10 10 0 0 0 0 14.2M19.1 19.1a10 10 0 0 0 0-14.2"/></svg>`, play: `<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>`, pause: `<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>`, prev: `<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg>`, next: `<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg>`, file: `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>`, list: `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h10M4 18h10M17 15l4 3-4 3z"/></svg>` };
 /* --- musique : tout se joue dans TRACÉ, sans pub --- */
 let mq = "", mres = [], mbusy = false, mMsg = "", fMsg = "";
 const MC_KEY = "trace-mc";
 function mcGet(id) { try { const c = JSON.parse(localStorage.getItem(MC_KEY) || "{}")[id]; return c && Date.now() - c.t < 36 * 3600e3 && Array.isArray(c.items) && c.items.length ? c.items : null } catch (e) { return null } }
 function mcSet(id, items) { try { const c = JSON.parse(localStorage.getItem(MC_KEY) || "{}"); c[id] = { t: Date.now(), items: items.slice(0, 120) }; localStorage.setItem(MC_KEY, JSON.stringify(c)) } catch (e) { } }
 const stOf = id => M.STATIONS.find(s => s.id === id) || M.STATIONS[0];
+function playLive(id) {
+  const x = M.liveById(id); if (!x) return false; const g = M.LIVE.find(g => g.id === x.g);
+  S.music.st = id; save(); P.unlock();
+  P.playQueue(g.items.map(M.liveItem), g.items.findIndex(y => y.id === id), { label: "En direct · " + g.n }); return true;
+}
+const stOn = (id, st) => { const x = M.liveById(id); return x ? !!(st.cur && st.cur.k === "live" && st.cur.v === id) : !!(st.cur && st.label === stOf(id).n) };
 async function playStation(id) {
+  if (playLive(id)) return;
   const st = stOf(id); S.music.st = st.id; save();
   const refill = p => M.stationBatch(st.id, p);
   const cached = mcGet(st.id);
@@ -413,40 +420,44 @@ async function doSearch() {
   mbusy = false; render();
 }
 const isFav = it => it && S.music.lib.some(x => x.k === it.k && x.v === it.v);
-function favToggle(it) { if (!it) return; const i = S.music.lib.findIndex(x => x.k === it.k && x.v === it.v); if (i >= 0) S.music.lib.splice(i, 1); else S.music.lib.unshift({ id: Math.random().toString(36).slice(2, 10), k: it.k, v: it.v, t: it.t, a: it.a || "", art: it.art || "", dur: it.dur || 0 }); save(); render() }
+function favToggle(it) { if (!it) return; const i = S.music.lib.findIndex(x => x.k === it.k && x.v === it.v); if (i >= 0) S.music.lib.splice(i, 1); else S.music.lib.unshift(it.k === "live" ? { id: Math.random().toString(36).slice(2, 10), k: "live", v: it.v, t: it.st || it.t, a: "Radio en direct", art: "", dur: 0 } : { id: Math.random().toString(36).slice(2, 10), k: it.k, v: it.v, t: it.t, a: it.a || "", art: it.art || "", dur: it.dur || 0 }); save(); render() }
 const mmss2 = s => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0") };
-const artHtml = (it, big) => it && it.art ? `<img src="${esc(it.art)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<i>${it && it.k === "file" ? IC.file : IC.list}</i>`;
+const artHtml = (it, big) => it && it.art ? `<img src="${esc(it.art)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : it && it.k === "live" ? `<i class="lvart" style="--mc:${esc(it.c || (M.liveById(it.v) || {}).c || "#ff4a24")}">${IC.radio}</i>` : `<i>${it && it.k === "file" ? IC.file : IC.list}</i>`;
 const heart = on => `<svg viewBox="0 0 24 24" width="20" height="20" fill="${on ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.2 3 4.5 6.6 4.5c2.1 0 3.6 1.2 4.4 2.6.8-1.4 2.3-2.6 4.4-2.6 3.6 0 5.7 3.7 4.2 7.2C19.5 16.4 12 21 12 21z"/></svg>`;
 function npHtml() {
   const st = P.state();
   if (!st.cur) return st.loading ? `<div class="npl"><span class="spin"></span><p style="margin:0"><b>${esc(st.label || "Radio")}</b><br><small class="mute">Chargement des sons…</small></p></div>` : `<p class="mute" style="margin:0">${st.err ? esc(st.err) : "Rien en cours. Touche une radio : la musique se lance ici, sans pub, et s’enchaîne toute seule."}</p>`;
   const c = st.cur;
   return `<div class="npbig"><span class="npart">${artHtml(c, 1)}</span><div class="npm"><p class="kick" style="margin:0 0 4px">${esc(st.label || (c.k === "file" ? "Mes fichiers" : "En cours"))}</p><b>${esc(c.t)}</b><small>${esc(c.a || (c.k === "file" ? "fichier importé" : ""))}</small></div><button class="hb${isFav(c) ? " on" : ""}" data-fav aria-label="${isFav(c) ? "Retirer des favoris" : "Ajouter aux favoris"}">${heart(isFav(c))}</button></div>
-  <input type="range" id="npseek" min="0" max="1000" value="0" aria-label="Position dans le morceau"><div class="ml"><span id="npt0">0:00</span><span id="npt1">${c.dur ? mmss2(c.dur) : "--:--"}</span></div>
+  ${c.k === "live" ? `<p class="livebar"><i></i>EN DIRECT<small>${esc(c.st || "")}</small></p>` : `<input type="range" id="npseek" min="0" max="1000" value="0" aria-label="Position dans le morceau"><div class="ml"><span id="npt0">0:00</span><span id="npt1">${c.dur ? mmss2(c.dur) : "--:--"}</span></div>`}
   <div class="npc"><button data-pprev aria-label="Précédent">${IC.prev}</button><button class="big" data-ptog aria-label="${st.playing ? "Pause" : "Lecture"}">${st.loading ? `<span class="spin w"></span>` : st.playing ? IC.pause : IC.play}</button><button data-pnext aria-label="Suivant">${IC.next}</button><button data-pclose aria-label="Arrêter">✕</button></div>
   ${st.err ? `<p class="mute" style="margin:10px 0 0">${esc(st.err)}</p>` : ""}
   ${st.up.length ? `<p class="mute upn">À suivre : ${st.up.map(x => `<b>${esc(x.t)}</b>`).join(" · ")}</p>` : ""}`;
 }
 const row = (it, i, kind) => `<div class="lrow"><button class="lpl" data-${kind}="${kind === "lplay" ? esc(it.id) : i}" aria-label="Lire ${esc(it.t)}"><span class="lth">${artHtml(it)}<em>${IC.play}</em></span><span class="npn"><b>${esc(it.t)}</b><small>${esc(it.a || (it.k === "file" ? "fichier importé" : ""))}${it.dur ? " · " + mmss2(it.dur) : ""}</small></span></button>${kind === "lplay" ? `<button class="heart" data-ldel="${esc(it.id)}" aria-label="Retirer">✕</button>` : `<button class="hb${isFav(it) ? " on" : ""}" data-rfav="${i}" aria-label="Favori">${heart(isFav(it))}</button>`}</div>`;
+// Noël en premier pendant les fêtes, masqué le reste de l'année
+const liveGroups = () => { const x = M.xmasSeason(); return [...M.LIVE.filter(g => g.season && x), ...M.LIVE.filter(g => !g.season)] };
 function musicV() {
   const lib = S.music.lib, st = P.state(), cs = st.cur ? st.label : "";
   return `${brandBar()}<h1 class="t">Ta musique</h1><p class="mute" style="margin-top:8px">Zéro pub, zéro redirection : tout se joue ici et s’enchaîne tout seul.</p>
   <section class="cardc np" id="np">${npHtml()}</section>
-  <h2 class="sech">Radios sans fin</h2>
-  <div class="moods">${M.STATIONS.map(s => `<button data-st="${s.id}" class="${cs === s.n ? "on" : ""}" style="--mc:${s.c}"><b>${cs === s.n && st.playing ? "♪ " : "▶ "}${s.n}</b><small>${s.d}</small></button>`).join("")}${lib.length ? `<button data-favall style="--mc:#ff4a5a"><b>▶ Mes favoris</b><small>${lib.length} son${lib.length > 1 ? "s" : ""} en aléatoire</small></button>` : ""}</div>
+  <h2 class="sech">En direct · les vrais sons</h2><p class="mute" style="margin:4px 2px 0">Les titres des artistes connus, en continu, sur des radios sans coupure pub. ⏭ passe à la radio suivante du même style.</p>
+  ${liveGroups().map(g => `<h3 class="gh">${esc(g.n)}</h3><div class="rail">${g.items.map(x => `<button data-st="${x.id}" class="lv${stOn(x.id, st) ? " on" : ""}" style="--mc:${x.c}"><span class="ld"><i></i>${stOn(x.id, st) && st.playing ? "EN COURS" : "DIRECT"}</span><b>${esc(x.n)}</b><small>${esc(x.d)}</small></button>`).join("")}</div>`).join("")}
+  <h2 class="sech">Radios sans fin · artistes indé</h2><p class="mute" style="margin:4px 2px 0">Des sons à la demande, que tu peux passer, mettre en favori et rechercher.</p>
+  <div class="moods">${M.STATIONS.filter(s => !s.season || M.xmasSeason()).map(s => `<button data-st="${s.id}" class="${cs === s.n ? "on" : ""}" style="--mc:${s.c}"><b>${cs === s.n && st.playing ? "♪ " : "▶ "}${s.n}</b><small>${s.d}</small></button>`).join("")}${lib.length ? `<button data-favall style="--mc:#ff4a5a"><b>▶ Mes favoris</b><small>${lib.length} son${lib.length > 1 ? "s" : ""} en aléatoire</small></button>` : ""}</div>
   <section class="cardc"><h2>Chercher un son</h2><div class="inrow"><input id="mq" class="fi" style="flex:1;min-width:0" placeholder="Artiste, titre ou style (phonk, drill…)" enterkeyhint="search" autocomplete="off" value="${esc(mq)}"><button class="btn" data-msearch>${mbusy ? `<span class="spin w"></span>` : "Chercher"}</button></div>
    ${mMsg ? `<p class="mute" style="margin:10px 0 0">${esc(mMsg)}</p>` : ""}${mres.length ? `<div class="lib" style="margin-top:8px">${mres.map((x, i) => row(x, i, "rplay")).join("")}</div>` : ""}</section>
   <section class="cardc"><h2>Mes favoris <span>${lib.length}</span></h2>${lib.length ? `<div class="lib">${lib.map(x => row(x, 0, "lplay")).join("")}</div>` : `<p class="mute" style="margin:0">Touche le cœur ♥ sur un son qui te plaît : il arrive ici.</p>`}</section>
   <section class="cardc"><h2>Tes propres MP3</h2><p class="mute" style="margin-top:0">Pour écouter n’importe quel artiste (rap FR connu compris) : importe tes fichiers MP3 ou M4A depuis l’appli Fichiers. Ils sont gardés dans TRACÉ, se lisent sans pub et même sans réseau.</p><button class="btn" style="width:100%" data-fimp>Importer des fichiers audio</button>${fMsg ? `<p class="mute" style="margin:8px 0 0">${esc(fMsg)}</p>` : ""}</section>
   <section class="cardc"><h2>Musique et séance</h2>
    <button class="opt" data-mauto><span><b>Lancer ma radio en démarrant une séance</b><br><small class="mute">Un seul appui sur « Commencer » : séance et musique partent ensemble.</small></span><i class="sw${S.music.auto ? " on" : ""}"></i></button>
-   ${S.music.auto ? `<div class="mchips">${M.STATIONS.map(s => `<button data-mst="${s.id}" class="${S.music.st === s.id ? "on" : ""}" style="--mc:${s.c}" aria-pressed="${S.music.st === s.id}">${s.n}</button>`).join("")}</div>` : ""}</section>
+   ${S.music.auto ? `<div class="mchips">${[...["l-rapfr", "l-mouv", "l-rapus", "l-classics", "l-electro", "l-rock"].map(M.liveById).map(x => ({ id: x.id, n: x.n + " · direct", c: x.c })), ...M.STATIONS.filter(s => !s.season || M.xmasSeason())].map(s => `<button data-mst="${s.id}" class="${S.music.st === s.id ? "on" : ""}" style="--mc:${s.c}" aria-pressed="${S.music.st === s.id}">${s.n}</button>`).join("")}</div>` : ""}</section>
   <section class="cardc"><h2>Les sons de la séance</h2><p class="mute" style="margin-top:0">Des signaux courts par-dessus ta musique.</p>
    <button class="opt" data-opt="sound"><span><b>Sons activés</b></span><i class="sw${S.set.sound ? " on" : ""}"></i></button>
    <div><b>Volume des sons</b><div class="seg3">${[["low", "Discret"], ["mid", "Normal"], ["high", "Fort"]].map(([k, l]) => `<button data-vol="${k}" class="${S.set.vol === k ? "on" : ""}">${l}</button>`).join("")}</div></div>
    ${[["rest", "Série terminée", "deux notes qui descendent : tu souffles"], ["tick", "Compte à rebours", "3 petits tics avant la reprise"], ["go", "C’est reparti", "notes qui montent : nouvelle série"], ["done", "Exercice et séance finis", "petit accord de victoire"]].map(([k, l, dsc]) => `<div class="opt"><button class="tst" data-cue="${k}" aria-label="Écouter : ${l}">▶</button><span style="flex:1"><b>${l}</b><br><small class="mute">${dsc}</small></span><button class="sw${S.set.cues[k] ? " on" : ""}" data-cuet="${k}" aria-label="${l}" aria-pressed="${S.set.cues[k]}"></button></div>`).join("")}
    <button class="btn sec" style="width:100%;margin-top:6px" data-cuetest>Écouter un repos complet (5 s)</button></section>
-  <p class="mute" style="margin:14px 4px 0;font-size:13px">Musique : catalogue ouvert <b>Audius</b>, où les artistes publient eux-mêmes leurs sons (beaucoup d’indé, de phonk, de trap). Les gros noms du rap FR n’y sont pas forcément : pour eux, importe tes MP3.</p>`;
+  <p class="mute" style="margin:14px 4px 0;font-size:13px">En direct : radios publiques et associatives sans coupure pub (Mouv’, FIP et France Musique de Radio France, SomaFM, Radio Paradise). À la demande : catalogue ouvert <b>Audius</b>, où les artistes publient eux-mêmes leurs sons. Pour choisir un titre précis d’un artiste connu, importe ton MP3.</p>`;
 }
 function refreshNP() {
   const el = $("#np"); if (el) el.innerHTML = npHtml();
@@ -456,9 +467,10 @@ function refreshNP() {
   const pt = $("#ptitle"); if (pt) pt.textContent = st.cur ? st.cur.t : st.label || "Musique";
   const pa = $("#part"); if (pa) pa.textContent = st.cur ? (st.cur.a || st.label) : st.err || "Chargement…";
   const im = $("#mpa"); if (im) im.innerHTML = st.cur ? artHtml(st.cur) : `<span class="spin w"></span>`;
-  if (view === "music") document.querySelectorAll("[data-st]").forEach(b => { const s = stOf(b.dataset.st); b.classList.toggle("on", st.label === s.n && !!st.cur) });
+  if (view === "music") document.querySelectorAll("[data-st]").forEach(b => b.classList.toggle("on", stOn(b.dataset.st, st)));
 }
 function onTime(t, d) {
+  if (!isFinite(d) || (P.state().cur && P.state().cur.k === "live")) { const b = $("#mpbar"); if (b) b.style.width = "100%"; return }
   const f = d ? t / d : 0, b = $("#mpbar"); if (b) b.style.width = (f * 100).toFixed(1) + "%";
   const sk = $("#npseek"); if (sk && !sk.matches(":active")) sk.value = Math.round(f * 1000);
   const a = $("#npt0"), z = $("#npt1"); if (a) a.textContent = mmss2(t); if (z && d) z.textContent = mmss2(d);
@@ -862,7 +874,7 @@ document.addEventListener("click", e => {
   if (d.rplay != null) { const i = +d.rplay, q = mq; if (mres[i]) P.playQueue(mres, i, { label: "Recherche : " + q, refill: pg => M.search(q, pg) }); return }
   if (d.rfav != null) { favToggle(mres[+d.rfav]); return }
   if ("fav" in d) { favToggle(P.state().cur); return }
-  if (d.lplay) { const l = S.music.lib, i = l.findIndex(x => x.id === d.lplay); if (i >= 0) P.playQueue(l, i, { label: "Mes favoris" }); return }
+  if (d.lplay) { const l = S.music.lib.map(x => x.k === "live" ? (M.liveById(x.v) ? { ...M.liveItem(M.liveById(x.v)), id: x.id } : null) : x).filter(Boolean), i = l.findIndex(x => x.id === d.lplay); if (i >= 0) { P.unlock(); P.playQueue(l, i, { label: "Mes favoris" }) } return }
   if (d.ldel) { const i = S.music.lib.findIndex(x => x.id === d.ldel); if (i >= 0) { const it = S.music.lib[i]; ask(`<h2>Retirer ce son ?</h2><p class="mute">${esc(it.t)}</p>`, [["Retirer", "red", () => { S.music.lib = S.music.lib.filter(x => x.id !== it.id); if (it.k === "file") AUD.set(it.v, null); save(); render() }], ["Annuler", "", () => { }]]) } return }
   if ("mauto" in d) { S.music.auto = !S.music.auto; save(); render(); return }
   if (d.mst) { S.music.st = d.mst; save(); render(); return }
