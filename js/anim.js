@@ -11,11 +11,11 @@ const P = {};      // poses par exercice : [départ, arrivée]
 const SIT = { hip: [92, 124], t: -6, th: 88, sh: -4, ft: 0 };
 const STAND = { anc: "ankle", ax: 112, ay: 182, th: 0, sh: 0, t: 2, ft: 0 };
 
-P["leg-press"] = { props: { recline: [92, 136, -55], floor: 1, sled: 1 }, a: { hip: [84, 136], t: -55, th: 152, sh: 82, ft: 60, ua: 15, fa: 70 }, b: { hip: [84, 136], t: -55, th: 128, sh: 126, ft: 40, ua: 15, fa: 70 } };
+P["leg-press"] = { props: { recline: 1, floor: 1, sled: 1, grips: 1 }, a: { hip: [96, 128], t: -24, th: 70, sh: 150, ft: 90, ua: 12, fa: 60 }, b: { hip: [96, 128], t: -24, th: 84, sh: 96, ft: 90, ua: 12, fa: 60 } };
 P["chest-press"] = { props: { seat: 1, back: 1, handle: 1, floor: 1 }, a: { ...SIT, ua: -50, fa: 88 }, b: { ...SIT, ua: 84, fa: 88 } };
 P["shoulder-press"] = { props: { seat: 1, back: 1, handle: 1, floor: 1 }, a: { ...SIT, t: -4, ua: 25, fa: 172 }, b: { ...SIT, t: -4, ua: 170, fa: 174 } };
 P["leg-ext"] = { props: { seat: 1, back: 1, roller: 1, floor: 1 }, a: { ...SIT, t: -12, sh: 4, ua: 8, fa: 30 }, b: { ...SIT, t: -12, sh: 86, ft: 80, ua: 8, fa: 30 } };
-P["leg-curl"] = { props: { seat: 1, back: 1, rollerTop: 1, floor: 1 }, a: { ...SIT, t: -14, sh: 82, ft: 80, ua: 8, fa: 30 }, b: { ...SIT, t: -14, sh: -18, ft: 0, ua: 8, fa: 30 } };
+P["leg-curl"] = { props: { prone: 1, rollerBack: 1, floor: 1 }, a: { hip: [100, 130], t: 98, th: -80, sh: -85, ft: -85, ua: 10, fa: 92 }, b: { hip: [100, 130], t: 98, th: -80, sh: -196, ft: -196, ua: 10, fa: 92 } };
 P["triceps-dip"] = { props: { seat: 1, back: 1, handle: 1, floor: 1 }, a: { ...SIT, ua: -62, fa: 40 }, b: { ...SIT, ua: -6, fa: -2 } };
 P["assisted-dip"] = { props: { dipbars: 1, kneepad: 1 }, a: { anc: "hand", hx: 120, hy: 104, t: 12, ua: -98, fa: 30, th: 8, sh: -92, ft: 0 }, b: { anc: "hand", hx: 120, hy: 104, t: 4, ua: -4, fa: -2, th: 8, sh: -92, ft: 0 } };
 P["assisted-pullup"] = { props: { pullbar: 1, kneepad: 1 }, a: { anc: "hand", hx: 118, hy: 46, t: -2, ua: 178, fa: 179, th: 6, sh: -92, ft: 0 }, b: { anc: "hand", hx: 118, hy: 46, t: -8, ua: -28, fa: 172, th: 10, sh: -92, ft: 0 } };
