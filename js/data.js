@@ -164,17 +164,68 @@ EX["reverse-crunch"]={n:"Crunch inversé",m:"Au sol, sur un tapis",mu:"Abdos (ba
 MUSC["cable-curl"]=[["biceps"],["forearms"],"cable biceps curl"];
 MUSC["overhead-tri"]=[["triceps"],[],"overhead cable rope triceps extension"];
 MUSC["reverse-crunch"]=[["abs"],["obliques"],"reverse crunch"];
+
+// ===== v6 : programme 100 % machines Basic-Fit, noms simples, nom écrit sur la machine (m), zone (z) =====
+const ZN={machines:"Zone machines",poulies:"Zone poulies",libres:"Zone poids libres",cardio:"Zone cardio"};
+const V6={
+"biceps-machine":{n:"Machine à biceps",m:"BICEPS CURL",z:"machines",sets:3,min:8,max:12,rest:75,
+ set:"Règle le siège : l’arrière des bras bien à plat sur le pupitre.",how:["Monte les poignées vers tes épaules et serre 1 s.","Redescends lentement, bras presque tendus."],no:["Décoller les coudes du pupitre"],alt:"Curl au pupitre Larry Scott, ou curl à la poulie."},
+"triceps-dip":{n:"Machine à triceps",m:"SEATED DIP",z:"machines",sets:3,min:8,max:12,rest:75,
+ set:"Règle le siège : poignées à hauteur des côtes.",how:["Buste droit, pousse les poignées vers le bas jusqu’à bras tendus.","Remonte lentement jusqu’à coudes à 90°."],no:["Te pencher en avant : ce sont les pecs qui bossent à la place"],alt:"Triceps à la poulie avec la corde."},
+"cable-curl":{n:"Curl biceps à la poulie",m:"POULIE BASSE + BARRE",z:"poulies",sets:3,min:8,max:12,rest:75,
+ set:"Poulie tout en bas, accroche la barre, un pas en arrière.",how:["Coudes collés au corps, monte la barre jusqu’aux épaules.","Redescends en 2 à 3 s jusqu’à bras tendus."],no:["Balancer le buste"],alt:"Machine à biceps."},
+"triceps-rope":{n:"Triceps à la poulie",m:"POULIE HAUTE + CORDE",z:"poulies",sets:3,min:10,max:12,rest:60,
+ set:"Poulie tout en haut, accroche la corde, face à la machine.",how:["Coudes collés au corps, pousse la corde vers le bas.","Écarte la corde en bas, puis remonte lentement."],no:["Coudes qui avancent"],alt:"Machine à triceps."},
+"crunch-machine":{n:"Machine à crunch",m:"ABDOMINAL CRUNCH",z:"machines",sets:3,min:12,max:15,rest:60,
+ set:"Règle le siège : poignées à hauteur des épaules, pieds calés.",how:["Enroule le buste : rapproche les côtes du bassin en soufflant.","Tiens 1 s, puis remonte lentement."],no:["Tirer avec les bras"],alt:"Relevés de genoux à la chaise romaine."},
+"leg-raise":{n:"Relevés de genoux",m:"CHAISE ROMAINE",z:"libres",sets:3,min:10,max:15,rest:60,
+ set:"Dos collé au dossier, avant-bras sur les appuis, jambes pendantes.",how:["Monte les genoux vers la poitrine en enroulant le bassin.","Redescends lentement, sans te balancer."],no:["Te balancer"],alt:"Machine à crunch."},
+"chest-press":{n:"Développé couché machine",m:"CHEST PRESS",z:"machines",sets:3,min:8,max:12,rest:120,
+ set:"Règle le siège : poignées au milieu de la poitrine.",how:["Dos collé, pousse jusqu’à bras presque tendus.","Reviens lentement jusqu’à sentir tes pecs s’étirer."],no:["Décoller le dos du dossier"],alt:"Pec fly."},
+"assisted-pullup":{n:"Tractions assistées",m:"ASSISTED CHIN / DIP",z:"machines",sets:3,min:6,max:10,rest:120,
+ set:"Choisis l’aide sur la pile, genoux sur la plateforme. Plus il y a de poids, plus tu es aidé.",how:["Tire jusqu’à ce que ton menton passe les poignées.","Redescends lentement jusqu’à bras tendus."],no:["Te balancer"],alt:"Tirage vertical (LAT PULLDOWN)."},
+"pec-deck":{n:"Pec fly",m:"PECTORAL FLY",z:"machines",sets:3,min:10,max:15,rest:60,
+ set:"Règle le siège : poignées à hauteur de poitrine.",how:["Bras presque tendus, ramène les poignées devant toi.","Serre 1 s, puis reviens lentement."],no:["Plier les bras pour pousser"],alt:"Développé couché machine."},
+"seated-row":{n:"Rowing assis",m:"SEATED ROW",z:"machines",sets:3,min:8,max:12,rest:90,
+ set:"Poitrine contre le coussin, poignées à bout de bras.",how:["Tire les coudes vers l’arrière et serre les omoplates.","Reviens lentement, bras tendus."],no:["Décoller la poitrine du coussin"],alt:"Tirage à la poulie basse, poignée triangle."},
+"shoulder-press":{n:"Développé épaules machine",m:"SHOULDER PRESS",z:"machines",sets:3,min:8,max:12,rest:90,
+ set:"Règle le siège : poignées à hauteur des épaules.",how:["Pousse vers le haut sans verrouiller les coudes.","Redescends lentement, mains au niveau du menton."],no:["Cambrer le bas du dos"],alt:"Élévations latérales à la poulie."},
+"leg-press":{n:"Presse à cuisses",m:"LEG PRESS",z:"machines",sets:3,min:10,max:12,rest:120,
+ set:"Règle le siège : genoux à 90°, pieds au milieu de la plateforme.",how:["Pousse avec tout le pied, sans verrouiller les genoux.","Reviens lentement jusqu’à 90°."],no:["Genoux qui rentrent vers l’intérieur"],alt:"Leg extension."},
+"leg-ext":{n:"Leg extension",m:"LEG EXTENSION",z:"machines",sets:3,min:10,max:15,rest:75,
+ set:"Genoux face à l’axe de la machine, boudin juste au-dessus des chevilles.",how:["Tends les jambes et serre 1 s en haut.","Redescends lentement en 3 s."],no:["Donner de l’élan"],alt:"Presse à cuisses."},
+"leg-curl":{n:"Leg curl",m:"LEG CURL",z:"machines",sets:3,min:10,max:12,rest:75,
+ set:"Allongé sur le ventre, genoux au bord du banc, boudin derrière les chevilles.",how:["Ramène les talons vers les fesses, hanches collées au banc.","Redescends lentement."],no:["Décoller les hanches"],alt:"Si ton club a le leg curl assis : même mouvement, assis."},
+"hammer-rope":{n:"Curl marteau à la poulie",m:"POULIE BASSE + CORDE",z:"poulies",sets:3,min:10,max:12,rest:60,
+ set:"Poulie tout en bas, accroche la corde, face à la machine.",how:["Pouces vers le haut, monte la corde vers tes épaules.","Redescends lentement."],no:["Avancer les coudes"],alt:"Curl biceps à la poulie."},
+"overhead-tri":{n:"Triceps au-dessus de la tête",m:"POULIE + CORDE",z:"poulies",sets:3,min:10,max:15,rest:75,
+ set:"Dos à la poulie, corde derrière la tête, un pied devant.",how:["Coudes fixes, tends les bras vers le haut.","Redescends lentement derrière la tête."],no:["Écarter les coudes"],alt:"Machine à triceps."},
+"cardio":{n:"Tapis incliné",m:"TAPIS DE COURSE",z:"cardio",
+ set:"Règle d’abord la vitesse, puis la pente.",how:["Marche droit, sans te tenir aux barres.","Tu dois être essoufflé, mais capable de parler."],no:["Te tenir aux poignées"],alt:"Vélo ou elliptique, même durée."}
+};
+for(const k in V6)Object.assign(EX[k],V6[k]);
+EX["larry-scott"]={n:"Curl au pupitre Larry Scott",m:"BANC LARRY SCOTT + BARRE EZ",z:"libres",mu:"Biceps",sets:3,min:8,max:12,rest:75,start:15,inc:2.5,bar:1,
+ set:"Prends une barre EZ fixe, aisselles calées en haut du pupitre.",how:["Monte la barre vers tes épaules, coudes posés sur le pupitre.","Redescends lentement jusqu’à bras presque tendus."],no:["Décoller les coudes du pupitre"],alt:"Machine à biceps."};
+EX["hip-add"]={n:"Adducteurs",m:"HIP ADDUCTOR",z:"machines",mu:"Intérieur des cuisses",sets:3,min:12,max:15,rest:60,start:35,inc:5,
+ set:"Coussins contre l’intérieur des genoux, jambes écartées sans forcer.",how:["Serre les jambes jusqu’à ce que les coussins se touchent.","Reviens lentement en 3 s."],no:["Laisser claquer les poids"],alt:"Sur certaines machines, adducteurs et abducteurs, c’est la même : change juste les coussins de côté."};
+EX["hip-abd"]={n:"Abducteurs",m:"HIP ABDUCTOR",z:"machines",mu:"Extérieur des hanches",sets:3,min:12,max:15,rest:60,start:35,inc:5,
+ set:"Coussins contre l’extérieur des genoux, jambes serrées.",how:["Écarte les jambes le plus loin possible et tiens 1 s.","Reviens lentement en 3 s."],no:["Te pencher en avant"],alt:"Sur certaines machines, adducteurs et abducteurs, c’est la même : change juste les coussins de côté."};
+MUSC["larry-scott"]=[["biceps"],["forearms"],"ez bar preacher curl"];
+MUSC["hip-add"]=[["adductors"],[],"hip adductor machine"];
+MUSC["hip-abd"]=[["abductors"],["glutes"],"hip abductor machine"];
+MUS.adductors="Adducteurs";MUS.abductors="Abducteurs";
+for(const k in EX)EX[k].zn=ZN[EX[k].z]||"";
 for(const k in MUSC){EX[k].mp=MUSC[k][0];EX[k].ms=MUSC[k][1];EX[k].yt=MUSC[k][2]}
 for(const k in EX)EX[k].id=k;
 export const SESS={
- A:{tag:"Push",name:"Pecs, épaules & triceps",sub:"+ abdos · grosse séance pecs",ex:["chest-press","incline-press","shoulder-press","lat-raise","triceps-rope","crunch-machine","cardio"]},
- B:{tag:"Pull",name:"Dos large & biceps",sub:"+ bas du ventre",ex:["assisted-pullup","seated-row","pulldown-close","rear-delt","biceps-machine","hammer-rope","reverse-crunch","cardio"]},
- C:{tag:"Legs",name:"Quadris & abdos",sub:"+ ischios et taille",ex:["hack-squat","leg-press","leg-ext","leg-curl","leg-raise","side-plank","cardio"]},
- D:{tag:"Bras",name:"Gros bras, pecs & épaules",sub:"+ abdos · ta séance priorité",ex:["assisted-dip","pec-deck","cable-curl","overhead-tri","biceps-machine","lat-raise","rope-crunch","cardio"]}
+ A:{tag:"Bras",name:"Bras & abdos",sub:"Biceps, triceps, abdos",ex:["biceps-machine","triceps-dip","cable-curl","triceps-rope","crunch-machine","leg-raise","cardio"]},
+ B:{tag:"Haut",name:"Pecs, dos & épaules",sub:"+ abdos",ex:["chest-press","assisted-pullup","pec-deck","seated-row","shoulder-press","crunch-machine","cardio"]},
+ C:{tag:"Bras",name:"Bras & abdos 2",sub:"Version poulies et Larry Scott",ex:["triceps-dip","larry-scott","overhead-tri","hammer-rope","crunch-machine","leg-raise","cardio"]},
+ D:{tag:"Jambes",name:"Jambes & abdos",sub:"+ abdos",ex:["leg-press","leg-ext","leg-curl","hip-add","hip-abd","crunch-machine","cardio"]}
 };
 // exercices polyarticulaires (les "gros" exercices)
 export const COMP=["leg-press","chest-press","shoulder-press","assisted-pullup","seated-row","hack-squat","smith-squat","incline-press","pulldown-close","lat-pulldown","assisted-dip"];
 // muscles prioritaires : +1 série dans les phases de volume
 export const PRIO=["biceps","triceps","chest","delt-side","abs"];
 // regroupement pour le volume par muscle
-export const GROUPS=[["abs","Abdos",["abs","obliques"],16],["arms-b","Biceps",["biceps"],12],["arms-t","Triceps",["triceps"],12],["chest","Pecs",["chest"],12],["delts","Épaules",["delt-side","delt-front","delt-rear"],14],["back","Dos",["lats","midback","traps"],10],["quads","Quadriceps",["quads"],10],["post","Ischios & fessiers",["hamstrings","glutes"],3]];
+export const GROUPS=[["abs","Abdos",["abs","obliques"],18],["arms-b","Biceps",["biceps"],12],["arms-t","Triceps",["triceps"],12],["chest","Pecs",["chest"],6],["delts","Épaules",["delt-side","delt-front","delt-rear"],3],["back","Dos",["lats","midback","traps"],6],["quads","Quadriceps",["quads"],6],["post","Ischios & fessiers",["hamstrings","glutes"],3],["hips","Adducteurs & abducteurs",["adductors","abductors"],6]];

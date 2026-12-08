@@ -42,6 +42,9 @@ P["pec-deck"] = { view: "front", props: { seatF: 1, fly: 1 }, a: { stand: 0, aR:
 P["rear-delt"] = { view: "back", props: { seatF: 1, fly: 1 }, a: { stand: 0, aR: 86, aL: 86, hzR: 95, hzL: 95, bendR: 8, bendL: 8, fsR: 1, fsL: 1 }, b: { stand: 0, aR: 86, aL: 86, hzR: -6, hzL: -6, bendR: 8, bendL: 8, fsR: 1, fsL: 1 } };
 
 // nouveaux exercices bras / abdos
+P["larry-scott"] = { props: { seat: 1, preacher: 1, bar: 1, ez: 1, floor: 1 }, a: { ...SIT, t: 14, ua: 52, fa: 62 }, b: { ...SIT, t: 14, ua: 52, fa: 186 } };
+P["hip-add"] = { props: { seat: 1, back: 1, hipad: "in", floor: 1 }, a: { ...SIT, t: -10, ua: 6, fa: 34, ab: 36 }, b: { ...SIT, t: -10, ua: 6, fa: 34, ab: 3 } };
+P["hip-abd"] = { props: { seat: 1, back: 1, hipad: "out", floor: 1 }, a: { ...SIT, t: -10, ua: 6, fa: 34, ab: 3 }, b: { ...SIT, t: -10, ua: 6, fa: 34, ab: 36 } };
 P["cable-curl"] = { props: { floor: 1, cableLow: 1, bar: 1 }, a: { ...STAND, ua: -4, fa: 6 }, b: { ...STAND, ua: -10, fa: 132 } };
 P["overhead-tri"] = { props: { floor: 1, cableBack: 1, rope: 1 }, a: { ...STAND, t: 18, ua: 150, fa: 290 }, b: { ...STAND, t: 18, ua: 154, fa: 158 } };
 P["reverse-crunch"] = { props: { floor: 1, mat: 1 }, a: { hip: [130, 166], t: -90, pt: -90, th: 178, sh: 88, ft: 90, ua: 92, fa: 92 }, b: { hip: [130, 166], t: -90, pt: -122, th: 222, sh: 132, ft: 132, ua: 92, fa: 92 } };
