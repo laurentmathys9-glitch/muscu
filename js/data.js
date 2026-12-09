@@ -171,7 +171,7 @@ const V6={
 "biceps-machine":{n:"Machine à biceps",m:"BICEPS CURL",z:"machines",sets:3,min:8,max:12,rest:75,
  set:"Règle le siège : l’arrière des bras bien à plat sur le pupitre.",how:["Monte les poignées vers tes épaules et serre 1 s.","Redescends lentement, bras presque tendus."],no:["Décoller les coudes du pupitre"],alt:"Curl au pupitre Larry Scott, ou curl à la poulie."},
 "triceps-dip":{n:"Machine à triceps",m:"SEATED DIP",z:"machines",sets:3,min:8,max:12,rest:75,
- set:"Règle le siège : poignées à hauteur des côtes.",how:["Buste droit, pousse les poignées vers le bas jusqu’à bras tendus.","Remonte lentement jusqu’à coudes à 90°."],no:["Te pencher en avant : ce sont les pecs qui bossent à la place"],alt:"Triceps à la poulie avec la corde."},
+ set:"Règle le siège : poignées à hauteur des côtes, dos contre le dossier.",how:["Buste un peu penché en avant, comme le dossier, coudes vers l’arrière.","Pousse vers le bas jusqu’à bras tendus, sans verrouiller.","Remonte lentement jusqu’à coudes à 90°."],no:["Te pencher plus que le dossier ou écarter les coudes : les pecs bossent à la place des triceps"],alt:"Triceps à la poulie avec la corde."},
 "cable-curl":{n:"Curl biceps à la poulie",m:"POULIE BASSE + BARRE",z:"poulies",sets:3,min:8,max:12,rest:75,
  set:"Poulie tout en bas, accroche la barre, un pas en arrière.",how:["Coudes collés au corps, monte la barre jusqu’aux épaules.","Redescends en 2 à 3 s jusqu’à bras tendus."],no:["Balancer le buste"],alt:"Machine à biceps."},
 "triceps-rope":{n:"Triceps à la poulie",m:"POULIE HAUTE + CORDE",z:"poulies",sets:3,min:10,max:12,rest:60,

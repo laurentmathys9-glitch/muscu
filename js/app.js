@@ -535,7 +535,7 @@ function settings() {
   <div class="opt"><span><b>Tapis incliné</b><br><small class="mute">Durée actuelle</small></span><div class="stp" style="width:150px"><button data-cdset="-1" aria-label="Moins">−</button><input value="${S.cd.min} min" readonly aria-label="Durée de marche"><button data-cdset="1" aria-label="Plus">+</button></div></div>
   ${Object.values(S.swap).some(v => Object.keys(v).length) || Object.keys(S.prog.sets).length ? `<button class="opt" data-resetprog><span><b>Remettre le programme d’origine</b><br><small class="mute">Annule les exercices remplacés.</small></span><span>›</span></button>` : ""}</section>
   ${remCard()}
-  <details class="cardc acc"><summary><h2>À propos</h2><span></span></summary><p class="mute">TRACÉ · ton programme personnel. Personnage 3D : MakeHuman (CC0), avec peau, cheveux, yeux et chaussures des ressources système MakeHuman (CC0). Moteur 3D : three.js (licence MIT). Police : Saira (licence OFL). Radios : Radio France, SomaFM, Radio Paradise.</p><button class="lnk" data-replay>Revoir l’accueil</button></details>
+  <details class="cardc acc"><summary><h2>À propos</h2><span></span></summary><p class="mute">TRACÉ · ton programme personnel. Personnage 3D : MakeHuman (CC0), avec peau, cheveux, yeux et chaussures des ressources système MakeHuman (CC0). Machines 3D : modèles maison inspirés des machines Matrix des clubs Basic-Fit (aucun lien avec Matrix ni Basic-Fit). Moteur 3D : three.js (licence MIT). Police : Saira (licence OFL). Radios : Radio France, SomaFM, Radio Paradise.</p><button class="lnk" data-replay>Revoir l’accueil</button></details>
   <button class="ghost" data-reset>Tout réinitialiser</button>`;
 }
 
