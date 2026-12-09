@@ -224,7 +224,7 @@ export const SESS={
  D:{tag:"Jambes",name:"Jambes & abdos",sub:"+ abdos",ex:["leg-press","leg-ext","leg-curl","hip-add","hip-abd","crunch-machine","cardio"]}
 };
 // exercices polyarticulaires (les "gros" exercices)
-export const COMP=["leg-press","chest-press","shoulder-press","assisted-pullup","seated-row","hack-squat","smith-squat","incline-press","pulldown-close","lat-pulldown","assisted-dip"];
+export const COMP=["leg-press","chest-press","shoulder-press","assisted-pullup","seated-row"];
 // muscles prioritaires : +1 série dans les phases de volume
 export const PRIO=["biceps","triceps","chest","delt-side","abs"];
 // regroupement pour le volume par muscle
