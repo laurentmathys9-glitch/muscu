@@ -36,6 +36,9 @@ P["calf-raise"] = { props: { floor: 1, step: 1, shoulderpad: 1 }, a: { anc: "toe
 P["plank"] = { props: { floor: 1, mat: 1 }, iso: 1, a: { hip: [112, 153], t: 95, ua: 0, fa: 92, th: -76, sh: -76, ft: -90 }, b: { hip: [112, 150], t: 94, ua: 0, fa: 92, th: -75, sh: -75, ft: -90 } };
 P["side-plank"] = { props: { floor: 1, mat: 1 }, iso: 1, a: { hip: [112, 160], t: 72, ua: 2, fa: 92, th: -108, sh: -108, ft: -110 }, b: { hip: [112, 157], t: 72, ua: 2, fa: 92, th: -106, sh: -106, ft: -110 } };
 P["cardio"] = { props: { treadmill: 1 }, walk: 1, a: { hip: [116, 98], t: 4, th: 24, sh: 4, ft: 12, th2: -22, sh2: -36, ft2: -20, ua: -22, fa: 4, ua2: 24, fa2: 50 }, b: { hip: [116, 98], t: 4, th: -22, sh: -36, ft: -20, th2: 24, sh2: 4, ft2: 12, ua: 24, fa: 50, ua2: -22, fa2: 4 } };
+P["leg-curl-seated"] = { props: { seat: 1, back: 1, roller: 1, floor: 1 }, a: { ...SIT, t: -14, sh: 78, ft: 70, ua: 8, fa: 30 }, b: { ...SIT, t: -14, sh: -18, ft: -30, ua: 8, fa: 30 } };
+P["calf-press"] = { props: { recline: 1, floor: 1, sled: 1, grips: 1 }, a: { hip: [96, 128], t: -24, th: 84, sh: 92, ft: 70, ua: 12, fa: 60 }, b: { hip: [96, 128], t: -24, th: 84, sh: 92, ft: 118, ua: 12, fa: 60 } };
+P["stairs"] = { props: { floor: 1 }, walk: 1, a: P["cardio"].a, b: P["cardio"].b };
 // vue de face / de dos
 P["lat-raise"] = { view: "front", props: { floor: 1, cableSide: 1 }, a: { stand: 1, aR: 12, aL: 8, hzR: 22, hzL: 10, dropR: 10, fsR: 1, fsL: 1, one: 1 }, b: { stand: 1, aR: 86, aL: 8, hzR: 22, hzL: 10, dropR: 14, fsR: 1, fsL: 1, one: 1 } };
 P["pec-deck"] = { view: "front", props: { seatF: 1, fly: 1 }, a: { stand: 0, aR: 84, aL: 84, hzR: -10, hzL: -10, bendR: 16, bendL: 16, fsR: 1, fsL: 1 }, b: { stand: 0, aR: 84, aL: 84, hzR: 97, hzL: 97, bendR: 16, bendL: 16, fsR: 1, fsL: 1 } };
@@ -61,8 +64,8 @@ P["st-child"] = { props: { floor: 1, mat: 1 }, iso: 1, a: { hip: [80, 156], t: 1
 P["st-cobra"] = { props: { floor: 1, mat: 1 }, iso: 1, a: { hip: [100, 174], t: 48, pt: 90, th: -91, sh: -91, ft: -90, ua: 22, fa: 48 }, b: { hip: [100, 174], t: 38, pt: 90, th: -91, sh: -91, ft: -90, ua: 18, fa: 30 } };
 
 // rythme d'une répétition : [montée (effort), contraction tenue, descente contrôlée, pause en bas sans rebond] en secondes
-const TEMPO = { comp: [1.0, 0.3, 2.5, 0.4], iso: [1.0, 0.8, 2.2, 0.35], abs: [1.0, 1.0, 2.0, 0.35], calf: [0.8, 1.0, 1.6, 0.8], walk: [0.525, 0, 0.525, 0], hold: [1.6, 0.2, 1.6, 0.2], warm: [0.45, 0.05, 0.45, 0.05] };
-const KIND = { comp: ["chest-press", "incline-press", "shoulder-press", "seated-row", "lat-pulldown", "pulldown-close", "assisted-pullup", "assisted-dip", "triceps-dip", "hack-squat", "leg-press", "smith-squat", "bw-squat"], abs: ["crunch-machine", "rope-crunch", "leg-raise", "reverse-crunch"], calf: ["calf-raise"], warm: ["armcircle", "jacks"] };
+const TEMPO = { comp: [1.0, 0.3, 2.5, 0.4], iso: [1.0, 0.8, 2.2, 0.35], abs: [1.0, 1.0, 2.0, 0.35], calf: [0.8, 1.0, 1.6, 0.8], walk: [0.525, 0, 0.525, 0], hold: [1.6, 0.2, 1.6, 0.2], climb: [0.85, 0, 0.85, 0], warm: [0.45, 0.05, 0.45, 0.05] };
+const KIND = { comp: ["chest-press", "incline-press", "shoulder-press", "seated-row", "lat-pulldown", "pulldown-close", "assisted-pullup", "assisted-dip", "triceps-dip", "hack-squat", "leg-press", "smith-squat", "bw-squat"], abs: ["crunch-machine", "rope-crunch", "leg-raise", "reverse-crunch"], calf: ["calf-raise", "calf-press"], climb: ["stairs"], warm: ["armcircle", "jacks"] };
 
 function lerp(a, b, k) { const o = {}; for (const key in a) { const x = a[key], y = b[key]; o[key] = Array.isArray(x) ? [x[0] + (y[0] - x[0]) * k, x[1] + (y[1] - x[1]) * k] : (typeof x === "number" && typeof y === "number" ? x + (y - x) * k : x) } return o }
 // montée : profil « minimum jerk » (accélère puis freine comme un geste humain) ; descente : vitesse régulière, départ et arrivée en douceur
