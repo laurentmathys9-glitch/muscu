@@ -21,7 +21,7 @@ const unitL = ex => ex.unit === "s" ? "s" : "reps";
 const sv = k => `--s:var(--${k});--on:${k === "C" || k === "JA" ? "#17181c" : "#fff"}`;
 const kv = k => `--k:var(--${k});--ko:${k === "C" || k === "JA" ? "#17181c" : "#fff"}`;
 const sNm = k => SESS[k] ? SESS[k].name : OLDN[k] || "Séance";
-const MARK = `<defs><linearGradient id="mkg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF8A2E"/><stop offset=".5" stop-color="#FF4A24"/><stop offset="1" stop-color="#E5173C"/></linearGradient></defs><path d="M8 13Q29 7 50 8Q71 7 92 13Q90 31 79 40Q75 60 73 74Q63 92 50 97Q37 92 27 74Q25 60 21 40Q10 31 8 13Z" fill="url(#mkg)"/><g fill="none" stroke="#0B0C10" stroke-width="3.2" stroke-linecap="round"><path d="M21 27Q35 37 48.5 32"/><path d="M79 27Q65 37 51.5 32"/><path d="M30 68Q38 83 47.5 90"/><path d="M70 68Q62 83 52.5 90"/></g><g fill="#0B0C10"><rect x="36" y="39" width="12.5" height="11.5" rx="3.6"/><rect x="51.5" y="39" width="12.5" height="11.5" rx="3.6"/><rect x="36.5" y="53" width="12" height="11" rx="3.6"/><rect x="51.5" y="53" width="12" height="11" rx="3.6"/><rect x="37.5" y="66.5" width="11" height="10.5" rx="3.6"/><rect x="51.5" y="66.5" width="11" height="10.5" rx="3.6"/></g>`;
+const MARK = `<defs><linearGradient id="mkg" gradientUnits="userSpaceOnUse" x1="0" y1="10" x2="0" y2="95"><stop offset="0" stop-color="#FFA23C"/><stop offset=".48" stop-color="#FF4A24"/><stop offset="1" stop-color="#E3173E"/></linearGradient></defs><path d="M11 17Q11 11 17 11L83 11Q89 11 89 17L89 24Q89 29 84 30L73 31.5Q71 60 65 83Q62 93 50 96Q38 93 35 83Q29 60 27 31.5L16 30Q11 29 11 24Z" fill="url(#mkg)"/><path d="M54.60 42.30L62.70 42.30L61.26 49.70L54.60 49.70ZM45.40 42.30L37.30 42.30L38.74 49.70L45.40 49.70ZM54.60 57.80L60.84 57.80L59.40 65.20L54.60 65.20ZM45.40 57.80L39.16 57.80L40.60 65.20L45.40 65.20ZM54.60 73.30L58.98 73.30L57.54 80.70L54.60 80.70ZM45.40 73.30L41.02 73.30L42.46 80.70L45.40 80.70Z" fill="#111114" stroke="#111114" stroke-width="4.6" stroke-linejoin="round"/>`;
 const CI = `<svg viewBox="0 0 24 24" width="16" height="16" style="fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="M3 19h18V7z"/></svg>`;
 const HAB = [["p", "Protéines", "~130 g dans la journée"], ["s", "8 000 pas", "en plus de la salle"], ["e", "2 L d’eau", "Yanga comprise"], ["z", "8 h de sommeil", "la récup fait le muscle"]];
 const CD0 = { min: 20, pente: 10, vit: 5 }, CE0 = { min: 15, niv: 6 };
@@ -69,7 +69,7 @@ function clean(d) {
 }
 let S = clean(null);
 try { const r = localStorage.getItem(LS) || localStorage.getItem(OLD); if (r) S = clean(JSON.parse(r)); if (!localStorage.getItem(LS) && localStorage.getItem(OLD)) S.onb = false } catch (e) { try { const r = localStorage.getItem(LS); if (r && !localStorage.getItem(LS + "-secours")) localStorage.setItem(LS + "-secours", r) } catch (e2) { } }
-function save() { S.t = Date.now(); try { localStorage.setItem(LS, JSON.stringify(S)) } catch (e) { } }
+function save() { S.t = Date.now(); try { localStorage.setItem(LS, JSON.stringify(S)) } catch (e) { } snapLater() }
 try { navigator.storage && navigator.storage.persist && navigator.storage.persist() } catch (e) { }
 
 /* ================= programme ================= */
@@ -496,27 +496,177 @@ function bars(fn) { const m = monday(Date.now()), a = []; for (let i = 7; i >= 0
 let chartEx = null;
 function strength() { const ids = Object.keys(EX).filter(id => EX[id].type !== "cardio" && exSeries(id).length); if (!ids.length) return `<p class="mute">Ta courbe apparaîtra après ta première séance.</p>`; if (!chartEx || !ids.includes(chartEx)) chartEx = ids[0]; const ex = EX[chartEx], ser = exSeries(chartEx); CH.chs = ser; const f = ser[0], l = ser[ser.length - 1], pc = ex.assist || !f.v ? null : Math.round((l.v / f.v - 1) * 100); return `<select id="cx" aria-label="Choisir un exercice">${ids.map(id => `<option value="${id}"${id === chartEx ? " selected" : ""}>${EX[id].n}</option>`).join("")}</select><p class="mute" style="margin-top:8px">${ex.assist ? "Score : plus de reps avec moins d’aide." : ex.inc ? "Force estimée : la charge que tu pourrais soulever une fois." : "Ta meilleure série à chaque séance."}</p><div class="fig"><svg id="chs" role="img" aria-label="Évolution ${esc(ex.n)}"></svg></div><div class="kp"><span>Début (${fmtD(f.d)}) : <b>${setTxt(ex, f.top)}</b></span><span>Dernière : <b>${setTxt(ex, l.top)}</b>${pc != null && ser.length > 1 ? ` <b class="${pc > 0 ? "up" : ""}">(${pc > 0 ? "+" : ""}${pc} %)</b>` : ""}</span></div>` }
 function bodyChart(list, key, unit, id) { const b = list.slice(-30); if (!b.length) return `<p class="mute" style="margin-top:10px">Aucune mesure pour l’instant.</p>`; CH[id] = b.map(x => ({ v: x[key] })); const l = b[b.length - 1], d = l[key] - list[0][key]; return `${b.length > 1 ? `<div class="fig" style="height:120px"><svg id="${id}"></svg></div>` : ""}<div class="kp"><span>${fmtD(list[0].d)} · ${fmtN(list[0][key])} ${unit}</span><span>${fmtD(l.d)} · <b>${fmtN(l[key])} ${unit}</b> (${d > 0 ? "+" : ""}${fmtN(d)})</span></div>` }
-let pTab = "corps";
+/* ================= sauvegardes automatiques ================= */
+// 1) sur l'iPhone : un point de sauvegarde par jour, gardé 3 semaines (pour revenir en arrière)
+let snapDbP = null, snapT = 0, snapLast = 0;
+function snapDb() { return snapDbP || (snapDbP = new Promise((res, rej) => { const q = indexedDB.open("trace-snap", 1); q.onupgradeneeded = () => q.result.createObjectStore("s"); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error) })) }
+async function snapList() { try { const db = await snapDb(); return await new Promise(res => { const out = [], c = db.transaction("s").objectStore("s").openCursor(); c.onsuccess = () => { const r = c.result; if (r) { out.push({ k: r.key, t: r.value.t, n: r.value.n }); r.continue() } else res(out.sort((a, b) => b.t - a.t)) }; c.onerror = () => res([]) }) } catch (e) { return [] } }
+async function snapGet(k) { try { const db = await snapDb(); return await new Promise(res => { const q = db.transaction("s").objectStore("s").get(k); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null) }) } catch (e) { return null } }
+async function snapSave(key) {
+  try {
+    const db = await snapDb(); snapLast = Date.now();
+    await new Promise(res => { const tx = db.transaction("s", "readwrite"); tx.objectStore("s").put({ t: Date.now(), n: S.hist.length, j: JSON.stringify(S) }, key || dkey(Date.now())); tx.oncomplete = res; tx.onerror = res; tx.onabort = res });
+    const old = (await snapList()).filter(x => /^\d{4}-\d\d-\d\d$/.test(x.k)).slice(21);
+    if (old.length) { const tx = db.transaction("s", "readwrite"); old.forEach(x => tx.objectStore("s").delete(x.k)) }
+  } catch (e) { }
+}
+function snapLater() { if (!S.onb) return; clearTimeout(snapT); snapT = setTimeout(() => snapSave(), Date.now() - snapLast > 60e3 ? 2500 : 60e3) }
+// 2) en ligne : un gist secret sur ton compte GitHub, mis à jour tout seul après chaque séance
+const GH_KEY = "trace-gh", GH_FILE = "trace-sauvegarde.json", GH_DESC = "TRACÉ · sauvegarde automatique";
+const ghGet = () => { try { const g = JSON.parse(localStorage.getItem(GH_KEY) || "null"); return g && typeof g.tok === "string" && g.tok ? g : null } catch (e) { return null } };
+const ghSet = g => { try { g ? localStorage.setItem(GH_KEY, JSON.stringify(g)) : localStorage.removeItem(GH_KEY) } catch (e) { } };
+async function ghApi(path, tok, opt = {}) {
+  const r = await fetch("https://api.github.com" + path, { ...opt, cache: "no-store", headers: { Accept: "application/vnd.github+json", Authorization: "Bearer " + tok, ...(opt.body ? { "Content-Type": "application/json" } : {}) } });
+  if (!r.ok) throw new Error(String(r.status)); return r.status === 204 ? null : r.json();
+}
+async function ghFind(tok) { for (let p = 1; p <= 5; p++) { const l = await ghApi(`/gists?per_page=100&page=${p}`, tok); const g = l.find(x => x.files && x.files[GH_FILE]); if (g) return g.id; if (l.length < 100) break } return null }
+async function ghRead(g) { const r = await ghApi("/gists/" + g.id, g.tok), f = r.files && r.files[GH_FILE]; if (!f) return null; let txt = f.content; if (f.truncated && f.raw_url) txt = await (await fetch(f.raw_url, { cache: "no-store" })).text(); const o = JSON.parse(txt); return o && o.state ? o : null }
+const ghErr = e => e && e.message === "401" ? "Ton jeton GitHub n’est plus valide : reconnecte-toi." : e && e.message === "403" ? "GitHub refuse l’accès : vérifie que le jeton a bien le droit « gist »." : "Pas de réseau : nouvel essai à la prochaine ouverture.";
+let ghBusy = false, ghTry = 0, ghDraft = "", ghOpen = false;
+async function ghBackup(manual, force) {
+  const g = ghGet(); if (!g || ghBusy || !S.onb) return;
+  if (!manual && (g.last && S.t <= g.last || (!force && Date.now() - ghTry < 10 * 60e3))) return;
+  ghBusy = true; ghTry = Date.now();
+  try {
+    const files = { [GH_FILE]: { content: JSON.stringify({ app: "TRACÉ", v: 1, d: Date.now(), state: S }) } };
+    let id = g.id || await ghFind(g.tok);
+    if (id) { try { await ghApi("/gists/" + id, g.tok, { method: "PATCH", body: JSON.stringify({ description: GH_DESC, files }) }) } catch (e) { if (e.message === "404") id = null; else throw e } }
+    if (!id) id = (await ghApi("/gists", g.tok, { method: "POST", body: JSON.stringify({ description: GH_DESC, public: false, files }) })).id;
+    ghSet({ ...ghGet(), id, last: Date.now(), err: "" });
+    if (manual) toast(`<span><small>Sauvegarde en ligne</small><b>C’est à l’abri sur GitHub</b></span>`);
+  } catch (e) { const c = ghGet(); if (c) ghSet({ ...c, err: ghErr(e) }); if (manual) toast(`<span><small>Sauvegarde en ligne</small><b>${esc(ghErr(e))}</b></span>`) }
+  ghBusy = false; if (view === "set") render();
+}
+async function ghConnect() {
+  const el = $("#ghtok"), tok = ((el && el.value) || "").trim(); ghDraft = tok; ghOpen = true; if (!/^(ghp_|github_pat_|gho_)[\w]{20,}$/.test(tok)) { toast(`<span><small>GitHub</small><b>Colle le jeton complet (il commence par ghp_)</b></span>`); return }
+  toast(`<span><small>GitHub</small><b>Connexion…</b></span>`);
+  try {
+    const u = await ghApi("/user", tok), id = await ghFind(tok); ghSet({ tok, user: u.login, id, last: 0, err: "" }); ghDraft = ""; ghOpen = false;
+    let o = null; if (id) try { o = await ghRead(ghGet()) } catch (e) { }
+    const n = o && o.state && Array.isArray(o.state.hist) ? o.state.hist.length : 0;
+    if (o && n > S.hist.length) { render(); ask(`<h2>Sauvegarde trouvée</h2><p class="mute">Sur ton GitHub : ${n} séance${n > 1 ? "s" : ""}, du ${fmtD(o.d)}. Ici : ${S.hist.length}. Tu veux la récupérer ?</p>`, [["Récupérer ma sauvegarde", "pri", () => restoreState(o.state, "GitHub")], ["Garder ce téléphone", "sec", () => ghBackup(true)]]); return }
+    await ghBackup(true);
+  } catch (e) { toast(`<span><small>GitHub</small><b>${e && e.message === "401" ? "Jeton refusé par GitHub : vérifie que tu l’as copié en entier." : esc(ghErr(e))}</b></span>`) }
+  render();
+}
+async function restoreState(st, from) {
+  await snapSave("avant-restauration"); const keep = { lastBackup: S.lastBackup };
+  S = clean(st); Object.assign(S, keep); S.onb = true; save();
+  toast(`<span><small>Restauré depuis ${esc(from)}</small><b>${S.hist.length} séance${S.hist.length > 1 ? "s" : ""} récupérée${S.hist.length > 1 ? "s" : ""}</b></span>`);
+  setTimeout(() => { location.hash = "home"; location.reload() }, 900);
+}
+async function fillSnaps() {
+  const el = $("#snapl"); if (!el) return; const l = (await snapList()).slice(0, 21);
+  el.innerHTML = l.length ? l.map(x => `<div class="sn8"><span>${x.k === "avant-restauration" ? "Avant la dernière restauration" : fmtD(x.t)}<small>${x.n} séance${x.n > 1 ? "s" : ""} · ${new Date(x.t).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}</small></span><button class="btn sec" data-snapr="${esc(x.k)}">Revenir ici</button></div>`).join("") : `<p class="mute" style="margin:0">Le premier point arrive dans quelques secondes.</p>`;
+}
+function backupCard() {
+  const g = ghGet(), ago = t => { const m = Math.floor((Date.now() - t) / 60e3); return m < 1 ? "à l’instant" : m < 60 ? `il y a ${m} min` : m < 1440 ? `il y a ${Math.floor(m / 60)} h` : `il y a ${Math.floor(m / 1440)} j` };
+  return `<section class="cardc bkc"><h2>Sauvegarde</h2>
+  <div class="bk8"><span class="bkd on"></span><span><b>Automatique sur ton iPhone</b><small>Un point par jour, gardé 3 semaines. Rien à faire.</small></span></div>
+  <div class="bk8"><span class="bkd${g && g.last && !g.err ? " on" : g && g.err ? " err" : ""}"></span><span><b>${g ? "En ligne sur GitHub" : "En ligne : pas encore activée"}</b><small>${g ? (g.err ? esc(g.err) : g.last ? `Après chaque séance, toute seule · dernière ${ago(g.last)}` : "Première sauvegarde en cours…") : "Pour tout retrouver si tu perds ou changes de téléphone."}</small></span></div>
+  ${g ? `<div class="inrow" style="margin-top:12px"><button class="btn" data-ghnow>Sauvegarder maintenant</button><button class="btn sec" data-ghrest>Récupérer</button></div><button class="lnk" data-ghoff style="margin-top:8px">Déconnecter GitHub${g.user ? ` (${esc(g.user)})` : ""}</button>`
+    : `<details class="gh8"${ghOpen ? " open" : ""}><summary>Activer la sauvegarde en ligne (2 min, une seule fois)</summary><ol><li>Ouvre <a href="https://github.com/settings/tokens/new?scopes=gist&description=TRACE%20sauvegarde" target="_blank" rel="noopener">cette page GitHub</a> : le droit « gist » est déjà coché.</li><li>Expiration : choisis « No expiration », puis touche « Generate token ».</li><li>Copie le jeton (il commence par ghp_) et colle-le ici. Ne le donne à personne.</li></ol>
+    <div class="inrow"><input id="ghtok" class="fi" value="${esc(ghDraft)}" placeholder="ghp_…" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Jeton GitHub"><button class="btn" data-ghon>Activer</button></div><p class="mute" style="margin:8px 0 0">Tes séances vont dans un gist secret de ton compte (sans les photos). Le jeton reste sur ce téléphone.</p></details>`}
+  <details class="gh8"><summary>Revenir à un jour précédent</summary><div id="snapl"><p class="mute" style="margin:0">Chargement…</p></div></details>
+  <details class="gh8"><summary>Fichier complet, avec les photos</summary><p class="mute" style="margin-top:0">Un seul fichier avec tout, photos et musiques importées comprises. À ranger dans iCloud Drive. Dernier : ${S.lastBackup ? ago(S.lastBackup) : "jamais"} · stockage de l’iPhone : <b id="pstat">…</b>.</p><div class="inrow"><button class="btn" data-export>Créer le fichier</button><button class="btn sec" data-import>Restaurer un fichier</button></div></details></section>`;
+}
+
+/* ================= calendrier ================= */
+let calM = null, calSel = null;
+const mStart = t => { const d = new Date(t); return new Date(d.getFullYear(), d.getMonth(), 1).getTime() };
+const mShift = (t, n) => { const d = new Date(t); return new Date(d.getFullYear(), d.getMonth() + n, 1).getTime() };
+// records et progrès d'une séance à l'autre, calculés dans l'ordre chronologique
+function histMarks() {
+  const best = {}, prev = {}, out = new Map();
+  S.hist.forEach(h => {
+    const m = { pr: [], dl: {} };
+    if (!h.deload) h.ex.forEach(x => {
+      const ex = EX[x.id]; if (!ex || !x.s.length) return; let b = -1e9, top = x.s[0];
+      x.s.forEach(p => { const v = score(ex, p[0], p[1]); if (v > b) { b = v; top = p } });
+      if (best[x.id] != null && b > best[x.id] + 1e-9) m.pr.push(x.id);
+      const pv = prev[x.id]; if (pv && ex.inc) { const dw = ex.assist ? pv[0] - top[0] : top[0] - pv[0], dr = top[1] - pv[1]; m.dl[x.id] = dw ? `${dw > 0 ? "+" : "−"}${fmtN(Math.abs(dw))} kg` : dr ? `${dr > 0 ? "+" : "−"}${Math.abs(dr)} rep${Math.abs(dr) > 1 ? "s" : ""}` : "" }
+      best[x.id] = Math.max(best[x.id] == null ? -1e9 : best[x.id], b); prev[x.id] = top;
+    });
+    out.set(h, m);
+  });
+  return out;
+}
+function dayIdx() {
+  const I = {}, g = k => I[k] = I[k] || { s: [], w: [], bw: null, wa: null, pic: 0 };
+  S.hist.forEach(h => g(dkey(h.d)).s.push(h)); S.extra.forEach(x => g(dkey(x.d)).w.push(x));
+  S.bw.forEach(x => g(dkey(x.d)).bw = x.kg); S.waist.forEach(x => g(dkey(x.d)).wa = x.cm); S.pics.forEach(x => g(dkey(x.d)).pic++);
+  return I;
+}
+const sLab = k => SESS[k] ? SESS[k].t1 : "Séance";
+function calCard() {
+  const now = Date.now(), cur = mStart(now); if (calM == null) calM = cur;
+  const I = dayIdx(), MK = histMarks(), d0 = new Date(calM), y = d0.getFullYear(), mo = d0.getMonth(), nd = new Date(y, mo + 1, 0).getDate(), off = (d0.getDay() + 6) % 7, td = dkey(now);
+  const keys = [...Array(nd)].map((_, i) => dkey(new Date(y, mo, i + 1).getTime()));
+  // sélection : le jour choisi, sinon aujourd'hui, sinon la dernière séance du mois
+  if (!calSel || !keys.includes(calSel)) calSel = keys.includes(td) ? td : [...keys].reverse().find(k => I[k] && (I[k].s.length || I[k].w.length)) || keys[0];
+  const inM = keys.map(k => I[k]).filter(Boolean), ses = inM.flatMap(x => x.s);
+  const cmin = ses.reduce((a, h) => a + (h.cardio && h.cardio.done ? h.cardio.min : 0), 0) + inM.flatMap(x => x.w).reduce((a, w) => a + w.min, 0);
+  const bws = inM.filter(x => x.bw != null).map(x => x.bw), dbw = bws.length > 1 ? bws[bws.length - 1] - bws[0] : null;
+  const npr = ses.reduce((a, h) => a + (MK.get(h) || { pr: [] }).pr.length, 0);
+  const cells = [];
+  for (let i = 0; i < off; i++) cells.push(`<span class="cd8 out" aria-hidden="true"></span>`);
+  keys.forEach((k, i) => {
+    const x = I[k], h = x && x.s[0], pr = x && x.s.some(z => (MK.get(z) || { pr: [] }).pr.length), fut = k > td;
+    const lab = h ? `<b class="sx" style="${sv(h.sid)}">${sLab(h.sid)}${x.s.length > 1 ? "+" : ""}</b>` : x && x.w.length ? `<b class="sx wk">Marche</b>` : "";
+    const al = `${new Date(y, mo, i + 1).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })}${h ? " : " + sNm(h.sid) : ""}${pr ? ", record" : ""}${x && x.bw != null ? `, ${fmtN(x.bw)} kg` : ""}`;
+    cells.push(`<button class="cd8${k === td ? " today" : ""}${k === calSel ? " sel" : ""}${fut ? " fut" : ""}${h ? " on" : ""}" data-cday="${k}" aria-label="${al}" aria-pressed="${k === calSel}"><span class="n">${i + 1}</span>${pr ? `<i class="pr" aria-hidden="true">★</i>` : ""}${lab}${x && x.bw != null ? `<small>${fmtN(x.bw)}</small>` : ""}</button>`);
+  });
+  const title = d0.toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
+  return `<section class="cardc cal8c"><div class="calh"><button class="ib8" data-calm="-1" aria-label="Mois précédent" ${S.hist.length || S.bw.length ? "" : "disabled"}>‹</button><h2>${title[0].toUpperCase() + title.slice(1)}</h2><button class="ib8" data-calm="1" aria-label="Mois suivant" ${calM >= cur ? "disabled" : ""}>›</button></div>
+  <div class="ms8"><div><b>${ses.length}</b><span>séance${ses.length > 1 ? "s" : ""}</span></div><div><b>${cmin}</b><span>min cardio</span></div><div><b>${npr}</b><span>record${npr > 1 ? "s" : ""}</span></div><div><b>${dbw == null ? (bws.length ? fmtN(bws[0]) : "–") : `${dbw > 0 ? "+" : dbw < 0 ? "−" : ""}${fmtN(Math.abs(dbw))}`}</b><span>${dbw == null ? "kg" : "kg ce mois"}</span></div></div>
+  <div class="cal8">${["L", "M", "M", "J", "V", "S", "D"].map(l => `<span class="wd" aria-hidden="true">${l}</span>`).join("")}${cells.join("")}</div>
+  <div class="lg8">${SIDS.map(k => `<span><i style="background:var(--${k})"></i>${SESS[k].name}</span>`).join("")}<span><i class="wk"></i>Marche</span><span><i class="st">★</i>Record</span></div></section>
+  ${dayCard(calSel, I[calSel], MK)}`;
+}
+function dayCard(k, x, MK) {
+  const [yy, mm, dd] = k.split("-").map(Number), t = new Date(yy, mm - 1, dd).getTime(), lab = new Date(t).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+  const dy = S.days[k] || {}, habs = `<div class="hb8">${HAB.map(([c, l]) => `<span class="${dy[c] ? "on" : ""}">${dy[c] ? "✓ " : ""}${l}</span>`).join("")}</div>`;
+  if (!x || (!x.s.length && !x.w.length && x.bw == null && x.wa == null && !x.pic)) return `<section class="cardc dd8"><h2>${lab[0].toUpperCase() + lab.slice(1)}</h2><p class="mute" style="margin:2px 0 10px">${k > dkey(Date.now()) ? "À venir." : "Jour de repos : la récup, c’est là que le muscle se construit."}</p>${k <= dkey(Date.now()) ? habs : ""}</section>`;
+  const ses = x.s.map(h => {
+    const m = MK.get(h) || { pr: [], dl: {} }, c = h.cardio;
+    return `<div class="ds8"><div class="dh8"><span class="tg8" style="${sv(h.sid)}">${esc(sNm(h.sid))}</span><span class="mute">${h.dur} min · ${fmtK(volOf(h))}${h.deload ? " · allégée" : ""}</span></div>
+    <ul class="dx8">${h.ex.map(z => { const ex = EX[z.id]; if (!ex) return ""; const pr = m.pr.includes(z.id), dl = m.dl[z.id]; return `<li><span>${ex.n}${pr ? ` <em>Record</em>` : ""}</span><b>${z.s.map(p => ex.inc ? `${fmtN(p[0])}×${p[1]}` : setTxt(ex, p)).join(" · ")}</b>${dl ? `<small class="${dl[0] === "+" ? "up" : "dn"}">${dl}</small>` : ""}</li>` }).join("")}
+    ${c ? `<li><span>${c.mode === "esc" ? "Escalier" : "Tapis incliné"}</span><b>${c.done ? (c.mode === "esc" ? `${c.min} min · niveau ${c.niv}` : `${c.min} min · ${fmtN(c.pente)} % · ${fmtN(c.vit)} km/h`) : "pas fait"}</b></li>` : ""}</ul></div>`;
+  }).join("");
+  const walk = x.w.map(w => `<li><span>Marche</span><b>${w.min} min · ${fmtN(w.pente)} %</b></li>`).join("");
+  const body = [x.bw != null && `Poids <b>${fmtN(x.bw)} kg</b>`, x.wa != null && `Tour de taille <b>${fmtN(x.wa)} cm</b>`, x.pic && `<b>${x.pic} photo${x.pic > 1 ? "s" : ""}</b>`].filter(Boolean);
+  return `<section class="cardc dd8"><h2>${lab[0].toUpperCase() + lab.slice(1)}</h2>${ses}${walk ? `<ul class="dx8">${walk}</ul>` : ""}${body.length ? `<p class="bd8">${body.join("<i>·</i>")}</p>` : ""}${habs}</section>`;
+}
+// progrès depuis le début : chaque machine du programme, première séance → aujourd'hui
+function sinceCard() {
+  const rows = allProgIds().filter(id => EX[id].inc).map(id => { const s = exSeries(id); if (s.length < 2) return null; const f = s[0], l = s[s.length - 1], ex = EX[id]; const g = ex.assist ? (f.top[0] - l.top[0]) / Math.max(1, f.top[0]) * 100 : (l.v / f.v - 1) * 100; return { id, f, l, g, ex } }).filter(Boolean).sort((a, b) => b.g - a.g);
+  const b0 = S.bw[0], b1 = S.bw[S.bw.length - 1], w0 = S.waist[0], w1 = S.waist[S.waist.length - 1];
+  if (!rows.length && !(b0 && b1 && b0 !== b1)) return "";
+  const mx = Math.max(10, ...rows.map(r => r.g));
+  return `<section class="cardc"><h2>Depuis le début</h2><p class="mute" style="margin-top:0">Ta meilleure série de la première séance, comparée à la dernière.</p>
+  ${b0 && b1 && b0 !== b1 || (w0 && w1 && w0 !== w1) ? `<div class="sb8">${b0 && b1 && b0 !== b1 ? `<div><span>Poids</span><b>${fmtN(b0.kg)} → ${fmtN(b1.kg)} kg</b></div>` : ""}${w0 && w1 && w0 !== w1 ? `<div><span>Tour de taille</span><b>${fmtN(w0.cm)} → ${fmtN(w1.cm)} cm</b></div>` : ""}</div>` : ""}
+  <ul class="gr8">${rows.slice(0, 8).map(r => `<li><span>${r.ex.n}<small>${setTxt(r.ex, r.f.top)} → ${setTxt(r.ex, r.l.top)}</small></span><i><u style="width:${Math.max(4, Math.min(100, r.g / mx * 100))}%"></u></i><b class="${r.g > 0 ? "up" : r.g < 0 ? "dn" : ""}">${r.g > 0 ? "+" : r.g < 0 ? "−" : ""}${Math.abs(Math.round(r.g))} %</b></li>`).join("")}</ul></section>`;
+}
+
+let pTab = "cal";
 function prog() {
   for (const k in CH) delete CH[k];
   const m = monday(Date.now()), tv = S.hist.reduce((a, h) => a + volOf(h), 0), ms = muscleSets(m, m + 7 * DAY);
   let wkOk = 0; for (let i = 0; i < 52; i++) { const a = m - i * 7 * DAY; if (S.hist.filter(h => h.d >= a && h.d < a + 7 * DAY).length >= 3) wkOk++; else if (i > 0) break }
   const recs = Object.keys(EX).filter(id => EX[id].type !== "cardio").map(id => { const s = exSeries(id); if (!s.length) return null; let b = s[0]; s.forEach(x => { if (x.v > b.v) b = x }); return [id, b] }).filter(Boolean);
-  const hist = S.hist.slice(-15).reverse().map(e => `<details><summary><span><i class="dot" style="${kv(e.sid)}"></i>${esc(sNm(e.sid))} · ${fmtD(e.d)}${e.deload ? " · allégée" : ""}</span><span class="mute">${e.dur} min · ${fmtK(volOf(e))}</span></summary><ul>${e.ex.map(x => `<li><b>${EX[x.id].n}</b> : ${x.s.map(p => setTxt(EX[x.id], p)).join(" · ")}</li>`).join("")}<li><b>Marche</b> : ${e.cardio && e.cardio.done ? `${e.cardio.min} min · ${fmtN(e.cardio.pente)} %` : "pas faite"}</li></ul></details>`).join("");
-  const tabs = `<div class="ptabs" role="tablist" aria-label="Rubriques">${[["corps", "Corps"], ["force", "Force"], ["seances", "Séances"], ["coach", "Coach"]].map(([k, l]) => `<button role="tab" aria-selected="${pTab === k}" class="${pTab === k ? "on" : ""}" data-ptab="${k}">${l}</button>`).join("")}</div>`;
+  const tabs = `<div class="ptabs" role="tablist" aria-label="Rubriques">${[["cal", "Calendrier"], ["force", "Force"], ["corps", "Corps"], ["coach", "Coach"]].map(([k, l]) => `<button role="tab" aria-selected="${pTab === k}" class="${pTab === k ? "on" : ""}" data-ptab="${k}">${l}</button>`).join("")}</div>`;
   const head = `${brandBar()}<h1 class="t">Tes progrès</h1>${tabs}`;
   if (pTab === "corps") return head + bodyTab();
   if (pTab === "coach") return head + coachV(true) + planCard();
-  if (pTab === "niveau") pTab = "seances";
+  if (pTab === "niveau" || pTab === "seances") pTab = "cal";
   if (pTab === "force") return head + `<section class="cardc"><h2>Ta force</h2>${strength()}</section>
   <section class="cardc"><h2>Tes records</h2>${recs.length ? `<div class="prl">${recs.map(([id, b]) => `<div><span>${EX[id].n}<small>${fmtD(b.d)}</small></span><b>${setTxt(EX[id], b.top)}</b></div>`).join("")}</div>` : `<p class="mute">Ils apparaîtront après ta première séance.</p>`}</section>
   ${projCard()}
   <section class="cardc"><h2>Séries par muscle <span>cette semaine</span></h2><p class="mute" style="margin-top:0">Le trait marque l’objectif de la semaine.</p><div class="vm">${GROUPS.map(g => { const v = g[2].reduce((a, k) => a + (ms[k] || 0), 0), mx = Math.max(20, g[3] * 1.6); return `<div><div class="l">${g[1]}<span>${fmtN(v)} / ${g[3]}</span></div><div class="tr"><i style="width:${Math.min(100, v / mx * 100)}%"></i><u style="left:${g[3] / mx * 100}%"></u></div></div>` }).join("")}</div></section>`;
-  return head + lvlCard() + `<div class="stats"><div><b>${S.hist.length}</b><span>séance${S.hist.length > 1 ? "s" : ""}</span></div><div><b>${fmtK(tv)}</b><span>soulevés au total</span></div><div><b>${recs.length}</b><span>exercices suivis</span></div><div><b>${wkOk}</b><span>semaine${wkOk > 1 ? "s" : ""} complète${wkOk > 1 ? "s" : ""} d’affilée</span></div></div>
-  <section class="cardc"><h2>Régularité</h2><p class="mute" style="margin-top:0">Séances par semaine. Objectif : ${PW}.</p>${bars((a, z) => { const n = S.hist.filter(x => x.d >= a && x.d < z).length; return { n, h: Math.min(PW, n) / PW * 100, cls: n >= PW ? "full" : n ? "mid" : "" } })}</section>
-  <section class="cardc"><h2>Cardio</h2><p class="mute" style="margin-top:0">Tapis et escalier, minutes par semaine. Objectif : ${CARDIO_WEEK}. Tapis : ${S.cd.min} min, pente ${fmtN(S.cd.pente)} %, ${fmtN(S.cd.vit)} km/h. Escalier : ${S.ce.min} min, niveau ${S.ce.niv}.</p>${bars((a, z) => { const n = cardioWeek(a, z); return { n, h: Math.min(180, n) / 180 * 100, cls: n >= CARDIO_WEEK ? "full" : n ? "mid" : "" } })}
+  return head + calCard() + sinceCard() + `<section class="cardc"><h2>Régularité</h2><p class="mute" style="margin-top:0">Séances par semaine. Objectif : ${PW}. ${wkOk ? `${wkOk} semaine${wkOk > 1 ? "s" : ""} complète${wkOk > 1 ? "s" : ""} d’affilée.` : ""}</p>${bars((a, z) => { const n = S.hist.filter(x => x.d >= a && x.d < z).length; return { n, h: Math.min(PW, n) / PW * 100, cls: n >= PW ? "full" : n ? "mid" : "" } })}</section>
+  <section class="cardc"><h2>Cardio</h2><p class="mute" style="margin-top:0">Tapis et escalier, minutes par semaine. Objectif : ${CARDIO_WEEK}.</p>${bars((a, z) => { const n = cardioWeek(a, z); return { n, h: Math.min(180, n) / 180 * 100, cls: n >= CARDIO_WEEK ? "full" : n ? "mid" : "" } })}
   <h3 style="margin-top:14px">Marche un jour sans muscu</h3><div class="inrow"><input id="xm" class="fi" inputmode="numeric" value="30" aria-label="Minutes" style="width:80px"><span>min</span><input id="xp" class="fi" inputmode="decimal" value="${fmtN(S.cd.pente)}" aria-label="Pente" style="width:80px"><span>%</span><button class="btn" data-extra>Ajouter</button></div></section>
-  <section class="cardc hl"><h2>Historique</h2>${hist || `<p class="mute">Aucune séance enregistrée pour l’instant.</p>`}</section>${badgesCard()}`;
+  ${lvlCard()}<div class="stats"><div><b>${S.hist.length}</b><span>séance${S.hist.length > 1 ? "s" : ""}</span></div><div><b>${fmtK(tv)}</b><span>soulevés au total</span></div><div><b>${recs.length}</b><span>exercices suivis</span></div><div><b>${wkOk}</b><span>semaine${wkOk > 1 ? "s" : ""} complète${wkOk > 1 ? "s" : ""} d’affilée</span></div></div>${badgesCard()}`;
 }
 
 /* --- coach --- */
@@ -540,10 +690,7 @@ function coachV(inner) {
 function settings() {
   const p = S.prof, st = (k, v, s) => `<div class="stp" style="width:150px"><button data-pf="${k}:-${s}" aria-label="Moins">−</button><input inputmode="decimal" data-pfi="${k}" value="${fmtN(v)}"><button data-pf="${k}:${s}" aria-label="Plus">+</button></div>`;
   return `${brandBar()}<h1 class="t">Réglages</h1>
-  <section class="cardc bkc"><h2>Ta sauvegarde</h2>
-   <div class="bkst"><div><span>Dernière</span><b>${S.lastBackup ? (() => { const a = Math.floor((Date.now() - S.lastBackup) / DAY); return a ? `il y a ${a} j` : "aujourd’hui" })() : "jamais"}</b></div><div><span>Pas encore sauvegardé</span><b>${esc(unsaved().txt)}</b></div><div><span>Stockage de l’iPhone</span><b id="pstat">…</b></div></div>
-   <p class="mute">Un seul fichier avec tout (séances, mesures, photos, musiques importées). Enregistre-le dans iCloud Drive : si tu changes de téléphone, tu retrouves tout. L’appli te le rappelle chaque semaine.</p>
-   <div class="inrow"><button class="btn" data-export>Sauvegarder maintenant</button><button class="btn sec" data-import>Restaurer</button></div></section>
+  ${backupCard()}
   <section class="cardc"><h2>Ton profil</h2><div class="opt"><b>Prénom</b><input class="fi" style="width:150px" id="pfn" value="${esc(p.name)}"></div><div class="opt"><b>Poids</b>${st("kg", p.kg, .5)}</div><div class="opt"><b>Taille (cm)</b>${st("cm", p.cm, 1)}</div></section>
   <details class="cardc acc"><summary><h2>Mes charges</h2><span>${allProgIds().filter(id => EX[id].inc).length} machines</span></summary><p class="mute">Change ta charge de départ quand tu veux. Tractions et dips : c’est l’aide.</p>${loadsList()}</details>
   <section class="cardc"><h2>Options</h2>
@@ -930,7 +1077,7 @@ function launchToday(force) {
 /* ================= sauvegarde complète (données + photos + musiques) ================= */
 // ce qui n'est pas encore dans une sauvegarde
 function unsaved() { const b = S.lastBackup || 0, ns = S.hist.filter(h => h.d > b).length, np = S.pics.filter(p => p.d > b).length, nm = S.bw.filter(x => x.d > b).length + S.waist.filter(x => x.d > b).length; const txt = [ns && `${ns} séance${ns > 1 ? "s" : ""}`, np && `${np} photo${np > 1 ? "s" : ""}`, nm && `${nm} mesure${nm > 1 ? "s" : ""}`].filter(Boolean).join(", "); return { n: ns + np + nm, ns, np, nm, txt: txt || "Rien" } }
-const backupDue = () => { const u = unsaved(); return u.n > 0 && (S.hist.length >= 2 || S.pics.length) && Date.now() - (S.lastBackup || 0) > 7 * DAY };
+const backupDue = () => { const u = unsaved(), g = ghGet(); if (g && g.last && !g.err && Date.now() - g.last < 7 * DAY) return false; return u.n > 0 && (S.hist.length >= 2 || S.pics.length) && Date.now() - (S.lastBackup || 0) > 7 * DAY };
 function backupBanner() { if (!backupDue()) return ""; const u = unsaved(), ago = S.lastBackup ? Math.floor((Date.now() - S.lastBackup) / DAY) : null; return `<button class="bkb" data-export><span class="bki">${ICO.save}</span><span><b>Sauvegarde ta progression</b><small>${u.txt} pas encore à l’abri${ago != null ? ` · dernière il y a ${ago} j` : ""}</small></span><span class="gch">›</span></button>` }
 
 const BK = "TRACEBK1";
@@ -1028,8 +1175,11 @@ function render() {
   document.querySelectorAll("svg[data-anim]").forEach(s => { const id = s.dataset.anim; minis.push(player(s, id, EX[id].mp, EX[id].ms)) });
   ro.disconnect(); document.querySelectorAll(".fig svg").forEach(s => ro.observe(s));
   wake((view === "work" && !!S.cur) || !!G.k); loadPics($("#app")); loadMyPh($("#app"));
+  if ($("#snapl")) fillSnaps();
   const ps = $("#pstat"); if (ps) { const st = navigator.storage; (st && st.persisted ? st.persisted() : Promise.resolve(null)).then(v => { if (v === false && st.persist) return st.persist(); return v }).then(v => { ps.textContent = v ? "protégé" : v === false ? "non protégé : sauvegarde souvent" : "inconnu" }).catch(() => { ps.textContent = "inconnu" }) }
 }
+setTimeout(() => { snapSave(); ghBackup(false) }, 5000);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") ghBackup(false) });
 setInterval(() => { if (view === "work" && S.cur) { const el = $("#elapsed"); if (el) el.textContent = mmss((Date.now() - S.cur.start) / 1000) } }, 1000);
 
 /* ================= repos / chrono ================= */
@@ -1083,6 +1233,7 @@ function finish(force) {
   if (prs.length) addLog("Record battu : " + prs.join(", ") + ".");
   if (!S.cycle0) S.cycle0 = c.start;
   S.hist.push(ent); if (S.hist.length > 400) S.hist = S.hist.slice(-400);
+  setTimeout(() => { snapSave(); ghBackup(false, true) }, 1200);
   S.cur = null; pick = null; stopT(); autoAdapt(); const nb = checkBadges(), xp1 = xpTotal(), l0 = level(xp0), l1 = level(xp1); S.lvl = Math.max(S.lvl, l1.L); save(); cue("finish"); if (prs.length || nb.length || l1.L > l0.L) setTimeout(() => cue("pr"), 900); lastDone = { ent, prs, next, nb, xp: [xp0, xp1] }; view = "done"; render(); scrollTo(0, 0);
 }
 function start(sid) { const dl = cycle().deload && S.hist.length > 0; S.cur = { sid, start: Date.now(), open: 0, deload: dl, items: sessEx(sid).map(id => mkItem(id, dl)) }; save(); view = "work"; render(); scrollTo(0, 0) }
@@ -1109,6 +1260,8 @@ document.addEventListener("click", e => {
   if ("ball" in d) { bAll = !bAll; render(); return }
   if (d.pk) { picK = d.pk; picA = picB = null; render(); return }
   if (d.ptab) { pTab = d.ptab; render(); window.scrollTo({ top: 0 }); return }
+  if (d.calm) { calM = mShift(calM == null ? mStart(Date.now()) : calM, +d.calm); calSel = null; render(); return }
+  if (d.cday) { calSel = d.cday; render(); const el = document.querySelector(".dd8"); if (el && el.getBoundingClientRect().top > innerHeight - 120) el.scrollIntoView({ behavior: "smooth", block: "nearest" }); return }
   if ("bwadd" in d) { measureDlg("bw"); return }
   if ("wadd" in d) { measureDlg("w"); return }
   if (d.mst2) { const i = $("#mval"); if (i) { const v = parseFloat((i.value || "0").replace(",", ".")) || 0; i.value = fmtN(Math.round((v + parseFloat(d.mst2)) * 10) / 10) } return }
@@ -1186,6 +1339,11 @@ document.addEventListener("click", e => {
   if (d.cue) { cue(d.cue, true); return }
   if ("cuetest" in d) { rest(5, "Repos", "Test des sons"); cue("rest", true); return }
   if ("export" in d) { exportData(); return }
+  if ("ghon" in d) { ghConnect(); return }
+  if ("ghnow" in d) { ghBackup(true); return }
+  if ("ghoff" in d) { ask(`<h2>Déconnecter GitHub ?</h2><p class="mute">Les sauvegardes déjà faites restent sur ton compte. Ce téléphone arrête d’en envoyer.</p>`, [["Annuler", "pri", () => { }], ["Déconnecter", "red", () => { ghSet(null); render() }]]); return }
+  if ("ghrest" in d) { const g = ghGet(); if (!g || !g.id) { toast(`<span><small>GitHub</small><b>Aucune sauvegarde en ligne pour l’instant</b></span>`); return } ghRead(g).then(o => { if (!o) { toast(`<span><small>GitHub</small><b>Sauvegarde introuvable</b></span>`); return } const n = Array.isArray(o.state.hist) ? o.state.hist.length : 0; ask(`<h2>Récupérer la sauvegarde en ligne ?</h2><p class="mute">Du ${fmtD(o.d)} : ${n} séance${n > 1 ? "s" : ""}. Elle remplace ce qu’il y a sur ce téléphone (un point de retour est gardé).</p>`, [["Annuler", "pri", () => { }], ["Récupérer", "red", () => restoreState(o.state, "GitHub")]]) }).catch(e => toast(`<span><small>GitHub</small><b>${esc(ghErr(e))}</b></span>`)); return }
+  if (d.snapr) { const k = d.snapr; snapGet(k).then(o => { if (!o) return; ask(`<h2>Revenir au ${esc(k === "avant-restauration" ? "point d’avant restauration" : fmtD(o.t))} ?</h2><p class="mute">${o.n} séance${o.n > 1 ? "s" : ""} à ce moment-là. Ce que tu as fait depuis sera remplacé (un point de retour est gardé).</p>`, [["Annuler", "pri", () => { }], ["Revenir à ce jour", "red", () => { try { restoreState(JSON.parse(o.j), "un point de sauvegarde") } catch (e) { } }]]) }); return }
   if ("import" in d) { $("#imp").click(); return }
   if (d.theme) { S.set.theme = d.theme; save(); render(); return }
   if (d.opt) { S.set[d.opt] = !S.set[d.opt]; save(); render(); return }
