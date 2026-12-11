@@ -234,12 +234,12 @@ MUSC["leg-curl-seated"]=[["hamstrings"],["calves"],"seated leg curl machine"];
 MUSC["calf-press"]=[["calves"],[],"leg press calf raise"];
 MUSC["stairs"]=[["glutes","quads"],["calves","hamstrings"],"stair climber"];
 const V10={
-"lat-pulldown":{n:"Tirage vertical",m:"LAT PULLDOWN",z:"machines",sets:3,min:8,max:12,rest:105,start:40,
+"lat-pulldown":{n:"Tirage vertical",m:"LAT PULLDOWN",z:"machines",sets:4,min:8,max:12,rest:105,start:40,
  set:"Règle le siège : cuisses bien calées sous les boudins. Poignées (ou barre) prises un peu plus large que les épaules.",how:["Poitrine sortie, tire les coudes vers les poches jusqu’en haut de la poitrine.","Serre le dos 1 s.","Remonte lentement, bras tendus, pour bien étirer le dos."],no:["Te balancer en arrière","Tirer seulement avec les bras"],alt:"Tractions assistées."},
 "lat-raise":{n:"Élévations latérales à la poulie",m:"POULIE BASSE + POIGNÉE",z:"poulies",sets:3,min:12,max:15,rest:60,start:5,inc:2.5,
  why:"Le muscle qui élargit les épaules : c’est lui qui donne la carrure en V. Charge et reps par bras.",
  set:"Poulie tout en bas, poignée simple. De profil, la poulie à ta gauche : poignée dans la main droite, l’autre main tient la machine.",how:["Bras presque tendu, monte sur le côté jusqu’à l’horizontale.","Pense « coude vers le mur », pas « main vers le plafond ».","Redescends en 2 à 3 s.","Toutes les reps d’un bras, puis tourne-toi pour l’autre."],no:["Hausser les épaules","Monter plus haut que l’épaule","Balancer le buste"],alt:"Développé épaules machine."},
-"rear-delt":{n:"Oiseau machine",m:"PECTORAL FLY / REAR DELT",z:"machines",sets:3,min:12,max:15,rest:60,start:20,
+"rear-delt":{n:"Oiseau machine",m:"PECTORAL FLY / REAR DELT",z:"machines",sets:4,min:12,max:15,rest:60,start:20,
  set:"La machine du pec fly, assis dans l’autre sens : poitrine contre le dossier. Poignées réglées tout devant, à hauteur d’épaules.",how:["Bras presque tendus, ouvre les bras jusqu’à faire une croix.","Serre 1 s, omoplates rapprochées.","Reviens lentement."],no:["Plier les bras pour tirer","Donner de l’élan"],alt:"Face pull à la poulie haute avec la corde."},
 "assisted-dip":{n:"Dips assistés",m:"ASSISTED CHIN / DIP",z:"machines",sets:3,min:6,max:10,rest:90,start:25,
  set:"Choisis l’aide sur la pile : plus il y a de poids, plus tu es aidé. Genoux sur la plateforme, mains sur les poignées parallèles.",how:["Buste un peu penché en avant, descends jusqu’aux coudes à 90°.","Pousse jusqu’aux bras tendus.","Coudes vers l’arrière, pas écartés."],no:["Descendre trop bas","Hausser les épaules"],alt:"Machine à triceps (SEATED DIP)."},
@@ -262,7 +262,7 @@ export const SESS={
  A:{tag:"Haut",name:"Haut du corps 1",sub:"Pecs, dos, épaules, bras, abdos",ex:["chest-press","lat-pulldown","shoulder-press","seated-row","lat-raise","biceps-machine","triceps-dip","crunch-machine","cardio"]},
  B:{tag:"Bas",name:"Jambes 1",sub:"Cuisses, ischios, bras, abdos",ex:["leg-press","leg-curl-seated","leg-ext","hip-add","cable-curl","triceps-rope","leg-raise","cardio"]},
  C:{tag:"Haut",name:"Haut du corps 2",sub:"Haut des pecs, dos, épaules, bras",ex:["incline-press","assisted-pullup","pec-deck","rear-delt","lat-raise","larry-scott","overhead-tri","crunch-machine","cardio"]},
- D:{tag:"Bas",name:"Jambes 2",sub:"Squat, fessiers, mollets, bras, abdos",ex:["smith-squat","leg-curl","leg-ext","hip-abd","calf-press","hammer-rope","assisted-dip","leg-raise","cardio"]}
+ D:{tag:"Bas",name:"Jambes 2",sub:"Squat, fessiers, mollets, bras, abdos",ex:["smith-squat","leg-curl","leg-ext","hip-abd","calf-press","hammer-rope","triceps-rope","leg-raise","cardio"]}
 };
 // exercices polyarticulaires (les "gros" exercices)
 export const COMP=["leg-press","chest-press","shoulder-press","assisted-pullup","seated-row","lat-pulldown","incline-press","smith-squat","assisted-dip"];
