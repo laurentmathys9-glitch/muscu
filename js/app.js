@@ -1,4 +1,4 @@
-import { EX, SESS, SESS5, blockOf, MUS, GROUPS, COMP, PRIO } from "./data.js";
+import { EX, SESS, SESS5, SESS6, OLDN, OLDMAP, blockOf, MUS, GROUPS, COMP, PRIO } from "./data.js";
 import * as M from "./music.js";
 import * as K from "./catalog.js";
 import * as P from "./player.js";
@@ -18,14 +18,15 @@ const dkey = t => { const d = new Date(t); return d.getFullYear() + "-" + String
 const DAY = 864e5;
 function monday(t) { const d = new Date(t); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d.getTime() }
 const unitL = ex => ex.unit === "s" ? "s" : "reps";
-const sv = k => `--s:var(--${k});--on:${k === "C" ? "#17181c" : "#fff"}`;
-const kv = k => `--k:var(--${k});--ko:${k === "C" ? "#17181c" : "#fff"}`;
+const sv = k => `--s:var(--${k});--on:${k === "C" || k === "JA" ? "#17181c" : "#fff"}`;
+const kv = k => `--k:var(--${k});--ko:${k === "C" || k === "JA" ? "#17181c" : "#fff"}`;
+const sNm = k => SESS[k] ? SESS[k].name : OLDN[k] || "Séance";
 const MARK = `<defs><linearGradient id="mkg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF8A2E"/><stop offset=".5" stop-color="#FF4A24"/><stop offset="1" stop-color="#E5173C"/></linearGradient></defs><path d="M8 13Q29 7 50 8Q71 7 92 13Q90 31 79 40Q75 60 73 74Q63 92 50 97Q37 92 27 74Q25 60 21 40Q10 31 8 13Z" fill="url(#mkg)"/><g fill="none" stroke="#0B0C10" stroke-width="3.2" stroke-linecap="round"><path d="M21 27Q35 37 48.5 32"/><path d="M79 27Q65 37 51.5 32"/><path d="M30 68Q38 83 47.5 90"/><path d="M70 68Q62 83 52.5 90"/></g><g fill="#0B0C10"><rect x="36" y="39" width="12.5" height="11.5" rx="3.6"/><rect x="51.5" y="39" width="12.5" height="11.5" rx="3.6"/><rect x="36.5" y="53" width="12" height="11" rx="3.6"/><rect x="51.5" y="53" width="12" height="11" rx="3.6"/><rect x="37.5" y="66.5" width="11" height="10.5" rx="3.6"/><rect x="51.5" y="66.5" width="11" height="10.5" rx="3.6"/></g>`;
 const CI = `<svg viewBox="0 0 24 24" width="16" height="16" style="fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="M3 19h18V7z"/></svg>`;
 const HAB = [["p", "Protéines", "~130 g dans la journée"], ["s", "8 000 pas", "en plus de la salle"], ["e", "2 L d’eau", "Yanga comprise"], ["z", "8 h de sommeil", "la récup fait le muscle"]];
 const CD0 = { min: 20, pente: 10, vit: 5 }, CE0 = { min: 15, niv: 6 };
 const CARDIO_WEEK = 120;
-const SIDS = Object.keys(SESS), PW = SIDS.length, PROG_V = 6;
+const SIDS = Object.keys(SESS), PW = SIDS.length, PROG_V = 7;
 
 /* ================= état ================= */
 const LS = "trace-v3", OLD = "muscu-app-v2";
@@ -39,7 +40,7 @@ function clean(d) {
   o.onb = !!d.onb;
   if (d.prof && typeof d.prof === "object") o.prof = { name: String(d.prof.name || "Mathys").slice(0, 30), kg: num(d.prof.kg, 73), cm: num(d.prof.cm, 175), age: num(d.prof.age, 18) };
   if (d.ex && typeof d.ex === "object") for (const k in d.ex) { const s = d.ex[k]; if (EX[k] && s && typeof s === "object") o.ex[k] = { w: num(s.w, EX[k].start), tgt: arrN(s.tgt), last: arrN(s.last), lw: num(s.lw, num(s.w)), first: num(s.first, num(s.w)), fails: num(s.fails), stall: num(s.stall), msg: String(s.msg || "").slice(0, 300) } }
-  if (Array.isArray(d.hist)) o.hist = d.hist.filter(e => e && SESS[e.sid]).map(e => ({ d: num(e.d), sid: e.sid, dur: num(e.dur), deload: !!e.deload, ex: (Array.isArray(e.ex) ? e.ex : []).filter(x => x && EX[x.id] && Array.isArray(x.s)).map(x => ({ id: x.id, s: x.s.map(p => [num(p && p[0]), num(p && p[1])]), f: ["easy", "ok", "hard"].includes(x.f) ? x.f : "ok" })), cardio: e.cardio && typeof e.cardio === "object" ? { ...cleanC(e.cardio), done: !!e.cardio.done } : null }));
+  if (Array.isArray(d.hist)) o.hist = d.hist.filter(e => e && (SESS[e.sid] || OLDN[e.sid])).map(e => ({ d: num(e.d), sid: e.sid, dur: num(e.dur), deload: !!e.deload, ex: (Array.isArray(e.ex) ? e.ex : []).filter(x => x && EX[x.id] && Array.isArray(x.s)).map(x => ({ id: x.id, s: x.s.map(p => [num(p && p[0]), num(p && p[1])]), f: ["easy", "ok", "hard"].includes(x.f) ? x.f : "ok" })), cardio: e.cardio && typeof e.cardio === "object" ? { ...cleanC(e.cardio), done: !!e.cardio.done } : null }));
   if (Array.isArray(d.extra)) o.extra = d.extra.filter(x => x && num(x.d)).map(x => ({ d: num(x.d), ...cleanCd(x) }));
   if (Array.isArray(d.bw)) o.bw = d.bw.filter(b => b && num(b.kg) > 0).map(b => ({ d: num(b.d), kg: num(b.kg) }));
   if (Array.isArray(d.waist)) o.waist = d.waist.filter(b => b && num(b.cm) > 0).map(b => ({ d: num(b.d), cm: num(b.cm) }));
@@ -48,7 +49,7 @@ function clean(d) {
   if (d.cd) o.cd = cleanCd(d.cd);
   o.step = {}; if (d.step && typeof d.step === "object") for (const k in d.step) { const v = num(d.step[k]); if (EX[k] && [1, 1.25, 2, 2.5, 4.5, 5, 10].includes(v)) o.step[k] = v }
   if (Array.isArray(d.log)) o.log = d.log.slice(-40).map(l => ({ d: num(l && l.d), txt: String(l && l.txt || "").slice(0, 300) }));
-  if (d.swap && typeof d.swap === "object") for (const s in SESS) { const v = d.swap[s]; if (v && typeof v === "object") { const r = {}; for (const i in v) { const id = v[i]; if (EX[id] && EX[id].type !== "cardio" && +i >= 0 && +i < SESS[s].ex.length && EX[SESS[s].ex[+i]].type !== "cardio") r[+i] = id } o.swap[s] = r } }
+  if (d.swap && typeof d.swap === "object") for (const s of [...Object.keys(SESS), ...Object.keys(OLDN)]) { const v = d.swap[s]; if (v && typeof v === "object") { const r = {}; for (const i in v) { const id = v[i]; const L = SESS[s] ? SESS[s].ex : (SESS6[s] || SESS5[s] || []); if (EX[id] && EX[id].type !== "cardio" && +i >= 0 && +i < L.length && EX[L[+i]] && EX[L[+i]].type !== "cardio") r[+i] = id } o.swap[s] = r } }
   const st = d.set && typeof d.set === "object" ? d.set : {}; const cu = st.cues && typeof st.cues === "object" ? st.cues : {};
   o.set = { theme: ["dark", "light", "auto"].includes(st.theme) ? st.theme : "dark", sound: st.sound !== false, wake: st.wake !== false, mapp: ["brave", "youtube", "spotify", "apple", "deezer"].includes(st.mapp) ? st.mapp : "brave", launch: st.launch === "today" ? "today" : "home", rem: (r => ({ days: Array.isArray(r.days) ? [...new Set(r.days.map(Number).filter(x => x >= 0 && x <= 6))].sort() : [0, 1, 3, 4], time: /^\d\d:\d\d$/.test(r.time) ? r.time : "18:00", photo: r.photo !== false }))(st.rem && typeof st.rem === "object" ? st.rem : {}), ytIn: st.ytIn === true, vol: ["low", "mid", "high"].includes(st.vol) ? st.vol : "mid", cues: { rest: cu.rest !== false, tick: cu.tick !== false, go: cu.go !== false, done: cu.done !== false } };
   const mu = d.music && typeof d.music === "object" ? d.music : {};
@@ -62,11 +63,12 @@ function clean(d) {
   if (Array.isArray(d.pics)) o.pics = d.pics.filter(p => p && /^[\w]{4,24}$/.test(String(p.id)) && ["face", "profil", "dos"].includes(p.k) && num(p.d)).slice(-300).map(p => ({ id: String(p.id), d: num(p.d), k: p.k })).sort((a, b) => a.d - b.d);
   if (d.badges && typeof d.badges === "object") for (const k in d.badges) if (/^[a-z0-9]{1,8}$/.test(k) && num(d.badges[k])) o.badges[k] = num(d.badges[k]);
   o.lvl = num(d.lvl); o.progV = num(d.progV); o.phase = typeof d.phase === "string" ? d.phase.slice(0, 8) : ""; o.goal = num(d.goal); o.cycle0 = num(d.cycle0); o.lastBackup = num(d.lastBackup); o.plateauAt = num(d.plateauAt); o.cdMsg = String(d.cdMsg || "").slice(0, 200);
+  if (d.cur && !SESS[d.cur.sid] && OLDMAP[d.cur.sid]) d.cur.sid = OLDMAP[d.cur.sid];
   if (d.cur && SESS[d.cur.sid] && Array.isArray(d.cur.items) && d.cur.items.every(it => it && EX[it.id])) o.cur = d.cur;
   o.ce = cleanCe(d.ce); o.cmode = d.cmode === "esc" ? "esc" : "tapis"; o.t = num(d.t); return o;
 }
 let S = clean(null);
-try { const r = localStorage.getItem(LS) || localStorage.getItem(OLD); if (r) S = clean(JSON.parse(r)); if (!localStorage.getItem(LS) && localStorage.getItem(OLD)) S.onb = false } catch (e) { }
+try { const r = localStorage.getItem(LS) || localStorage.getItem(OLD); if (r) S = clean(JSON.parse(r)); if (!localStorage.getItem(LS) && localStorage.getItem(OLD)) S.onb = false } catch (e) { try { const r = localStorage.getItem(LS); if (r && !localStorage.getItem(LS + "-secours")) localStorage.setItem(LS + "-secours", r) } catch (e2) { } }
 function save() { S.t = Date.now(); try { localStorage.setItem(LS, JSON.stringify(S)) } catch (e) { } }
 try { navigator.storage && navigator.storage.persist && navigator.storage.persist() } catch (e) { }
 
@@ -78,7 +80,7 @@ const stepOf = id => (S.step && S.step[id]) || EX[id].inc || 2.5;
 const onStep = (id, w) => { const k = stepOf(id); return Math.max(0, Math.round(w / k) * k) };
 const allProgIds = () => [...new Set(SIDS.flatMap(sessEx))].filter(id => EX[id].type !== "cardio");
 function cycle() { const c0 = S.cycle0 || Date.now(), w = Math.max(0, Math.floor((monday(Date.now()) - monday(c0)) / (7 * DAY))); return { week: w % 6 + 1, n: Math.floor(w / 6) + 1, deload: w % 6 === 5 } }
-const nextSid = () => { const l = S.hist[S.hist.length - 1]; if (!l) return SIDS[0]; return SIDS[(SIDS.indexOf(l.sid) + 1) % PW] };
+const nextSid = () => { const l = S.hist[S.hist.length - 1]; if (!l) return SIDS[0]; const k = SESS[l.sid] ? l.sid : OLDMAP[l.sid]; return SIDS[(SIDS.indexOf(k) + 1) % PW] };
 const weekCount = () => S.hist.filter(e => e.d >= monday(Date.now())).length;
 function cardioWeek(a, b) { let m = 0; S.hist.forEach(e => { if (e.d >= a && e.d < b && e.cardio && e.cardio.done) m += e.cardio.min }); S.extra.forEach(x => { if (x.d >= a && x.d < b) m += x.min }); return m }
 function estMin(L) { let s = 300; L.forEach(id => { const e = EX[id]; if (e.type === "cardio") return; const w = e.unit === "s" ? e.max : 40; s += nS(e) * (e.rest + w * (e.uni ? 2 : 1)) }); return Math.round(s / 300) * 5 }
@@ -279,7 +281,7 @@ function brandBar(right) { return `<div class="brand"><span class="lg">${markSvg
 
 function onb() {
   const dots = `<div class="dots">${[0, 1, 2].map(i => `<i class="${i <= onbStep ? "on" : ""}"></i>`).join("")}</div>`;
-  if (onbStep === 0) return `<div class="onb"><svg class="mk" viewBox="0 0 100 100">${MARK}</svg>${dots}<h1 class="t">Sec. Défini.<br><span class="gt">Tracé.</span></h1><p class="mute" style="font-size:16px;margin-top:12px">Ton programme de muscu Basic-Fit, réglé sur toi : 4 séances par semaine (bras et abdos en priorité), tapis incliné, et une progression qui s’adapte à chaque série.</p><button class="go" data-onb="1">Commencer</button></div>`;
+  if (onbStep === 0) return `<div class="onb"><svg class="mk" viewBox="0 0 100 100">${MARK}</svg>${dots}<h1 class="t">Sec. Défini.<br><span class="gt">Tracé.</span></h1><p class="mute" style="font-size:16px;margin-top:12px">Ton programme de muscu Basic-Fit, réglé sur toi : 3 séances par semaine, 4 si tu es chaud (abdos et bras en priorité), tapis incliné, et une progression qui s’adapte à chaque série.</p><button class="go" data-onb="1">Commencer</button></div>`;
   if (onbStep === 1) { const p = S.prof; const st = (k, v, s) => `<div class="stp"><button data-pf="${k}:-${s}" aria-label="Moins">−</button><input inputmode="decimal" data-pfi="${k}" value="${fmtN(v)}"><button data-pf="${k}:${s}" aria-label="Plus">+</button></div>`; return `<div class="onb">${dots}<h1 class="t">Toi</h1><p class="mute">Pour calculer tes objectifs de protéines et suivre ta sèche.</p><div class="fl"><label>Prénom</label><input class="fi" style="width:100%" id="pfn" value="${esc(p.name)}" autocomplete="given-name"></div><div class="fl"><label>Poids (kg)</label>${st("kg", p.kg, 0.5)}</div><div class="fl"><label>Taille (cm)</label>${st("cm", p.cm, 1)}</div><div class="fl"><label>Âge</label>${st("age", p.age, 1)}</div><button class="go" data-onb="2">Suivant</button></div>` }
   return `<div class="onb" style="justify-content:flex-start;padding-top:10px">${dots}<h1 class="t">Tes charges</h1><p class="mute">Mets ce que tu soulèves déjà. Pour les tractions et les dips, c’est l’aide (5 kg pour toi). Si tu ne sais pas, laisse : l’appli ajustera dès la 1re séance.</p><div class="cardc">${loadsList()}</div><button class="go" data-onb="3">C’est parti</button></div>`;
 }
@@ -304,7 +306,7 @@ const feelBtns = (it, i) => [["easy", "Trop facile"], ["ok", "Parfait"], ["hard"
 
 /* ===== v6 : accueil, séance une machine à la fois ===== */
 const TH = id => `img/t/${id}.webp`;
-const wkDone = () => { const m = monday(Date.now()); return new Set(S.hist.filter(h => h.d >= m).map(h => h.sid)) };
+const wkDone = () => { const m = monday(Date.now()); return new Set(S.hist.filter(h => h.d >= m).map(h => SESS[h.sid] ? h.sid : OLDMAP[h.sid])) };
 function doseB(id) { const e = EX[id]; if (e.type === "cardio") return `${id === "stairs" ? S.ce.min : S.cd.min} min`; return e.inc ? `${fmtN(curW(id))} kg` : e.unit === "s" ? "gainage" : "sans charge" }
 function doseS(id) { const e = EX[id]; if (e.type === "cardio") return id === "stairs" ? `niveau ${S.ce.niv}` : `pente ${fmtN(S.cd.pente)} % · ${fmtN(S.cd.vit)} km/h`; return `${nS(e)} × ${e.min}–${e.max}${e.unit === "s" ? " s" : ""}${e.assist ? " · aide" : ""}` }
 function mrow(id, attrs, extra = "") { const e = EX[id]; return `<li><button class="mr" ${attrs}><img src="${TH(id)}" alt="" loading="lazy" data-myph="${id}"><span class="mrn"><b>${e.n}</b><small>${esc(e.m)}</small></span><span class="mrd"><b>${doseB(id)}</b><small>${doseS(id)}</small></span>${extra}</button></li>` }
@@ -315,7 +317,7 @@ function home() {
   return `<header class="top7"><span class="lg7">${markSvg()}<b>TRACÉ</b></span><button class="phc7" data-plan><i></i>${PH.deload ? "Semaine allégée" : `Phase ${PH.i + 1} · ${PH.n}`}</button></header>
   <p class="date7">${dt.charAt(0).toUpperCase() + dt.slice(1)}${S.cur ? " · séance en cours" : sid === nextSid() ? "" : " · au choix"}</p>
   <h1 class="h7">${se.name}</h1>
-  <div class="sid7" role="group" aria-label="Choisir la séance">${SIDS.map(k => `<button data-pick="${k}" class="${k === sid ? "on" : ""}${done.has(k) ? " ok" : ""}" aria-pressed="${k === sid}"><b>${k}</b><span>${SESS[k].tag}</span>${done.has(k) ? `<i aria-label="faite cette semaine"></i>` : ""}</button>`).join("")}</div>
+  <div class="sid7" role="group" aria-label="Choisir la séance">${SIDS.map(k => `<button data-pick="${k}" class="${k === sid ? "on" : ""}${done.has(k) ? " ok" : ""}" aria-pressed="${k === sid}" aria-label="${SESS[k].name}"><b>${SESS[k].t1}</b><span>${SESS[k].t2}</span>${done.has(k) ? `<i aria-label="faite cette semaine"></i>` : ""}</button>`).join("")}</div>
   <button class="stage7 hero7" data-ex="${first}" data-ctx="${sid}:${fi}" aria-label="Voir le mouvement : ${esc(EX[first].n)}"><img src="${TH(first)}" alt="" data-myph="${first}"><span class="cap7"><small>Tu commences par</small><b>${EX[first].n}</b></span><span class="see7"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>Mouvement</span></button>
   <p class="meta7"><b>${nM} machines</b> puis ${S.cmode === "esc" ? "l’escalier" : "le tapis"}, environ <b>${Math.floor(tot / 60) ? Math.floor(tot / 60) + " h " + String(tot % 60).padStart(2, "0") : tot + " min"}</b>.</p>
   <button class="go go7" data-start="${sid}">${going ? "Reprendre la séance" : "Démarrer la séance"}</button>
@@ -339,7 +341,7 @@ function workout() {
   const nxt = c.items.findIndex((x, k) => k > i && !isDone(x)), nxt2 = nxt >= 0 ? nxt : c.items.findIndex((x, k) => k !== i && !isDone(x));
   const nextBtn = nxt2 >= 0 ? `<button class="go go7" data-go="${nxt2}">${c.items[nxt2].cardio ? (c.items[nxt2].cardio.mode === "esc" ? "Passer à l’escalier" : "Passer au tapis") : "Machine suivante"}</button>` : `<button class="go go7" data-finish>Terminer la séance</button>`;
   const anyDone = c.items.some(x => x.cardio ? x.cardio.done : x.sets.some(s => s.done));
-  let h = `<header class="wh7"><button class="ib7" data-wmenu aria-label="Options de la séance"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button><div class="wt7"><small>Séance ${c.sid}${c.deload ? " · allégée" : ""} · ${cd ? (esq ? "escalier" : "tapis") : `machine ${mi}/${nM}`}</small><b>${se.name}</b></div><span class="clk7 num" id="elapsed">${mmss((Date.now() - c.start) / 1000)}</span><button class="ib7" data-mus aria-label="${S.music.pl.length ? "Lancer ma playlist : " + esc(S.music.pl[0].n) : "Musique"}"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></button></header>
+  let h = `<header class="wh7"><button class="ib7" data-wmenu aria-label="Options de la séance"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button><div class="wt7"><small>${c.deload ? "Séance allégée · " : ""}${cd ? (esq ? "escalier" : "tapis") : `machine ${mi}/${nM}`}</small><b>${se.name}</b></div><span class="clk7 num" id="elapsed">${mmss((Date.now() - c.start) / 1000)}</span><button class="ib7" data-mus aria-label="${S.music.pl.length ? "Lancer ma playlist : " + esc(S.music.pl[0].n) : "Musique"}"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></button></header>
   <div class="seg7" role="group" aria-label="Machines de la séance">${c.items.map((x, k) => `<button data-go="${k}" class="${k === i ? "on" : ""}${isDone(x) ? " ok" : ""}" aria-label="${esc(EX[x.id].n)}${isDone(x) ? ", faite" : ""}"></button>`).join("")}</div>
   <div class="stage7 wk7"><img src="${TH(xv.id)}" alt="" data-myph="${xv.id}"><button class="see7" data-ex="${xv.id}" data-ctx="${esq ? "" : c.sid + ":" + sessEx(c.sid).indexOf(it.id)}"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>Voir le mouvement</button></div>
   <h1 class="h7 ex7">${xv.n}</h1><p class="lab7"><b>${esc(xv.m)}</b>${xv.zn ? `<span>${xv.zn}</span>` : ""}</p>`;
@@ -420,7 +422,7 @@ async function showMyPhoto6(id) {
 function doneV() {
   const e = lastDone; if (!e) { view = "home"; return home() }
   const ent = e.ent, prev = [...S.hist].reverse().find(h => h !== ent && h.sid === ent.sid && !h.deload), v = volOf(ent), pv = prev ? volOf(prev) : 0, dv = pv ? Math.round((v / pv - 1) * 100) : null;
-  return `<div class="done-h"><span class="big">✓</span><h1 class="t" style="margin-top:16px">Séance ${ent.sid} validée</h1><p class="mute">${fmtD(ent.d)} · ${esc(SESS[ent.sid].name)}</p></div>
+  return `<div class="done-h"><span class="big">✓</span><h1 class="t" style="margin-top:16px">${esc(sNm(ent.sid))} validée</h1><p class="mute">${fmtD(ent.d)}</p></div>
   <div class="stats"><div><b>${ent.dur} min</b><span>durée</span></div><div><b>${fmtK(v)}</b><span>volume soulevé${dv != null ? ` · <span class="${dv >= 0 ? "up" : ""}">${dv >= 0 ? "+" : ""}${dv} %</span>` : ""}</span></div><div><b>${ent.ex.reduce((a, x) => a + x.s.length, 0)}</b><span>séries</span></div><div><b>${e.prs.length}</b><span>record${e.prs.length > 1 ? "s" : ""}</span></div></div>
   ${e.xp ? (() => { const a = level(e.xp[0]), b = level(e.xp[1]), up = b.L > a.L; return `<section class="cardc xpc${up ? " lvup" : ""}"><div class="lvh"><span class="md on${up ? " big" : ""}">${b.L}</span><div><p class="kick">${up ? "Niveau supérieur" : "Niveau " + b.L + ", " + b.rank}</p><h2 class="t">+${fmtXP(e.xp[1] - e.xp[0])} XP</h2>${up ? `<p class="mute" style="margin:2px 0 0">Niveau ${b.L} atteint${b.rank !== a.rank ? ` · nouveau rang : <b>${b.rank}</b>` : ""}</p>` : ""}</div></div><div class="meter"><i style="width:${(b.cur / b.need * 100).toFixed(1)}%"></i></div><div class="ml"><span>${fmtXP(b.cur)} / ${fmtXP(b.need)} XP</span><span>niveau ${b.L + 1} dans ${fmtXP(b.need - b.cur)} XP</span></div></section>` })() : ""}
   ${e.prs.length ? `<section class="cardc"><h2 class="gt">Records battus</h2><ul class="sum">${e.prs.map(n => `<li><span>${esc(n)}</span><span class="up">nouveau record</span></li>`).join("")}</ul></section>` : ""}
@@ -500,7 +502,7 @@ function prog() {
   const m = monday(Date.now()), tv = S.hist.reduce((a, h) => a + volOf(h), 0), ms = muscleSets(m, m + 7 * DAY);
   let wkOk = 0; for (let i = 0; i < 52; i++) { const a = m - i * 7 * DAY; if (S.hist.filter(h => h.d >= a && h.d < a + 7 * DAY).length >= 3) wkOk++; else if (i > 0) break }
   const recs = Object.keys(EX).filter(id => EX[id].type !== "cardio").map(id => { const s = exSeries(id); if (!s.length) return null; let b = s[0]; s.forEach(x => { if (x.v > b.v) b = x }); return [id, b] }).filter(Boolean);
-  const hist = S.hist.slice(-15).reverse().map(e => `<details><summary><span><i class="dot" style="${kv(e.sid)}"></i>Séance ${e.sid} · ${fmtD(e.d)}${e.deload ? " · allégée" : ""}</span><span class="mute">${e.dur} min · ${fmtK(volOf(e))}</span></summary><ul>${e.ex.map(x => `<li><b>${EX[x.id].n}</b> : ${x.s.map(p => setTxt(EX[x.id], p)).join(" · ")}</li>`).join("")}<li><b>Marche</b> : ${e.cardio && e.cardio.done ? `${e.cardio.min} min · ${fmtN(e.cardio.pente)} %` : "pas faite"}</li></ul></details>`).join("");
+  const hist = S.hist.slice(-15).reverse().map(e => `<details><summary><span><i class="dot" style="${kv(e.sid)}"></i>${esc(sNm(e.sid))} · ${fmtD(e.d)}${e.deload ? " · allégée" : ""}</span><span class="mute">${e.dur} min · ${fmtK(volOf(e))}</span></summary><ul>${e.ex.map(x => `<li><b>${EX[x.id].n}</b> : ${x.s.map(p => setTxt(EX[x.id], p)).join(" · ")}</li>`).join("")}<li><b>Marche</b> : ${e.cardio && e.cardio.done ? `${e.cardio.min} min · ${fmtN(e.cardio.pente)} %` : "pas faite"}</li></ul></details>`).join("");
   const tabs = `<div class="ptabs" role="tablist" aria-label="Rubriques">${[["corps", "Corps"], ["force", "Force"], ["seances", "Séances"], ["coach", "Coach"]].map(([k, l]) => `<button role="tab" aria-selected="${pTab === k}" class="${pTab === k ? "on" : ""}" data-ptab="${k}">${l}</button>`).join("")}</div>`;
   const head = `${brandBar()}<h1 class="t">Tes progrès</h1>${tabs}`;
   if (pTab === "corps") return head + bodyTab();
@@ -529,7 +531,7 @@ function coachV(inner) {
   <section class="cardc hl"><h2>Les règles du jeu</h2>
   <details><summary>Abdos visibles : la vraie équation <span>›</span></summary><p class="mute">Tes abdos sont déjà là, sous une couche de gras. Pour les voir : baisser ton taux de gras (alimentation + tapis incliné) et les muscler (crunch, relevés de jambes, gainage). On ne peut pas brûler le gras d’un seul endroit : les poignées d’amour partent avec le reste, souvent en dernier. Suis ton tour de taille.</p></details>
   <details><summary>Manger pour sécher <span>›</span></summary><p class="mute">Léger déficit : environ 300 à 400 kcal de moins que ce que tu dépenses, pas un régime strict. Protéines : 1,6 à 2 g par kg, soit ${Math.round(S.prof.kg * 1.6)} à ${Math.round(S.prof.kg * 2)} g par jour pour toi (viande, poisson, œufs, skyr, fromage blanc, légumineuses, whey si besoin). Bon rythme : 0,3 à 0,5 kg perdu par semaine.</p></details>
-  <details><summary>Ta semaine type <span>›</span></summary><p class="mute">4 séances : A, B, C, D, dans l’ordre, par exemple lundi, mardi, jeudi, samedi. Jamais les deux séances bras deux jours de suite. Chaque séance finit par le tapis incliné. Un jour off, 30 min de marche en plus accélèrent la sèche. Dors 8 h.</p></details>
+  <details><summary>Ta semaine type <span>›</span></summary><p class="mute">3 séances qui tournent dans l’ordre : Pecs & Dos, Bras & Épaules, Jambes & Abdos. Par exemple lundi, mercredi, vendredi. Une 4e séance si tu es chaud : tu continues simplement la boucle. Chaque séance finit par le tapis incliné ou l’escalier. Un jour off, 30 min de marche en plus accélèrent la sèche. Dors 8 h.</p></details>
   <details><summary>Comment l’appli progresse <span>›</span></summary><p class="mute">Toutes tes séries au haut de la fourchette → la charge monte (l’aide baisse pour les tractions et les dips). « Trop facile » → elle monte plus vite. Sous la fourchette deux fois → elle baisse un peu. Bloqué 3 séances → −10 % pour relancer. Tu peux toujours mettre ta propre charge : l’appli repart de ce que tu as vraiment fait.</p></details>
   <details><summary>Sécurité <span>›</span></summary><p class="mute">La brûlure dans le muscle, c’est normal. Une douleur dans une articulation (genou, épaule, coude, dos), non : arrête l’exercice, baisse la charge ou prends l’alternative.</p></details></section>`;
 }
@@ -609,12 +611,14 @@ const ytS = q => `https://m.youtube.com/results?search_query=${encodeURIComponen
 const hostOf = u => { try { return new URL(u).hostname.replace(/^(www|m)\./, "") } catch (e) { return "" } };
 // Ouvre un lien externe. Appli installée : via Brave (brave://open-url). Déjà dans un navigateur : nouvel onglet.
 const standalone = () => (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
+const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1), ANDR = /Android/.test(navigator.userAgent);
+function braveUrl(u) { return IOS ? "brave://open-url?url=" + encodeURIComponent(u) : ANDR ? "intent://" + u.replace(/^https:\/\//, "") + "#Intent;scheme=https;package=com.brave.browser;S.browser_fallback_url=" + encodeURIComponent(u) + ";end" : "" }
 function openOut(u) {
   if (!/^https:\/\//.test(u)) return;
-  const viaBrave = S.music.br !== false && standalone(), a = document.createElement("a");
-  a.href = viaBrave ? "brave://open-url?url=" + encodeURIComponent(u) : u; if (!viaBrave) { a.target = "_blank"; a.rel = "noopener" }
+  const b = S.music.br !== false ? braveUrl(u) : "", a = document.createElement("a");
+  a.href = b || u; if (!b) { a.target = "_blank"; a.rel = "noopener" }
   document.body.appendChild(a); a.click(); a.remove();
-  if (viaBrave) { const t0 = Date.now(); setTimeout(() => { if (document.visibilityState === "visible" && Date.now() - t0 < 4000) ask(`<h2>Brave ne s’est pas ouvert ?</h2><p class="mute">Ouvre la playlist ici, ou copie le lien pour le coller dans Brave.</p>`, [["Ouvrir ici", "", () => { window.open(u, "_blank", "noopener") }], ["Copier le lien", "sec", () => { try { navigator.clipboard.writeText(u).then(() => toast("Lien copié : colle-le dans Brave.")) } catch (e) { } }], ["Fermer", "sec", () => { }]]) }, 1600) }
+  if (b) { const t0 = Date.now(); setTimeout(() => { if (document.visibilityState === "visible" && Date.now() - t0 < 4000) ask(`<h2>Brave ne s’est pas ouvert ?</h2><p class="mute">Vérifie que Brave est installé, puis réessaie. Sinon, copie le lien et colle-le dans la barre d’adresse de Brave.</p>`, [["Réessayer dans Brave", "pri", () => { location.href = b }], ["Copier le lien", "sec", () => { try { navigator.clipboard.writeText(u); toast("Lien copié : colle-le dans Brave.") } catch (e) { } }], ["Fermer", "", () => { }]]) }, 1600) }
 }
 let plMsg = "";
 /* ================= musique : façon Spotify, lecture dans Brave ================= */
@@ -826,7 +830,7 @@ function gTick() {
 function gToggle() { if (!G.k) return; G.paused = !G.paused; if (G.paused) G.left = Math.max(0, (G.end - Date.now()) / 1000); else G.end = Date.now() + G.left * 1000; if (G.pl && G.pl.playing === G.paused) G.pl.toggle(); const t = $("#gtog"); if (t) { t.innerHTML = G.paused ? IC.play : IC.pause; t.setAttribute("aria-label", G.paused ? "Reprendre" : "Pause") } }
 function gEnd() {
   const k = G.k, D = GUIDES[k]; clearInterval(G.iv); if (G.pl) { G.pl.stop(); G.pl = null } cue("finish");
-  const nx = S.cur ? `<button class="go" data-gclose>Retour à ma séance ${S.cur.sid}</button>` : k === "warm" ? `<button class="go" data-gstart>Lancer la séance ${pick || nextSid()}</button><button class="ghost" data-gclose>Fermer</button>` : `<button class="go" data-gclose>Terminer</button>`;
+  const nx = S.cur ? `<button class="go" data-gclose>Retour à ma séance</button>` : k === "warm" ? `<button class="go" data-gstart>Lancer : ${esc(sNm(pick || nextSid()))}</button><button class="ghost" data-gclose>Fermer</button>` : `<button class="go" data-gclose>Terminer</button>`;
   $("#guidec").innerHTML = `<header class="sh-h"><button class="x" data-gclose aria-label="Fermer">✕</button><div><p>${D.t}</p><h2 class="t">C’est fait</h2></div></header><div class="done-h"><span class="big">✓</span><h1 class="t" style="margin-top:16px">${D.t} terminé${k === "warm" ? "" : "s"}</h1><p class="mute" style="max-width:420px;margin:8px auto 0">${D.end}</p></div>${nx}`;
 }
 
@@ -1124,13 +1128,13 @@ document.addEventListener("click", e => {
   if (d.v3v) { const c = exOpen ? sp : G.pl; if (c && c.view) { c.view(d.v3v); document.querySelectorAll("[data-v3a]").forEach(x => x.classList.remove("on")) } return }
   if ("v3a" in d) { const c = exOpen ? sp : G.pl; if (c && c.auto) b.classList.toggle("on", c.auto()); return }
   if (d.speed) { if (sp) sp.setSpeed(+d.speed); document.querySelectorAll("[data-speed]").forEach(x => x.classList.toggle("on", x === b)); return }
-  if (d.swap) { const [sid, ix, id] = ij(d.swap), i = +ix; if (!SESS[sid] || !EX[id]) return; const was = sessEx(sid)[i]; S.swap[sid] = S.swap[sid] || {}; if (SESS[sid].ex[i] === id) delete S.swap[sid][i]; else S.swap[sid][i] = id; if (S.cur && S.cur.sid === sid) { const k = S.cur.items.findIndex(x => x.id === was && !x.cardio); if (k >= 0 && !S.cur.items[k].sets.some(s => s.done)) S.cur.items[k] = mkItem(id, S.cur.deload) } addLog(`Séance ${sid} : ${EX[id].n} en exercice ${i + 1}.`); save(); exOpen = id; exCtx = `${sid}:${i}`; renderSheet(); render(); return }
+  if (d.swap) { const [sid, ix, id] = ij(d.swap), i = +ix; if (!SESS[sid] || !EX[id]) return; const was = sessEx(sid)[i]; S.swap[sid] = S.swap[sid] || {}; if (SESS[sid].ex[i] === id) delete S.swap[sid][i]; else S.swap[sid][i] = id; if (S.cur && S.cur.sid === sid) { const k = S.cur.items.findIndex(x => x.id === was && !x.cardio); if (k >= 0 && !S.cur.items[k].sets.some(s => s.done)) S.cur.items[k] = mkItem(id, S.cur.deload) } addLog(`${sNm(sid)} : ${EX[id].n} en exercice ${i + 1}.`); save(); exOpen = id; exCtx = `${sid}:${i}`; renderSheet(); render(); return }
   if (d.mph) { mphFor = d.mph; $("#mphoto").click(); return }
   if (d.mphdel) { const id = d.mphdel; IDB.set("m:" + id, null).then(() => { if (MPU[id]) URL.revokeObjectURL(MPU[id]); delete MPU[id]; spTab = "mv"; renderSheet() }); return }
   if (d.view) { view = d.view === "home" && S.cur ? "work" : d.view; render(); scrollTo(0, 0); return }
   if (d.pick) { pick = d.pick; render(); return }
   if (d.hab) { const k = dkey(Date.now()), o = S.days[k] || { p: false, s: false, e: false, z: false }; o[d.hab] = !o[d.hab]; S.days[k] = o; const ks = Object.keys(S.days).sort(); if (ks.length > 400) ks.slice(0, ks.length - 400).forEach(x => delete S.days[x]); save(); bump(); render(); return }
-  if (d.start) { const k = d.start; if (S.cur && S.cur.sid !== k) { ask(`<h2>Séance ${S.cur.sid} en cours</h2><p class="mute">Tu veux l’abandonner pour commencer la séance ${k} ?</p>`, [["Reprendre la séance " + S.cur.sid, "pri", () => { view = "work"; render() }], ["Abandonner et commencer " + k, "red", () => start(k)]]); return } if (S.cur) { view = "work"; render(); scrollTo(0, 0) } else start(k); return }
+  if (d.start) { const k = d.start; if (S.cur && S.cur.sid !== k) { ask(`<h2>${esc(sNm(S.cur.sid))} en cours</h2><p class="mute">Tu veux l’abandonner pour commencer ${esc(sNm(k))} ?</p>`, [["Reprendre ma séance", "pri", () => { view = "work"; render() }], ["Abandonner et commencer " + k, "red", () => start(k)]]); return } if (S.cur) { view = "work"; render(); scrollTo(0, 0) } else start(k); return }
   if (d.t) { if (d.t === "skip") stopT(); else { T.end = Math.max(Date.now(), T.end + (d.t === "plus" ? 15000 : -15000)); T.dur = Math.max(T.dur, (T.end - Date.now()) / 1000); T.beeped = false; tick() } return }
   if ("bw" in d) { const v = parseFloat(($("#bwv").value || "").replace(",", ".")); if (v > 30 && v < 250) { S.bw.push({ d: Date.now(), kg: Math.round(v * 10) / 10 }); S.prof.kg = Math.round(v * 10) / 10; S.bw = S.bw.slice(-300); autoAdapt(); save(); render() } else $("#bwv").focus(); return }
   if ("bwdel" in d) { S.bw.pop(); save(); render(); return }
@@ -1243,19 +1247,21 @@ $("#mk0").innerHTML = MARK;
 view = S.cur ? "work" : "home";
 checkBadges(true); if (!S.lvl) { S.lvl = level(xpTotal()).L; save() }
 const newPhase = phaseCheck();
-let newProg = false, newBlocks = false;
-if (S.progV === 5) {
-  // même programme, rangé par blocs : on garde les machines remplacées en les suivant à leur nouvelle place
-  const sw = {}; for (const k of SIDS) { const o = S.swap[k] || {}; for (const i in o) { const j = SESS[k].ex.indexOf((SESS5[k] || [])[i]); if (j >= 0 && EX[o[i]]) (sw[k] = sw[k] || {})[j] = o[i] } }
-  S.swap = sw; S.progV = PROG_V; newBlocks = S.onb; addLog("Séances rangées par blocs : gros muscles du jour d’abord, puis épaules, bras, abdos et cardio."); save();
+let newProg = false;
+if (S.progV !== PROG_V) {
+  // les machines que tu avais remplacées restent remplacées si l'exercice est toujours au programme
+  const OLD = S.progV === 6 ? SESS6 : S.progV === 5 ? SESS5 : null, sw = {};
+  for (const k of SIDS) if (S.swap[k]) sw[k] = { ...S.swap[k] };
+  if (OLD) for (const ok in OLD) { const o = S.swap[ok] || {}; for (const i in o) { const orig = OLD[ok][i]; if (!EX[o[i]]) continue; for (const k of SIDS) { const j = SESS[k].ex.indexOf(orig); if (j >= 0 && !(sw[k] && sw[k][j])) (sw[k] = sw[k] || {})[j] = o[i] } } }
+  S.swap = sw; S.progV = PROG_V; if (S.cd.min > 25) S.cd.min = 25; newProg = S.onb;
+  if (newProg) addLog("Programme final : 3 séances, Pecs & Dos, Bras & Épaules, Jambes & Abdos, dans l’ordre et en boucle.");
+  save();
 }
-if (S.progV !== PROG_V) { S.swap = {}; S.progV = PROG_V; if (S.cd.min > 25) S.cd.min = 25; newProg = S.onb; if (newProg) addLog("Nouveau programme complet : 4 séances haut / bas, toutes les machines utiles, bras et abdos à chaque séance."); save() }
 const HS = location.hash.slice(1);
 if (HS === "go") launchToday(true); else if (!HS && S.set.launch === "today") launchToday(false);
 render();
 if (HS === "warm" || HS === "stretch") guideOpen(HS);
-if (newBlocks) ask(`<h2>Séances rangées par blocs</h2><p class="mute" style="margin-top:0">Chaque séance commence par le gros travail du jour (haut du corps ou jambes), puis la finition : épaules, bras, abdos et cardio. Les bras et les abdos reviennent à chaque séance parce que ce sont tes priorités.</p><ul class="sum">${SIDS.map(k => `<li><span><b style="color:var(--${k})">${k}</b> · ${SESS[k].name}</span><b>${SESS[k].sub}</b></li>`).join("")}</ul>`, [["Compris", "pri", () => { }]]);
-else if (newProg) ask(`<h2>Ton nouveau programme</h2><p class="mute" style="margin-top:0">Complet : 4 séances haut / bas sur les machines Basic-Fit, et bras et abdos à chaque séance. Fais-les dans l’ordre A, B, C, D, que tu viennes 3 ou 4 fois par semaine.</p><ul class="sum">${SIDS.map(k => `<li><span><b style="color:var(--${k})">${k}</b> · ${SESS[k].name}</span><b>${SESS[k].ex.length - 1} exos</b></li>`).join("")}</ul><p class="mute">Environ 1 h 15, cardio compris : tapis incliné ou escalier, au choix. Tes charges sont gardées. Touche un exo pour voir le mouvement.</p>`, [["C’est parti", "pri", () => { }]])
+if (newProg) ask(`<h2>Ton programme</h2><p class="mute" style="margin-top:0">3 séances, chacune avec un objectif clair. Fais-les dans l’ordre, en boucle : 3 fois par semaine au minimum, 4 si tu es chaud.</p><ul class="sum">${SIDS.map(k => `<li><span><b style="color:var(--${k})">${SESS[k].name}</b></span><b>${SESS[k].ex.length - 1} exos</b></li>`).join("")}</ul><p class="mute">Environ 1 h 15, cardio compris. Tes charges sont gardées. Ce programme ne bouge plus : ce sont tes charges qui montent.</p>`, [["C’est parti", "pri", () => { }]])
 else if (newPhase) ask(`<h2>Nouvelle phase : ${newPhase.n}</h2><p class="mute" style="margin-top:0">${newPhase.d}</p><p class="mute">Tes charges ont été ajustées automatiquement. J-${daysLeft()} avant l’été.</p>`, [["Go", "pri", () => { }]]);
 addEventListener("hashchange", () => { const h = location.hash.slice(1); if (h === "go") { launchToday(true); render() } else if (h === "warm" || h === "stretch") guideOpen(h); if (h) try { history.replaceState(null, "", location.pathname + location.search) } catch (e) { } });
 if (HS) try { history.replaceState(null, "", location.pathname + location.search) } catch (e) { }

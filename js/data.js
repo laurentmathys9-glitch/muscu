@@ -215,7 +215,7 @@ MUSC["hip-add"]=[["adductors"],[],"hip adductor machine"];
 MUSC["hip-abd"]=[["abductors"],["glutes"],"hip abductor machine"];
 MUS.adductors="Adducteurs";MUS.abductors="Abducteurs";
 // ===== v10 : programme complet 4 séances (haut / bas), toutes les machines Matrix utiles =====
-EX["leg-curl-seated"]={n:"Leg curl assis",m:"SEATED LEG CURL",z:"machines",mu:"Ischio-jambiers (arrière de cuisse)",sets:3,min:10,max:12,rest:90,start:30,inc:5,
+EX["leg-curl-seated"]={n:"Leg curl assis",m:"SEATED LEG CURL",z:"machines",mu:"Ischio-jambiers (arrière de cuisse)",sets:4,min:10,max:12,rest:90,start:30,inc:5,
  why:"Assis, les ischios travaillent étirés : une étude IRM y a mesuré nettement plus de croissance qu’en leg curl allongé.",
  set:"Genoux face au pivot orange, boudin sous le bas des mollets. Descends le coussin du haut sur tes cuisses, juste au-dessus des genoux.",
  how:["Ramène les talons sous le siège le plus loin possible.","Serre 1 s en bas.","Remonte lentement en 3 s jusqu’aux jambes presque tendues."],
@@ -234,12 +234,12 @@ MUSC["leg-curl-seated"]=[["hamstrings"],["calves"],"seated leg curl machine"];
 MUSC["calf-press"]=[["calves"],[],"leg press calf raise"];
 MUSC["stairs"]=[["glutes","quads"],["calves","hamstrings"],"stair climber"];
 const V10={
-"lat-pulldown":{n:"Tirage vertical",m:"LAT PULLDOWN",z:"machines",sets:4,min:8,max:12,rest:105,start:40,
+"lat-pulldown":{n:"Tirage vertical",m:"LAT PULLDOWN",z:"machines",sets:3,min:8,max:12,rest:105,start:40,
  set:"Règle le siège : cuisses bien calées sous les boudins. Poignées (ou barre) prises un peu plus large que les épaules.",how:["Poitrine sortie, tire les coudes vers les poches jusqu’en haut de la poitrine.","Serre le dos 1 s.","Remonte lentement, bras tendus, pour bien étirer le dos."],no:["Te balancer en arrière","Tirer seulement avec les bras"],alt:"Tractions assistées."},
-"lat-raise":{n:"Élévations latérales à la poulie",m:"POULIE BASSE + POIGNÉE",z:"poulies",sets:3,min:12,max:15,rest:60,start:5,inc:2.5,
+"lat-raise":{n:"Élévations latérales à la poulie",m:"POULIE BASSE + POIGNÉE",z:"poulies",sets:4,min:12,max:15,rest:60,start:5,inc:2.5,
  why:"Le muscle qui élargit les épaules : c’est lui qui donne la carrure en V. Charge et reps par bras.",
  set:"Poulie tout en bas, poignée simple. De profil, la poulie à ta gauche : poignée dans la main droite, l’autre main tient la machine.",how:["Bras presque tendu, monte sur le côté jusqu’à l’horizontale.","Pense « coude vers le mur », pas « main vers le plafond ».","Redescends en 2 à 3 s.","Toutes les reps d’un bras, puis tourne-toi pour l’autre."],no:["Hausser les épaules","Monter plus haut que l’épaule","Balancer le buste"],alt:"Développé épaules machine."},
-"rear-delt":{n:"Oiseau machine",m:"PECTORAL FLY / REAR DELT",z:"machines",sets:4,min:12,max:15,rest:60,start:20,
+"rear-delt":{n:"Oiseau machine",m:"PECTORAL FLY / REAR DELT",z:"machines",sets:3,min:12,max:15,rest:60,start:20,
  set:"La machine du pec fly, assis dans l’autre sens : poitrine contre le dossier. Poignées réglées tout devant, à hauteur d’épaules.",how:["Bras presque tendus, ouvre les bras jusqu’à faire une croix.","Serre 1 s, omoplates rapprochées.","Reviens lentement."],no:["Plier les bras pour tirer","Donner de l’élan"],alt:"Face pull à la poulie haute avec la corde."},
 "assisted-dip":{n:"Dips assistés",m:"ASSISTED CHIN / DIP",z:"machines",sets:3,min:6,max:10,rest:90,start:25,
  set:"Choisis l’aide sur la pile : plus il y a de poids, plus tu es aidé. Genoux sur la plateforme, mains sur les poignées parallèles.",how:["Buste un peu penché en avant, descends jusqu’aux coudes à 90°.","Pousse jusqu’aux bras tendus.","Coudes vers l’arrière, pas écartés."],no:["Descendre trop bas","Hausser les épaules"],alt:"Machine à triceps (SEATED DIP)."},
@@ -258,20 +258,23 @@ for(const k in V10)Object.assign(EX[k],V10[k]);
 for(const k in EX)EX[k].zn=ZN[EX[k].z]||"";
 for(const k in MUSC){EX[k].mp=MUSC[k][0];EX[k].ms=MUSC[k][1];EX[k].yt=MUSC[k][2]}
 for(const k in EX)EX[k].id=k;
+// ===== v12 : programme final, 3 séances nommées par muscles, dans l'ordre, en boucle =====
 export const SESS={
- A:{tag:"Haut",name:"Haut du corps 1",sub:"Pecs, dos, épaules, puis bras",ex:["chest-press","lat-pulldown","shoulder-press","seated-row","lat-raise","biceps-machine","triceps-dip","cardio"]},
- B:{tag:"Jambes",name:"Jambes 1",sub:"Cuisses et ischios, puis bras et abdos",ex:["leg-press","leg-curl-seated","leg-ext","hip-add","cable-curl","triceps-rope","crunch-machine","leg-raise","cardio"]},
- C:{tag:"Haut",name:"Haut du corps 2",sub:"Haut des pecs, dos, épaules, puis bras et abdos",ex:["incline-press","assisted-pullup","pec-deck","rear-delt","lat-raise","larry-scott","overhead-tri","crunch-machine","cardio"]},
- D:{tag:"Jambes",name:"Jambes 2",sub:"Squat, fessiers, mollets, puis épaules, bras et abdos",ex:["smith-squat","leg-curl","hip-abd","calf-press","lat-raise","hammer-rope","triceps-rope","leg-raise","cardio"]}
+ PD:{t1:"Pecs",t2:"& Dos",name:"Pecs & Dos",sub:"Pecs et dos en alternance, puis abdos",ex:["chest-press","lat-pulldown","incline-press","seated-row","pec-deck","assisted-pullup","crunch-machine","cardio"]},
+ BE:{t1:"Bras",t2:"& Épaules",name:"Bras & Épaules",sub:"Épaules, puis bras (machines, puis poulie avec la corde), puis abdos",ex:["shoulder-press","lat-raise","rear-delt","biceps-machine","triceps-dip","hammer-rope","overhead-tri","leg-raise","cardio"]},
+ JA:{t1:"Jambes",t2:"& Abdos",name:"Jambes & Abdos",sub:"Cuisses, ischios, mollets, puis abdos",ex:["leg-press","leg-curl-seated","leg-ext","hip-add","calf-press","crunch-machine","leg-raise","cardio"]}
 };
-// ancien ordre (programme v5) : sert à garder les remplacements de machines quand l'ordre change
+// anciens programmes : noms (historique) et ordre (remplacements de machines gardés)
+export const OLDN={A:"Ancienne séance A",B:"Ancienne séance B",C:"Ancienne séance C",D:"Ancienne séance D"};
+export const OLDMAP={A:"PD",B:"JA",C:"PD",D:"JA"};
+export const SESS6={A:["chest-press","lat-pulldown","shoulder-press","seated-row","lat-raise","biceps-machine","triceps-dip","cardio"],B:["leg-press","leg-curl-seated","leg-ext","hip-add","cable-curl","triceps-rope","crunch-machine","leg-raise","cardio"],C:["incline-press","assisted-pullup","pec-deck","rear-delt","lat-raise","larry-scott","overhead-tri","crunch-machine","cardio"],D:["smith-squat","leg-curl","hip-abd","calf-press","lat-raise","hammer-rope","triceps-rope","leg-raise","cardio"]};
 export const SESS5={A:["chest-press","lat-pulldown","shoulder-press","seated-row","lat-raise","biceps-machine","triceps-dip","crunch-machine","cardio"],B:["leg-press","leg-curl-seated","leg-ext","hip-add","cable-curl","triceps-rope","leg-raise","cardio"],C:["incline-press","assisted-pullup","pec-deck","rear-delt","lat-raise","larry-scott","overhead-tri","crunch-machine","cardio"],D:["smith-squat","leg-curl","leg-ext","hip-abd","calf-press","hammer-rope","triceps-rope","leg-raise","cardio"]};
-// blocs d'une séance : le gros travail du jour d'abord, puis la finition
+// blocs d'une séance, pour que la liste se lise d'un coup d'œil
 const LEGM=["quads","hamstrings","glutes","calves","adductors","abductors"],ARMM=["biceps","triceps","forearms"];
-export function blockOf(sid,id){const e=EX[id];if(!e)return"";if(e.type==="cardio")return"Cardio";if(e.mp.includes("abs"))return"Abdos";if(e.mp.every(m=>ARMM.includes(m)))return"Bras";if(e.mp.some(m=>LEGM.includes(m)))return"Jambes";return SESS[sid]&&SESS[sid].tag==="Jambes"?"Épaules":"Pecs, dos, épaules"}
+export function blockOf(sid,id){const e=EX[id];if(!e)return"";if(e.type==="cardio")return"Cardio";if(e.mp.includes("abs"))return"Abdos";if(e.mp.every(m=>ARMM.includes(m)))return"Bras";if(e.mp.some(m=>LEGM.includes(m)))return"Jambes";if(e.mp.every(m=>/^delt-/.test(m)))return"Épaules";return"Pecs & dos"}
 // exercices polyarticulaires (les "gros" exercices)
 export const COMP=["leg-press","chest-press","shoulder-press","assisted-pullup","seated-row","lat-pulldown","incline-press","smith-squat","assisted-dip"];
 // muscles prioritaires : +1 série dans les phases de volume
 export const PRIO=["biceps","triceps","chest","delt-side","abs"];
 // regroupement pour le volume par muscle
-export const GROUPS=[["abs","Abdos",["abs","obliques"],12],["arms-b","Biceps",["biceps"],12],["arms-t","Triceps",["triceps"],12],["chest","Pecs",["chest"],10],["delts","Épaules",["delt-side","delt-front","delt-rear"],12],["back","Dos",["lats","midback","traps"],12],["quads","Quadriceps",["quads"],10],["post","Ischios & fessiers",["hamstrings","glutes"],8],["calves","Mollets",["calves"],3],["hips","Adducteurs & abducteurs",["adductors","abductors"],6]];
+export const GROUPS=[["abs","Abdos",["abs","obliques"],12],["arms-b","Biceps",["biceps"],9],["arms-t","Triceps",["triceps"],9],["chest","Pecs",["chest"],9],["delts","Épaules",["delt-side","delt-front","delt-rear"],10],["back","Dos",["lats","midback","traps"],10],["quads","Quadriceps",["quads"],7],["post","Ischios & fessiers",["hamstrings","glutes"],5],["calves","Mollets",["calves"],3],["hips","Adducteurs & abducteurs",["adductors","abductors"],3]];

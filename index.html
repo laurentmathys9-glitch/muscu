@@ -14,7 +14,7 @@
 <style>
 /* TRACÉ — charte : fond encre, surfaces graphite, accent braise (orange → rouge), séances A braise / B azur / C or / D violet. Chiffres et titres en Big Shoulders (embarquée). */
 :root{color-scheme:dark;--bg:#0a0b0e;--card:#14171d;--card2:#1b1f27;--soft:#20252e;--line:#252a34;--ink:#f3f5f8;--mute:#8d96a3;--mus:#2c323c;--mus2:#1e232b;
- --br1:#ff8a2e;--br2:#ff4a24;--br3:#e5173c;--grad:linear-gradient(135deg,#ff8a2e 0%,#ff4a24 52%,#e5173c 100%);--A:#ff5a24;--B:#2f80ff;--C:#ffbf1a;--D:#a05cff;--ok:#2ed47a;--warn:#ffbf1a;--bad:#ff4a5a;--s:var(--A);--on:#fff}
+ --br1:#ff8a2e;--br2:#ff4a24;--br3:#e5173c;--grad:linear-gradient(135deg,#ff8a2e 0%,#ff4a24 52%,#e5173c 100%);--A:#ff5a24;--B:#2f80ff;--C:#ffbf1a;--D:#a05cff;--PD:#ff5a24;--BE:#2f80ff;--JA:#ffbf1a;--ok:#2ed47a;--warn:#ffbf1a;--bad:#ff4a5a;--s:var(--A);--on:#fff}
 :root[data-theme=light]{color-scheme:light;--bg:#f3f2ee;--card:#fff;--card2:#f7f6f2;--soft:#eceae4;--line:#e2dfd7;--ink:#111317;--mute:#5d646e;--mus:#d7d3ca;--mus2:#e8e5de;--ok:#16a35a}
 @media(prefers-color-scheme:light){:root[data-theme=auto]{color-scheme:light;--bg:#f3f2ee;--card:#fff;--card2:#f7f6f2;--soft:#eceae4;--line:#e2dfd7;--ink:#111317;--mute:#5d646e;--mus:#d7d3ca;--mus2:#e8e5de;--ok:#16a35a}}
 *{box-sizing:border-box;min-width:0}
@@ -680,7 +680,7 @@ nav button.on svg{stroke:var(--acc);filter:drop-shadow(0 0 7px rgba(255,90,31,.5
 .phc7 i{width:7px;height:7px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 3px rgba(255,90,31,.2),0 0 10px var(--acc)}
 .date7{margin:24px 2px 0;color:var(--mute);font-size:14.5px;font-weight:600}
 .h7{font:700 clamp(42px,12vw,54px)/.94 var(--fd);margin:6px 0 0;letter-spacing:-.006em;text-wrap:balance}
-.sid7{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:18px 0 14px;padding:4px;border-radius:18px;background:var(--card);box-shadow:var(--hair)}
+.sid7{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:18px 0 14px;padding:4px;border-radius:18px;background:var(--card);box-shadow:var(--hair)}
 .sid7 button{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px 7px;border-radius:14px;color:var(--mute);transition:background .2s,color .2s}
 .sid7 b{font:600 19px/1 var(--fn)}.sid7 span{font-size:12px;font-weight:650}
 .sid7 button.on{background:var(--ink);color:var(--bg)}
