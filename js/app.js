@@ -57,7 +57,7 @@ function clean(d) {
   if (Array.isArray(mu.pl)) o.music.pl = mu.pl.filter(x => x && /^https:\/\/[^\s"'<>]{4,600}$/.test(String(x.u))).slice(0, 30).map(x => ({ id: String(x.id || Math.random().toString(36).slice(2)).slice(0, 20), n: String(x.n || "Playlist").slice(0, 40), u: String(x.u) }));
   o.music.mp = Array.isArray(mu.mp) ? mu.mp.filter(p => p && Array.isArray(p.tr)).slice(0, 30).map(p => ({ id: String(p.id || Math.random().toString(36).slice(2)).replace(/[^\w-]/g, "").slice(0, 20) || Math.random().toString(36).slice(2, 10), n: String(p.n || "Ma playlist").slice(0, 40), at: num(p.at) || Date.now(), tr: p.tr.filter(t => t && /^[\w-]{11}$/.test(String(t.v))).slice(0, 50).map(t => ({ v: String(t.v), t: String(t.t || "Son").slice(0, 100), a: String(t.a || "").slice(0, 80), s: K.STY[t.s] ? t.s : "perso", d: Math.min(3600, num(t.d) || 210) })) })) : [];
   o.music.last = mu.last && /^(mix|pl)$/.test(mu.last.k) && /^[\w-]{1,24}$/.test(String(mu.last.id)) ? { k: mu.last.k, id: String(mu.last.id) } : null;
-  o.music.shuf = mu.shuf === true; o.music.chk = num(mu.chk) || 0;
+  o.music.shuf = mu.shuf === true; o.music.chk = num(mu.chk) || 0; o.music.src = mu.src === "live" ? "live" : "yt";
   o.music.bad = Array.isArray(mu.bad) ? mu.bad.filter(v => /^[\w-]{11}$/.test(String(v))).slice(0, 200) : [];
   if (Array.isArray(mu.lib)) o.music.lib = mu.lib.filter(x => x && ["au", "file"].includes(x.k) && /^[\w-]{1,64}$/.test(String(x.v))).slice(0, 500).map(x => ({ id: String(x.id || Math.random().toString(36).slice(2)).slice(0, 20), k: x.k, v: String(x.v), t: String(x.t || "Son").slice(0, 120), a: String(x.a || "").slice(0, 80), art: /^https:\/\/[^\s"'<>]+$/.test(String(x.art || "")) ? String(x.art) : "", dur: num(x.dur) }));
   if (Array.isArray(d.pics)) o.pics = d.pics.filter(p => p && /^[\w]{4,24}$/.test(String(p.id)) && ["face", "profil", "dos"].includes(p.k) && num(p.d)).slice(-300).map(p => ({ id: String(p.id), d: num(p.d), k: p.k })).sort((a, b) => a.d - b.d);
@@ -569,7 +569,7 @@ function mcSet(id, items) { try { const c = JSON.parse(localStorage.getItem(MC_K
 const stOf = id => M.STATIONS.find(s => s.id === id) || M.STATIONS[0];
 function playLive(id) {
   const x = M.liveById(id); if (!x) return false; const g = M.LIVE.find(g => g.id === x.g);
-  S.music.st = id; save(); P.unlock();
+  S.music.st = id; S.music.src = "live"; save(); P.unlock();
   P.playQueue(g.items.map(M.liveItem), g.items.findIndex(y => y.id === id), { label: "En direct · " + g.n }); return true;
 }
 const stOn = (id, st) => { const x = M.liveById(id); return x ? !!(st.cur && st.cur.k === "live" && st.cur.v === id) : !!(st.cur && st.label === stOf(id).n) };
@@ -659,23 +659,26 @@ function mPlay(k, id, from) {
   if (!ids.length) { toast("Cette playlist est vide : ajoute des titres."); return }
   if (from != null) { const v = (L.tr[from] || {}).v, i = Math.max(0, ids.indexOf(v)), rest = [...ids.slice(i + 1), ...ids.slice(0, i)]; ids = [ids[i], ...(S.music.shuf ? K.shuf(rest) : rest)] }
   else if (S.music.shuf) ids = K.shuf(ids);
-  S.music.last = { k, id }; save();
+  S.music.last = { k, id }; S.music.src = "yt"; save();
   openOut(K.ytList(ids));
   toast(`<b>${esc(L.n)}</b> se lance dans ${S.music.br !== false ? "Brave" : "ton navigateur"}.`);
 }
+const QUICK = ["l-rapfr", "l-rapus", "l-classics", "l-mix", "l-mouv", "l-groove", "l-fipjazz", "l-piano", "l-bo"];
 function musicV() {
-  const st = P.state(), app = S.music.br !== false ? "Brave" : "ton navigateur", lr = S.music.last && listOf(S.music.last.k, S.music.last.id), hero = lr && lr.tr.length ? lr : mixOf("muscu");
+  const st = P.state(), app = S.music.br !== false ? "Brave" : "ton navigateur", lr = S.music.last && listOf(S.music.last.k, S.music.last.id), hero = lr && lr.tr.length ? lr : mixOf("muscu"), lv = S.music.src === "live" ? M.liveById(S.music.st) : null;
   setTimeout(checkCat, 1500);
-  return `${brandBar()}<h1 class="t">Musique</h1><p class="mute" style="margin-top:8px">Tes playlists s’enchaînent toutes seules dans ${app} : sans pub, et ça continue écran verrouillé. Les bips de TRACÉ passent par-dessus.</p>
-  <div class="m8hero" style="--c1:${domSty(hero.tr).c};--c2:${domSty(hero.tr).c2}"><button class="m8hb" data-mopen="${hero.k}:${hero.id}">${cover(hero.tr)}<span class="m8hn"><small>${lr ? "Reprendre" : "Pour ta séance"}</small><b>${esc(hero.n)}</b><small>${hero.tr.length} titres · ${durTxt(sumD(hero.tr))}</small></span></button><button class="m8play" data-mplay="${hero.k}:${hero.id}" aria-label="Lancer ${esc(hero.n)} dans ${app}">${MI8.play}</button></div>
+  return `${brandBar()}<h1 class="t">Musique</h1><p class="mute" style="margin-top:8px">Deux façons d’écouter, sans pub : direct dans TRACÉ (un appui, ça joue), ou tes playlists dans ${app}.</p>
+  ${lv ? `<div class="m8hero" style="--c1:${lv.c};--c2:#15161a"><button class="m8hb" data-st="${lv.id}"><span class="m8cv m8lv" style="--mc:${lv.c}">${IC.radio}</span><span class="m8hn"><small>Reprendre</small><b>${esc(lv.n)}</b><small>Radio en direct · dans TRACÉ</small></span></button><button class="m8play" data-st="${lv.id}" aria-label="Lancer ${esc(lv.n)}">${MI8.play}</button></div>` : `<div class="m8hero" style="--c1:${domSty(hero.tr).c};--c2:${domSty(hero.tr).c2}"><button class="m8hb" data-mopen="${hero.k}:${hero.id}">${cover(hero.tr)}<span class="m8hn"><small>${lr ? "Reprendre" : "Pour ta séance"}</small><b>${esc(hero.n)}</b><small>${hero.tr.length} titres · ${durTxt(sumD(hero.tr))}</small></span></button><button class="m8play" data-mplay="${hero.k}:${hero.id}" aria-label="Lancer ${esc(hero.n)} dans ${app}">${MI8.play}</button></div>`}
   ${st.cur ? `<section class="cardc np" id="np">${npHtml()}</section>` : ""}
-  <h2 class="sech">Tes playlists</h2>
+  <h2 class="sech">Direct dans TRACÉ</h2><p class="mute" style="margin:4px 2px 10px">Un appui et ça joue tout de suite, sans quitter l’appli. Radios sans pub, titres connus en continu.</p>
+  <div class="rail">${QUICK.map(id => M.liveById(id)).filter(Boolean).map(x => `<button data-st="${x.id}" class="lv${stOn(x.id, st) ? " on" : ""}" style="--mc:${x.c}"><span class="ld"><i></i>${stOn(x.id, st) && st.playing ? "En cours" : "Direct"}</span><b>${esc(x.n)}</b><small>${esc(x.d)}</small></button>`).join("")}</div>
+  <h2 class="sech">Tes playlists</h2><p class="mute" style="margin:4px 2px 10px">Elles s’ouvrent dans ${app}${IOS && S.music.br !== false ? " : l’iPhone te demande de confirmer, c’est obligatoire quand une appli en ouvre une autre" : ""}.</p>
   <div class="m8rail"><button class="m8tile m8new" data-mnew><span class="m8cv">${MI8.plus}</span><b>Créer une playlist</b><small>Tu choisis les styles, TRACÉ mélange</small></button>
    ${S.music.mp.map(p => `<button class="m8tile" data-mopen="pl:${p.id}">${cover(p.tr)}<b>${esc(p.n)}</b><small>${p.tr.length} titres · ${durTxt(sumD(p.tr))}</small></button>`).join("")}
    ${S.music.pl.map(x => `<button class="m8tile" data-plo="${x.id}"><span class="m8cv lnk">${MI8.link}</span><b>${esc(x.n)}</b><small>${esc(hostOf(x.u))}</small></button>`).join("")}</div>
   <h2 class="sech">Mixes prêts</h2><p class="mute" style="margin:4px 2px 10px">Des sons connus, mélangés pour toi. Touche un mix pour voir les titres.</p>
   <div class="m8grid">${K.MIXES.map(m => { const x = mixOf(m.id); return `<button class="m8tile" data-mopen="mix:${m.id}">${cover(x.tr, m.n)}<small>${esc(m.d)}</small></button>` }).join("")}</div>
-  <details class="d6"><summary>Radios en direct, dans TRACÉ</summary><p class="mute">Pour lancer un son sans quitter l’appli : radios sans pub, titres connus en continu.</p>
+  <details class="d6"><summary>Toutes les radios</summary><p class="mute">Rap, pop, rock, électro, jazz, piano, musiques de films : tout se lance dans TRACÉ.</p>
   ${liveGroups().map(g => `<h3 class="gh">${esc(g.n)}</h3><div class="rail">${g.items.map(x => `<button data-st="${x.id}" class="lv${stOn(x.id, st) ? " on" : ""}" style="--mc:${x.c}"><span class="ld"><i></i>${stOn(x.id, st) && st.playing ? "En cours" : "Direct"}</span><b>${esc(x.n)}</b><small>${esc(x.d)}</small></button>`).join("")}</div>`).join("")}</details>
   <details class="d6"><summary>Ajouter le lien d’une playlist (Spotify, YouTube…)</summary><p class="mute">Elle apparaîtra dans « Tes playlists » et s’ouvrira en un appui.</p>
    ${S.music.pl.length ? `<div class="pl6">${S.music.pl.map(x => `<div class="plr"><button class="plg" data-plo="${x.id}"><span class="pli">${IC.play}</span><span><b>${esc(x.n)}</b><small>${esc(hostOf(x.u))}</small></span></button><button class="pld" data-pldel="${x.id}" aria-label="Retirer ${esc(x.n)}">✕</button></div>`).join("")}</div>` : ""}
@@ -1134,7 +1137,7 @@ document.addEventListener("click", e => {
   if (d.view) { view = d.view === "home" && S.cur ? "work" : d.view; render(); scrollTo(0, 0); return }
   if (d.pick) { pick = d.pick; render(); return }
   if (d.hab) { const k = dkey(Date.now()), o = S.days[k] || { p: false, s: false, e: false, z: false }; o[d.hab] = !o[d.hab]; S.days[k] = o; const ks = Object.keys(S.days).sort(); if (ks.length > 400) ks.slice(0, ks.length - 400).forEach(x => delete S.days[x]); save(); bump(); render(); return }
-  if (d.start) { const k = d.start; if (S.cur && S.cur.sid !== k) { ask(`<h2>${esc(sNm(S.cur.sid))} en cours</h2><p class="mute">Tu veux l’abandonner pour commencer ${esc(sNm(k))} ?</p>`, [["Reprendre ma séance", "pri", () => { view = "work"; render() }], ["Abandonner et commencer " + k, "red", () => start(k)]]); return } if (S.cur) { view = "work"; render(); scrollTo(0, 0) } else start(k); return }
+  if (d.start) { const k = d.start; if (S.cur && S.cur.sid !== k) { ask(`<h2>${esc(sNm(S.cur.sid))} en cours</h2><p class="mute">Tu veux l’abandonner pour commencer ${esc(sNm(k))} ?</p>`, [["Reprendre ma séance", "pri", () => { view = "work"; render() }], ["Abandonner et commencer " + sNm(k), "red", () => start(k)]]); return } if (S.cur) { view = "work"; render(); scrollTo(0, 0) } else start(k); return }
   if (d.t) { if (d.t === "skip") stopT(); else { T.end = Math.max(Date.now(), T.end + (d.t === "plus" ? 15000 : -15000)); T.dur = Math.max(T.dur, (T.end - Date.now()) / 1000); T.beeped = false; tick() } return }
   if ("bw" in d) { const v = parseFloat(($("#bwv").value || "").replace(",", ".")); if (v > 30 && v < 250) { S.bw.push({ d: Date.now(), kg: Math.round(v * 10) / 10 }); S.prof.kg = Math.round(v * 10) / 10; S.bw = S.bw.slice(-300); autoAdapt(); save(); render() } else $("#bwv").focus(); return }
   if ("bwdel" in d) { S.bw.pop(); save(); render(); return }
@@ -1163,7 +1166,7 @@ document.addEventListener("click", e => {
   if (d.mrm) { const p = mRef && S.music.mp.find(x => x.id === mRef.id); if (!p) return; p.tr.splice(+d.mrm, 1); save(); const y = scrollY; render(); scrollTo(0, y); return }
   if ("mmenu" in d) { plMenu(); return }
   if ("mbr" in d) { S.music.br = S.music.br === false; save(); render(); return }
-  if ("mus" in d) { const l = S.music.last; if (l && listOf(l.k, l.id) && listOf(l.k, l.id).tr.length) mPlay(l.k, l.id); else { view = "music"; render(); scrollTo(0, 0) } return }
+  if ("mus" in d) { const l = S.music.last, ps = P.state(); if (S.music.src === "live" && M.liveById(S.music.st)) { if (ps.cur && ps.playing) toast("La musique tourne déjà."); else { playLive(S.music.st); toast(`<b>${esc(M.liveById(S.music.st).n)}</b> : c’est parti.`) } } else if (l && listOf(l.k, l.id) && listOf(l.k, l.id).tr.length) mPlay(l.k, l.id); else { view = "music"; render(); scrollTo(0, 0) } return }
   if (d.st) { playStation(d.st); return }
   if ("favall" in d) { const l = S.music.lib; if (l.length) { P.unlock(); P.playQueue(l, Math.floor(Math.random() * l.length), { shuffle: true, label: "Mes favoris" }) } return }
   if ("msearch" in d) { doSearch(); return }
