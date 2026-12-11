@@ -259,11 +259,16 @@ for(const k in EX)EX[k].zn=ZN[EX[k].z]||"";
 for(const k in MUSC){EX[k].mp=MUSC[k][0];EX[k].ms=MUSC[k][1];EX[k].yt=MUSC[k][2]}
 for(const k in EX)EX[k].id=k;
 export const SESS={
- A:{tag:"Haut",name:"Haut du corps 1",sub:"Pecs, dos, épaules, bras, abdos",ex:["chest-press","lat-pulldown","shoulder-press","seated-row","lat-raise","biceps-machine","triceps-dip","crunch-machine","cardio"]},
- B:{tag:"Bas",name:"Jambes 1",sub:"Cuisses, ischios, bras, abdos",ex:["leg-press","leg-curl-seated","leg-ext","hip-add","cable-curl","triceps-rope","leg-raise","cardio"]},
- C:{tag:"Haut",name:"Haut du corps 2",sub:"Haut des pecs, dos, épaules, bras",ex:["incline-press","assisted-pullup","pec-deck","rear-delt","lat-raise","larry-scott","overhead-tri","crunch-machine","cardio"]},
- D:{tag:"Bas",name:"Jambes 2",sub:"Squat, fessiers, mollets, bras, abdos",ex:["smith-squat","leg-curl","leg-ext","hip-abd","calf-press","hammer-rope","triceps-rope","leg-raise","cardio"]}
+ A:{tag:"Haut",name:"Haut du corps 1",sub:"Pecs, dos, épaules, puis bras",ex:["chest-press","lat-pulldown","shoulder-press","seated-row","lat-raise","biceps-machine","triceps-dip","cardio"]},
+ B:{tag:"Jambes",name:"Jambes 1",sub:"Cuisses et ischios, puis bras et abdos",ex:["leg-press","leg-curl-seated","leg-ext","hip-add","cable-curl","triceps-rope","crunch-machine","leg-raise","cardio"]},
+ C:{tag:"Haut",name:"Haut du corps 2",sub:"Haut des pecs, dos, épaules, puis bras et abdos",ex:["incline-press","assisted-pullup","pec-deck","rear-delt","lat-raise","larry-scott","overhead-tri","crunch-machine","cardio"]},
+ D:{tag:"Jambes",name:"Jambes 2",sub:"Squat, fessiers, mollets, puis épaules, bras et abdos",ex:["smith-squat","leg-curl","hip-abd","calf-press","lat-raise","hammer-rope","triceps-rope","leg-raise","cardio"]}
 };
+// ancien ordre (programme v5) : sert à garder les remplacements de machines quand l'ordre change
+export const SESS5={A:["chest-press","lat-pulldown","shoulder-press","seated-row","lat-raise","biceps-machine","triceps-dip","crunch-machine","cardio"],B:["leg-press","leg-curl-seated","leg-ext","hip-add","cable-curl","triceps-rope","leg-raise","cardio"],C:["incline-press","assisted-pullup","pec-deck","rear-delt","lat-raise","larry-scott","overhead-tri","crunch-machine","cardio"],D:["smith-squat","leg-curl","leg-ext","hip-abd","calf-press","hammer-rope","triceps-rope","leg-raise","cardio"]};
+// blocs d'une séance : le gros travail du jour d'abord, puis la finition
+const LEGM=["quads","hamstrings","glutes","calves","adductors","abductors"],ARMM=["biceps","triceps","forearms"];
+export function blockOf(sid,id){const e=EX[id];if(!e)return"";if(e.type==="cardio")return"Cardio";if(e.mp.includes("abs"))return"Abdos";if(e.mp.every(m=>ARMM.includes(m)))return"Bras";if(e.mp.some(m=>LEGM.includes(m)))return"Jambes";return SESS[sid]&&SESS[sid].tag==="Jambes"?"Épaules":"Pecs, dos, épaules"}
 // exercices polyarticulaires (les "gros" exercices)
 export const COMP=["leg-press","chest-press","shoulder-press","assisted-pullup","seated-row","lat-pulldown","incline-press","smith-squat","assisted-dip"];
 // muscles prioritaires : +1 série dans les phases de volume

@@ -1,4 +1,4 @@
-import { EX, SESS, MUS, GROUPS, COMP, PRIO } from "./data.js";
+import { EX, SESS, SESS5, blockOf, MUS, GROUPS, COMP, PRIO } from "./data.js";
 import * as M from "./music.js";
 import * as K from "./catalog.js";
 import * as P from "./player.js";
@@ -25,7 +25,7 @@ const CI = `<svg viewBox="0 0 24 24" width="16" height="16" style="fill:none;str
 const HAB = [["p", "Protéines", "~130 g dans la journée"], ["s", "8 000 pas", "en plus de la salle"], ["e", "2 L d’eau", "Yanga comprise"], ["z", "8 h de sommeil", "la récup fait le muscle"]];
 const CD0 = { min: 20, pente: 10, vit: 5 }, CE0 = { min: 15, niv: 6 };
 const CARDIO_WEEK = 120;
-const SIDS = Object.keys(SESS), PW = SIDS.length, PROG_V = 5;
+const SIDS = Object.keys(SESS), PW = SIDS.length, PROG_V = 6;
 
 /* ================= état ================= */
 const LS = "trace-v3", OLD = "muscu-app-v2";
@@ -321,7 +321,7 @@ function home() {
   <button class="go go7" data-start="${sid}">${going ? "Reprendre la séance" : "Démarrer la séance"}</button>
   ${backupBanner()}
   <h2 class="sec7">Au programme</h2>
-  <ol class="list7">${L.map((id0, i) => { const id = EX[id0].type === "cardio" ? cdId() : id0, e = EX[id]; return `<li><button class="row7" data-ex="${id}" data-ctx="${id === id0 ? sid + ":" + i : ""}"><span class="ix7 num">${i + 1}</span><span class="th7"><img src="${TH(id)}" alt="" loading="lazy" data-myph="${id}"></span><span class="rt7"><b>${e.n}</b><small>${esc(e.m)}</small></span><span class="rd7">${(() => { const st = S.ex[id]; return st && e.inc && st.lw != null && st.w !== st.lw && (e.assist ? st.w < st.lw : st.w > st.lw) ? `<em class="up7">${e.assist ? "−" : "+"}${fmtN(Math.abs(st.w - st.lw))} kg</em>` : "" })()}<b class="num">${doseB(id)}</b><small>${doseS(id)}</small></span></button></li>` }).join("")}</ol>`;
+  <ol class="list7">${L.map((id0, i) => { const id = EX[id0].type === "cardio" ? cdId() : id0, e = EX[id], bk = blockOf(sid, SESS[sid].ex[i]), bk0 = i ? blockOf(sid, SESS[sid].ex[i - 1]) : ""; return `${bk !== bk0 ? `<li class="bk7" aria-hidden="true">${bk}</li>` : ""}<li><button class="row7" data-ex="${id}" data-ctx="${id === id0 ? sid + ":" + i : ""}"><span class="ix7 num">${i + 1}</span><span class="th7"><img src="${TH(id)}" alt="" loading="lazy" data-myph="${id}"></span><span class="rt7"><b>${e.n}</b><small>${esc(e.m)}</small></span><span class="rd7">${(() => { const st = S.ex[id]; return st && e.inc && st.lw != null && st.w !== st.lw && (e.assist ? st.w < st.lw : st.w > st.lw) ? `<em class="up7">${e.assist ? "−" : "+"}${fmtN(Math.abs(st.w - st.lw))} kg</em>` : "" })()}<b class="num">${doseB(id)}</b><small>${doseS(id)}</small></span></button></li>` }).join("")}</ol>`;
 }
 
 function ladder(it) {
@@ -1243,13 +1243,19 @@ $("#mk0").innerHTML = MARK;
 view = S.cur ? "work" : "home";
 checkBadges(true); if (!S.lvl) { S.lvl = level(xpTotal()).L; save() }
 const newPhase = phaseCheck();
-let newProg = false;
+let newProg = false, newBlocks = false;
+if (S.progV === 5) {
+  // même programme, rangé par blocs : on garde les machines remplacées en les suivant à leur nouvelle place
+  const sw = {}; for (const k of SIDS) { const o = S.swap[k] || {}; for (const i in o) { const j = SESS[k].ex.indexOf((SESS5[k] || [])[i]); if (j >= 0 && EX[o[i]]) (sw[k] = sw[k] || {})[j] = o[i] } }
+  S.swap = sw; S.progV = PROG_V; newBlocks = S.onb; addLog("Séances rangées par blocs : gros muscles du jour d’abord, puis épaules, bras, abdos et cardio."); save();
+}
 if (S.progV !== PROG_V) { S.swap = {}; S.progV = PROG_V; if (S.cd.min > 25) S.cd.min = 25; newProg = S.onb; if (newProg) addLog("Nouveau programme complet : 4 séances haut / bas, toutes les machines utiles, bras et abdos à chaque séance."); save() }
 const HS = location.hash.slice(1);
 if (HS === "go") launchToday(true); else if (!HS && S.set.launch === "today") launchToday(false);
 render();
 if (HS === "warm" || HS === "stretch") guideOpen(HS);
-if (newProg) ask(`<h2>Ton nouveau programme</h2><p class="mute" style="margin-top:0">Complet : 4 séances haut / bas sur les machines Basic-Fit, et bras et abdos à chaque séance. Fais-les dans l’ordre A, B, C, D, que tu viennes 3 ou 4 fois par semaine.</p><ul class="sum">${SIDS.map(k => `<li><span><b style="color:var(--${k})">${k}</b> · ${SESS[k].name}</span><b>${SESS[k].ex.length - 1} exos</b></li>`).join("")}</ul><p class="mute">Environ 1 h 15, cardio compris : tapis incliné ou escalier, au choix. Tes charges sont gardées. Touche un exo pour voir le mouvement.</p>`, [["C’est parti", "pri", () => { }]])
+if (newBlocks) ask(`<h2>Séances rangées par blocs</h2><p class="mute" style="margin-top:0">Chaque séance commence par le gros travail du jour (haut du corps ou jambes), puis la finition : épaules, bras, abdos et cardio. Les bras et les abdos reviennent à chaque séance parce que ce sont tes priorités.</p><ul class="sum">${SIDS.map(k => `<li><span><b style="color:var(--${k})">${k}</b> · ${SESS[k].name}</span><b>${SESS[k].sub}</b></li>`).join("")}</ul>`, [["Compris", "pri", () => { }]]);
+else if (newProg) ask(`<h2>Ton nouveau programme</h2><p class="mute" style="margin-top:0">Complet : 4 séances haut / bas sur les machines Basic-Fit, et bras et abdos à chaque séance. Fais-les dans l’ordre A, B, C, D, que tu viennes 3 ou 4 fois par semaine.</p><ul class="sum">${SIDS.map(k => `<li><span><b style="color:var(--${k})">${k}</b> · ${SESS[k].name}</span><b>${SESS[k].ex.length - 1} exos</b></li>`).join("")}</ul><p class="mute">Environ 1 h 15, cardio compris : tapis incliné ou escalier, au choix. Tes charges sont gardées. Touche un exo pour voir le mouvement.</p>`, [["C’est parti", "pri", () => { }]])
 else if (newPhase) ask(`<h2>Nouvelle phase : ${newPhase.n}</h2><p class="mute" style="margin-top:0">${newPhase.d}</p><p class="mute">Tes charges ont été ajustées automatiquement. J-${daysLeft()} avant l’été.</p>`, [["Go", "pri", () => { }]]);
 addEventListener("hashchange", () => { const h = location.hash.slice(1); if (h === "go") { launchToday(true); render() } else if (h === "warm" || h === "stretch") guideOpen(h); if (h) try { history.replaceState(null, "", location.pathname + location.search) } catch (e) { } });
 if (HS) try { history.replaceState(null, "", location.pathname + location.search) } catch (e) { }
