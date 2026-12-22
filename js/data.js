@@ -255,15 +255,81 @@ const V10={
 "assisted-pullup":{rest:105,set:"Choisis l’aide sur la pile, genoux sur la plateforme. Plus il y a de poids, plus tu es aidé. Prise un peu plus large que les épaules."}
 };
 for(const k in V10)Object.assign(EX[k],V10[k]);
+// ===== v13 : uniquement des machines qu'on trouve dans les Basic-Fit, réglages repris des fiches Basic-Fit =====
+// see = à quoi elle ressemble, cue = la seule chose à penser pendant la série, v = vidéo de la vraie machine, bf = présentée par Basic-Fit sur son site
+EX["neg-pullup"]={n:"Tractions négatives",m:"BARRE DE TRACTION",z:"libres",mu:"Dos · biceps",sets:4,min:3,max:5,r0:3,rest:120,start:0,inc:0,
+ hard:"4 × 5 descentes de 5 s : tu es prêt pour de vraies tractions.",
+ why:"Tu es plus fort à la descente qu’à la montée. Descendre lentement construit la force qui te manque pour ta première vraie traction.",
+ see:"Une barre fixe en hauteur, sur la cage à squat ou en haut de la machine à tractions assistées.",
+ set:"Monte sur un marchepied ou un banc pour avoir déjà le menton au-dessus de la barre. Mains un peu plus larges que les épaules.",
+ how:["Menton au-dessus de la barre, serre le dos.","Descends le plus lentement possible : compte 5 secondes jusqu’aux bras tendus.","Repose les pieds, remonte avec les jambes et recommence."],
+ no:["Te laisser tomber à la fin","Sauter pour remonter alors que tu es fatigué"],cue:"5 secondes pour descendre",alt:"Tractions assistées, avec 30 kg d’aide ou plus."};
+EX["pullup"]={n:"Tractions",m:"BARRE DE TRACTION",z:"libres",mu:"Dos · biceps",sets:4,min:1,max:8,r0:1,rest:150,start:0,inc:0,
+ hard:"4 × 8 : tu peux ajouter du poids avec une ceinture.",
+ why:"Le meilleur exercice pour élargir le dos. Si tu cales avant le chiffre prévu, finis la série avec 2 descentes lentes.",
+ see:"Une barre fixe en hauteur, sur la cage à squat ou en haut de la machine à tractions assistées.",
+ set:"Mains un peu plus larges que les épaules, paumes vers l’avant, bras tendus.",
+ how:["Tire les coudes vers les poches jusqu’à passer le menton.","Redescends en 3 secondes, bras tendus."],
+ no:["Te balancer"],cue:"Les coudes vers les poches",alt:"Tractions négatives, ou tractions assistées."};
+EX["dead-hang"]={n:"Suspension à la barre",m:"BARRE DE TRACTION",z:"libres",mu:"Poigne · avant-bras · dos",sets:3,min:20,max:60,r0:25,rest:60,start:0,inc:0,unit:"s",
+ hard:"3 × 60 s : tes 3 minutes sont là.",
+ why:"Une poigne solide te fait tenir plus longtemps sur les tractions et tous les tirages. Objectif : 3 minutes au total, en 3 fois.",
+ see:"La même barre que pour les tractions.",
+ set:"Mains largeur d’épaules, pouces autour de la barre, pieds décollés du sol.",
+ how:["Bras tendus, épaules un peu tirées vers le bas.","Serre les abdos, respire calmement et tiens."],
+ no:["Laisser les épaules remonter contre les oreilles"],cue:"Respire et tiens",alt:"Planche."};
+MUSC["neg-pullup"]=[["lats"],["biceps","midback","forearms"],"negative pull up"];
+MUSC["pullup"]=[["lats"],["biceps","midback","forearms"],"pull up"];
+MUSC["dead-hang"]=[["forearms"],["lats","abs"],"dead hang"];
+const V13={
+"chest-press":{n:"Presse à pectoraux",sets:4,bf:1,see:"Assis, dos contre un dossier, deux poignées devant la poitrine.",set:"Siège réglé pour avoir les poignées au milieu de la poitrine. La goupille recule ou avance les poignées au départ.",how:["Omoplates serrées contre le dossier, pousse jusqu’aux bras presque tendus.","Reviens en 2 à 3 secondes jusqu’à sentir les pecs s’étirer."],no:["Décoller les épaules du dossier"],cue:"Rapproche tes biceps devant toi",alt:"Pec fly."},
+"lat-pulldown":{n:"Tirage vertical à la barre",sets:3,bf:1,v:"QCt8kf-4imI",see:"Une longue barre accrochée à un câble au-dessus de ta tête, un siège sans dossier et deux boudins pour bloquer les cuisses.",set:"Descends les boudins pour bien bloquer tes cuisses. Prends la barre debout, un peu plus large que les épaules, puis assieds-toi.",how:["Buste légèrement penché en arrière, tire la barre jusqu’en haut de la poitrine.","Remonte en 2 à 3 secondes, bras tendus."],no:["Te balancer pour prendre de l’élan","Tirer la barre derrière la nuque"],cue:"Les coudes vers les poches",alt:"Tractions assistées."},
+"seated-row":{n:"Tirage horizontal",bf:1,v:"u-2exnuPy98",see:"Assis face à un coussin vertical pour la poitrine, deux poignées devant toi, les pieds sur des appuis.",set:"Siège réglé pour avoir les poignées au bas de la poitrine. Poitrine contre le coussin, pieds sur les appuis.",how:["Tire vers le ventre, coudes près du corps, et serre les omoplates 1 seconde.","Reviens lentement, bras tendus."],no:["Décoller la poitrine du coussin","Arrondir le dos quand les bras se tendent"],cue:"Serre les omoplates",alt:"Tirage vertical à la barre."},
+"pec-deck":{n:"Pec fly",sets:4,burn:1,v:"RTGeCitcOzI",see:"Assis contre un dossier, deux grandes poignées verticales qui s’ouvrent sur les côtés, comme un livre.",set:"Siège réglé pour avoir les mains à hauteur de poitrine. Bras presque tendus.",how:["Ramène les poignées l’une contre l’autre et serre 1 seconde.","Reviens en 3 secondes jusqu’à bien étirer les pecs."],cue:"Comme pour serrer un gros arbre",alt:"Presse à pectoraux."},
+"assisted-pullup":{sets:4,start:30,rest:120,see:"Une grande structure avec des poignées en haut et une petite plateforme rembourrée pour les genoux.",set:"Choisis 30 kg d’aide pour commencer. Plus tu mets de poids, plus c’est facile. Genoux sur la plateforme.",cue:"Les coudes vers les poches",alt:"Tirage vertical à la barre."},
+"crunch-machine":{n:"Machine à abdos",bf:1,see:"Assis, haut du dos contre un coussin, bras posés sur deux coussinets, poignées au-dessus des épaules.",set:"Siège réglé pour avoir les bras bien à plat sur les coussinets et le pivot de la machine au niveau du ventre.",how:["Souffle et enroule le buste : rapproche les côtes du bassin.","Tiens 1 seconde, puis remonte en 3 secondes."],no:["Tirer avec les bras"],cue:"Rapproche tes côtes de ton bassin"},
+"biceps-machine":{sets:4,burn:1,bf:1,see:"Assis, l’arrière des bras posé sur un pupitre incliné, une poignée à remonter vers les épaules.",set:"Siège réglé pour avoir l’arrière des bras bien posé sur le coussin. Coudes alignés avec le pivot de couleur.",how:["Monte la poignée vers les épaules et serre 1 seconde.","Redescends en 3 secondes, bras presque tendus."],cue:"Les coudes ne bougent pas"},
+"triceps-dip":{sets:4,burn:1,see:"Assis, une poignée de chaque côté des hanches. On pousse vers le bas, comme des dips assis.",cue:"Pousse vers le sol, coudes en arrière"},
+"hammer-rope":{see:"Une colonne avec une poulie qui se règle en hauteur. Prends la corde sur le porte-accessoires.",cue:"Pouces vers le plafond"},
+"overhead-tri":{rest:60,see:"La même poulie et la même corde que l’exercice d’avant : monte juste la poulie.",set:"Poulie à hauteur de tête. Dos à la machine, corde derrière la tête, un pied devant.",cue:"Seuls les avant-bras bougent",why:"Bras au-dessus de la tête, le triceps travaille étiré : une étude IRM y a mesuré nettement plus de croissance qu’avec les bras le long du corps."},
+"shoulder-press":{n:"Développé épaules",bf:1,see:"Assis contre un dossier, deux poignées à hauteur des épaules, on pousse vers le haut.",cue:"Pousse sans hausser les épaules"},
+"lat-raise":{sets:3,rest:45,see:"Une poulie réglée tout en bas, avec une seule poignée.",cue:"Monte le coude, pas la main"},
+"rear-delt":{v:"68sSs39ecqs",see:"La même machine que le pec fly, mais assis dans l’autre sens, poitrine contre le dossier.",cue:"Ouvre les bras en croix"},
+"leg-raise":{see:"Un dossier en hauteur avec deux appuis pour les avant-bras, les jambes pendent dans le vide.",how:["Monte les genoux vers la poitrine en enroulant le bassin.","Redescends en 3 secondes, sans te balancer."],cue:"Enroule le bassin",hard:"3 × 15 faciles : fais-les jambes tendues."},
+"leg-press":{bf:1,v:"K6wK7EXCgDU",see:"Assis, dos contre un dossier, une grande plateforme devant toi pour pousser avec les pieds.",set:"Avance le siège avec le levier : genoux à 90°. Pieds au milieu de la plateforme, largeur des hanches.",cue:"Pousse avec tout le pied"},
+"leg-ext":{sets:4,burn:1,bf:1,v:"FzKZ1xe4cQw",see:"Assis, un rouleau rembourré sur le bas des tibias, on tend les jambes.",cue:"Serre 1 seconde, jambes tendues"},
+"leg-curl":{bf:1,v:"RGVl-EhqFN8",see:"Allongé sur le ventre, un rouleau derrière les chevilles, on ramène les talons vers les fesses.",set:"Genoux alignés avec l’axe de la machine, rouleau juste au-dessus des talons, avant-bras sur les coussinets.",cue:"Hanches collées au banc"},
+"leg-curl-seated":{sets:3,v:"ku8CpHoHe6E",see:"Assis, un coussin bloque les cuisses, un rouleau sous les mollets.",cue:"Ramène les talons sous le siège"},
+"calf-press":{see:"La même presse que pour les cuisses.",cue:"Étire en bas, 1 seconde en haut"},
+"hip-add":{see:"Assis, deux coussins à l’intérieur des genoux.",cue:"Serre 1 seconde"},
+"hip-abd":{see:"Assis, deux coussins à l’extérieur des genoux.",cue:"Écarte et tiens 1 seconde"},
+"hack-squat":{m:"HACK SQUAT",z:"machines",v:"4-626tBdAfg",see:"Dos contre un dossier incliné, épaules sous deux coussins, pieds sur une grande plateforme."},
+"calf-raise":{m:"STANDING CALF",z:"machines",v:"XTlktyEIuuI",see:"Debout ou assis, l’avant des pieds sur une marche."},
+"triceps-rope":{see:"Une colonne avec une poulie réglée tout en haut et la corde.",cue:"Coudes collés au corps"},
+"cable-curl":{see:"Une colonne avec une poulie réglée tout en bas et une barre courte.",cue:"Coudes collés au corps"},
+"larry-scott":{see:"Un petit pupitre incliné avec un siège, à côté des barres.",cue:"Les coudes ne bougent pas"},
+"cardio":{v:"weqlBrQahS8",see:"Le tapis de course, avec la pente réglée entre 8 et 15 %.",cue:"Lâche les barres"},
+"stairs":{see:"Un escalier dont les marches défilent."},
+"incline-press":{alt:"Presse à pectoraux."},"smith-squat":{alt:"Presse à cuisses."}
+};
+for(const k in V13)Object.assign(EX[k],V13[k]);
+// si une machine manque ou ne te plaît pas : la première de la liste qui est disponible la remplace
+export const ALT={"neg-pullup":["assisted-pullup","pulldown-close"],"pullup":["assisted-pullup","pulldown-close"],"assisted-pullup":["neg-pullup","pulldown-close"],"dead-hang":["plank"],
+"chest-press":["assisted-dip","incline-press"],"pec-deck":["assisted-dip","incline-press"],"lat-pulldown":["assisted-pullup","pulldown-close"],"seated-row":["pulldown-close","assisted-pullup"],
+"crunch-machine":["rope-crunch","reverse-crunch"],"leg-raise":["reverse-crunch","rope-crunch"],"plank":["side-plank"],
+"biceps-machine":["larry-scott","cable-curl"],"triceps-dip":["triceps-rope","triceps-ext","assisted-dip"],"hammer-rope":["cable-curl","larry-scott"],"overhead-tri":["triceps-rope","triceps-ext"],
+"shoulder-press":["assisted-dip","incline-press"],"lat-raise":["shoulder-press"],"rear-delt":["pulldown-close"],
+"leg-press":["hack-squat","smith-squat"],"leg-ext":["hack-squat","smith-squat"],"leg-curl":["leg-curl-seated"],"leg-curl-seated":["leg-curl"],"calf-press":["calf-raise"],"hip-add":["hip-abd"],"hip-abd":["hip-add"]};
 for(const k in EX)EX[k].zn=ZN[EX[k].z]||"";
 for(const k in MUSC){EX[k].mp=MUSC[k][0];EX[k].ms=MUSC[k][1];EX[k].yt=MUSC[k][2]}
 for(const k in EX)EX[k].id=k;
-// ===== v12 : programme final, 3 séances nommées par muscles, dans l'ordre, en boucle =====
+// ===== v13 : 3 séances nommées par muscles, en boucle ; le nom de la séance = l'ordre des exercices =====
 export const SESS={
- PD:{t1:"Pecs",t2:"& Dos",name:"Pecs & Dos",sub:"Pecs et dos en alternance, puis abdos",ex:["chest-press","lat-pulldown","incline-press","seated-row","pec-deck","assisted-pullup","crunch-machine","cardio"]},
- BE:{t1:"Bras",t2:"& Épaules",name:"Bras & Épaules",sub:"Épaules, puis bras (machines, puis poulie avec la corde), puis abdos",ex:["shoulder-press","lat-raise","rear-delt","biceps-machine","triceps-dip","hammer-rope","overhead-tri","leg-raise","cardio"]},
- JA:{t1:"Jambes",t2:"& Abdos",name:"Jambes & Abdos",sub:"Cuisses, ischios, mollets, puis abdos",ex:["leg-press","leg-curl-seated","leg-ext","hip-add","calf-press","crunch-machine","leg-raise","cardio"]}
+ PD:{t1:"Pecs",t2:"& Dos",name:"Pecs & Dos",goal:"Des pecs pleins, un dos large et ta première traction.",ex:["neg-pullup","chest-press","lat-pulldown","pec-deck","seated-row","dead-hang","crunch-machine","cardio"]},
+ BE:{t1:"Bras",t2:"& Épaules",name:"Bras & Épaules",goal:"Des bras épais, biceps et triceps, puis des épaules larges.",ex:["biceps-machine","triceps-dip","hammer-rope","overhead-tri","shoulder-press","lat-raise","rear-delt","leg-raise","cardio"]},
+ JA:{t1:"Jambes",t2:"& Abdos",name:"Jambes & Abdos",goal:"Des quadriceps dessinés et des abdos qui sortent.",ex:["leg-press","leg-ext","leg-curl","calf-press","crunch-machine","leg-raise","cardio"]}
 };
+export const SESS7={PD:["chest-press","lat-pulldown","incline-press","seated-row","pec-deck","assisted-pullup","crunch-machine","cardio"],BE:["shoulder-press","lat-raise","rear-delt","biceps-machine","triceps-dip","hammer-rope","overhead-tri","leg-raise","cardio"],JA:["leg-press","leg-curl-seated","leg-ext","hip-add","calf-press","crunch-machine","leg-raise","cardio"]};
 // anciens programmes : noms (historique) et ordre (remplacements de machines gardés)
 export const OLDN={A:"Ancienne séance A",B:"Ancienne séance B",C:"Ancienne séance C",D:"Ancienne séance D"};
 export const OLDMAP={A:"PD",B:"JA",C:"PD",D:"JA"};
@@ -271,10 +337,11 @@ export const SESS6={A:["chest-press","lat-pulldown","shoulder-press","seated-row
 export const SESS5={A:["chest-press","lat-pulldown","shoulder-press","seated-row","lat-raise","biceps-machine","triceps-dip","crunch-machine","cardio"],B:["leg-press","leg-curl-seated","leg-ext","hip-add","cable-curl","triceps-rope","leg-raise","cardio"],C:["incline-press","assisted-pullup","pec-deck","rear-delt","lat-raise","larry-scott","overhead-tri","crunch-machine","cardio"],D:["smith-squat","leg-curl","leg-ext","hip-abd","calf-press","hammer-rope","triceps-rope","leg-raise","cardio"]};
 // blocs d'une séance, pour que la liste se lise d'un coup d'œil
 const LEGM=["quads","hamstrings","glutes","calves","adductors","abductors"],ARMM=["biceps","triceps","forearms"];
-export function blockOf(sid,id){const e=EX[id];if(!e)return"";if(e.type==="cardio")return"Cardio";if(e.mp.includes("abs"))return"Abdos";if(e.mp.every(m=>ARMM.includes(m)))return"Bras";if(e.mp.some(m=>LEGM.includes(m)))return"Jambes";if(e.mp.every(m=>/^delt-/.test(m)))return"Épaules";return"Pecs & dos"}
+const BLK={"neg-pullup":"Tractions","pullup":"Tractions","dead-hang":"Poigne","assisted-pullup":"Tractions"};
+export function blockOf(sid,id){const e=EX[id];if(!e)return"";if(e.type==="cardio")return"Cardio";if(BLK[id])return BLK[id];if(e.mp.includes("abs"))return"Abdos";if(e.mp.every(m=>ARMM.includes(m)))return"Bras";if(e.mp.some(m=>LEGM.includes(m)))return"Jambes";if(e.mp.every(m=>/^delt-/.test(m)))return"Épaules";return"Pecs & dos"}
 // exercices polyarticulaires (les "gros" exercices)
-export const COMP=["leg-press","chest-press","shoulder-press","assisted-pullup","seated-row","lat-pulldown","incline-press","smith-squat","assisted-dip"];
+export const COMP=["leg-press","chest-press","shoulder-press","assisted-pullup","neg-pullup","pullup","seated-row","lat-pulldown","incline-press","smith-squat","assisted-dip","hack-squat"];
 // muscles prioritaires : +1 série dans les phases de volume
 export const PRIO=["biceps","triceps","chest","delt-side","abs"];
 // regroupement pour le volume par muscle
-export const GROUPS=[["abs","Abdos",["abs","obliques"],12],["arms-b","Biceps",["biceps"],9],["arms-t","Triceps",["triceps"],9],["chest","Pecs",["chest"],9],["delts","Épaules",["delt-side","delt-front","delt-rear"],10],["back","Dos",["lats","midback","traps"],10],["quads","Quadriceps",["quads"],7],["post","Ischios & fessiers",["hamstrings","glutes"],5],["calves","Mollets",["calves"],3],["hips","Adducteurs & abducteurs",["adductors","abductors"],3]];
+export const GROUPS=[["abs","Abdos",["abs","obliques"],12],["arms-b","Biceps",["biceps"],10],["arms-t","Triceps",["triceps"],10],["chest","Pecs",["chest"],8],["back","Dos",["lats","midback","traps"],10],["delts","Épaules",["delt-side","delt-front","delt-rear"],9],["quads","Quadriceps",["quads"],8],["post","Ischios & fessiers",["hamstrings","glutes"],5],["calves","Mollets",["calves"],3]];
