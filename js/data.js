@@ -257,7 +257,7 @@ const V10={
 for(const k in V10)Object.assign(EX[k],V10[k]);
 // ===== v13 : uniquement des machines qu'on trouve dans les Basic-Fit, réglages repris des fiches Basic-Fit =====
 // see = à quoi elle ressemble, cue = la seule chose à penser pendant la série, v = vidéo de la vraie machine, bf = présentée par Basic-Fit sur son site
-EX["neg-pullup"]={n:"Tractions négatives",m:"BARRE DE TRACTION",z:"libres",mu:"Dos · biceps",sets:4,min:3,max:5,r0:3,rest:120,start:0,inc:0,
+EX["neg-pullup"]={n:"Tractions négatives",m:"BARRE DE TRACTION",z:"libres",mu:"Dos · biceps",sets:4,min:3,max:5,r0:3,rest:105,start:0,inc:0,
  hard:"4 × 5 descentes de 5 s : tu es prêt pour de vraies tractions.",
  why:"Tu es plus fort à la descente qu’à la montée. Descendre lentement construit la force qui te manque pour ta première vraie traction.",
  see:"Une barre fixe en hauteur, sur la cage à squat ou en haut de la machine à tractions assistées.",
@@ -325,10 +325,12 @@ for(const k in MUSC){EX[k].mp=MUSC[k][0];EX[k].ms=MUSC[k][1];EX[k].yt=MUSC[k][2]
 for(const k in EX)EX[k].id=k;
 // ===== v13 : 3 séances nommées par muscles, en boucle ; le nom de la séance = l'ordre des exercices =====
 export const SESS={
- PD:{t1:"Pecs",t2:"& Dos",name:"Pecs & Dos",goal:"Des pecs pleins, un dos large et ta première traction.",ex:["neg-pullup","chest-press","lat-pulldown","pec-deck","seated-row","dead-hang","crunch-machine","cardio"]},
- BE:{t1:"Bras",t2:"& Épaules",name:"Bras & Épaules",goal:"Des bras épais, biceps et triceps, puis des épaules larges.",ex:["biceps-machine","triceps-dip","hammer-rope","overhead-tri","shoulder-press","lat-raise","rear-delt","leg-raise","cardio"]},
- JA:{t1:"Jambes",t2:"& Abdos",name:"Jambes & Abdos",goal:"Des quadriceps dessinés et des abdos qui sortent.",ex:["leg-press","leg-ext","leg-curl","calf-press","crunch-machine","leg-raise","cardio"]}
+ PD:{t1:"Pecs",t2:"& Dos",name:"Pecs & Dos",goal:"Des pecs pleins, un dos large et ta première traction.",hero:"seated-row",ex:["neg-pullup","chest-press","lat-pulldown","pec-deck","seated-row","dead-hang","crunch-machine","cardio"]},
+ BE:{t1:"Bras",t2:"& Épaules",name:"Bras & Épaules",goal:"Des bras épais, biceps et triceps, puis des épaules larges.",hero:"biceps-machine",ex:["biceps-machine","triceps-dip","hammer-rope","overhead-tri","lat-raise","rear-delt","leg-raise","cardio"]},
+ JA:{t1:"Jambes",t2:"& Abdos",name:"Jambes & Abdos",goal:"Des quadriceps dessinés et des abdos qui sortent.",hero:"leg-press",ex:["leg-press","leg-ext","leg-curl","calf-press","crunch-machine","leg-raise","cardio"]}
 };
+// ordre publié le 22 décembre au matin (remplacements suivis)
+export const SESS8={PD:["neg-pullup","chest-press","lat-pulldown","pec-deck","seated-row","dead-hang","crunch-machine","cardio"],BE:["biceps-machine","triceps-dip","hammer-rope","overhead-tri","shoulder-press","lat-raise","rear-delt","leg-raise","cardio"],JA:["leg-press","leg-ext","leg-curl","calf-press","crunch-machine","leg-raise","cardio"]};
 export const SESS7={PD:["chest-press","lat-pulldown","incline-press","seated-row","pec-deck","assisted-pullup","crunch-machine","cardio"],BE:["shoulder-press","lat-raise","rear-delt","biceps-machine","triceps-dip","hammer-rope","overhead-tri","leg-raise","cardio"],JA:["leg-press","leg-curl-seated","leg-ext","hip-add","calf-press","crunch-machine","leg-raise","cardio"]};
 // anciens programmes : noms (historique) et ordre (remplacements de machines gardés)
 export const OLDN={A:"Ancienne séance A",B:"Ancienne séance B",C:"Ancienne séance C",D:"Ancienne séance D"};
@@ -344,4 +346,4 @@ export const COMP=["leg-press","chest-press","shoulder-press","assisted-pullup",
 // muscles prioritaires : +1 série dans les phases de volume
 export const PRIO=["biceps","triceps","chest","delt-side","abs"];
 // regroupement pour le volume par muscle
-export const GROUPS=[["abs","Abdos",["abs","obliques"],12],["arms-b","Biceps",["biceps"],10],["arms-t","Triceps",["triceps"],10],["chest","Pecs",["chest"],8],["back","Dos",["lats","midback","traps"],10],["delts","Épaules",["delt-side","delt-front","delt-rear"],9],["quads","Quadriceps",["quads"],8],["post","Ischios & fessiers",["hamstrings","glutes"],5],["calves","Mollets",["calves"],3]];
+export const GROUPS=[["abs","Abdos",["abs"],10],["arms-b","Biceps",["biceps"],12],["arms-t","Triceps",["triceps"],12],["chest","Pecs",["chest"],10],["back","Dos",["lats","midback"],12],["delts","Épaules",["delt-side","delt-front","delt-rear"],9],["quads","Quadriceps",["quads"],8],["post","Ischios & fessiers",["hamstrings","glutes"],5],["calves","Mollets",["calves"],3]];
