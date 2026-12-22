@@ -343,7 +343,7 @@ function doseS(id) { const e = EX[id]; if (e.type === "cardio") return id === "s
 function mrow(id, attrs, extra = "") { const e = EX[id]; return `<li><button class="mr" ${attrs}><img src="${TH(id)}" alt="" loading="lazy" data-myph="${id}"><span class="mrn"><b>${e.n}</b><small>${esc(e.m)}</small></span><span class="mrd"><b>${doseB(id)}</b><small>${doseS(id)}</small></span>${extra}</button></li>` }
 /* ================= films des mouvements ================= */
 // films refaits : leur adresse change, donc eux seuls sont retéléchargés
-const MEDIA = "trace-media-1", F2 = new Set("neg-pullup leg-press cardio calf-press leg-ext leg-curl leg-raise seated-row triceps-dip stairs lat-pulldown crunch-machine rear-delt pullup assisted-pullup calf-raise incline-press".split(" ")), fv = id => F2.has(id) ? "?2" : "", VID = id => `img/v/${id}.mp4${fv(id)}`, STL = id => `img/s/${id}.webp${fv(id)}`, AN = id => `img/a/${id}.webp${fv(id)}`;
+const MEDIA = "trace-media-1", F2 = new Set("neg-pullup leg-press cardio calf-press leg-ext leg-curl leg-raise seated-row triceps-dip stairs lat-pulldown crunch-machine rear-delt pullup assisted-pullup calf-raise incline-press smith-squat assisted-dip leg-curl-seated hack-squat hip-add hip-abd plank side-plank reverse-crunch rope-crunch pulldown-close".split(" ")), fv = id => F2.has(id) ? "?2" : "", VID = id => `img/v/${id}.mp4${fv(id)}`, STL = id => `img/s/${id}.webp${fv(id)}`, AN = id => `img/a/${id}.webp${fv(id)}`;
 const calm = () => matchMedia("(prefers-reduced-motion:reduce)").matches;
 const film = (id, keep, cls = "") => `<div class="film ${cls}" data-film="${id}" data-keep="${keep}"><img src="${STL(id)}" data-an="${id}" alt="Mouvement : ${esc(EX[id].n)}"></div>`;
 document.addEventListener("error", e => { const t = e.target; if (t && t.tagName === "IMG" && t.dataset.an) { const id = t.dataset.an; delete t.dataset.an; t.src = TH(id) } }, true);
@@ -408,8 +408,8 @@ function ladder(it) {
 function effTxt(it, j, c) {
   const ex = EX[it.id], last = j === it.sets.length - 1; if (ex.unit === "s") return "Tiens jusqu’à ce que tes doigts lâchent.";
   if (it.id === "neg-pullup") return "5 secondes par descente. Si ça s’accélère, arrête la série.";
-  if (c.deload || c.forme < 0) return "Facile aujourd’hui : garde 3 reps en réserve."; if (it.light) return "Plus léger, plus de reps : cherche la brûlure, garde 1 ou 2 reps.";
-  if (!lastOf(it.id)) return "Première fois : arrête-toi quand il t’en reste 2 ou 3."; return last ? (isComp(it.id) ? "Dernière série : garde 1 rep en réserve, pas plus." : "Dernière série : va jusqu’à la dernière rep propre.") : "Arrête-toi quand il t’en reste 1 ou 2.";
+  if (c.deload || c.forme < 0) return "Facile aujourd’hui : garde 3 reps en réserve."; if (it.light) return "Plus léger, plus de reps : cherche la brûlure, garde 1\u00a0ou\u00a02 reps.";
+  if (!lastOf(it.id)) return "Première fois : arrête-toi quand il t’en reste 2\u00a0ou\u00a03."; return last ? (isComp(it.id) ? "Dernière série : garde 1 rep en réserve, pas plus." : "Dernière série : va jusqu’à la dernière rep propre.") : "Arrête-toi quand il t’en reste 1\u00a0ou\u00a02.";
 }
 // série « à fond » : la dernière des isolations sur machine, une fois que tu connais l'exercice
 const isBurn = (it, j, c) => EX[it.id].burn && !c.deload && !it.light && !(c.forme < 0) && j === it.sets.length - 1 && !!lastOf(it.id);
@@ -1594,7 +1594,7 @@ else if (newPhase) ask(`<h2>Nouvelle phase : ${newPhase.n}</h2><p class="mute" s
 addEventListener("hashchange", () => { const h = location.hash.slice(1); if (h === "go") { launchToday(true); render() } else if (h === "warm" || h === "stretch") guideOpen(h); if (h) try { history.replaceState(null, "", location.pathname + location.search) } catch (e) { } });
 if (HS) try { history.replaceState(null, "", location.pathname + location.search) } catch (e) { }
 setTimeout(() => { $("#splash").classList.add("out"); setTimeout(() => $("#splash").remove(), 500) }, 750);
-const VER = "trace-v13-1";
+const VER = "trace-v13-2";
 if ("serviceWorker" in navigator && (location.protocol === "https:" || window.__sw)) {
   const w = navigator.serviceWorker, had = !!w.controller; let fresh = false;
   // nouvelle version installée : on recharge tout de suite si tu ne fais rien, sinon dès que tu quittes l'appli
