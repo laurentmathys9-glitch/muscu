@@ -244,7 +244,7 @@ function cap4() {
   const rows = ["chest-press", "lat-pulldown", "seated-row", "biceps-machine", "triceps-dip", "leg-press"].filter(id => !S.club[id]).map(id => { const st = S.ex[id], a = st ? num(st.first, EX[id].start) || EX[id].start : EX[id].start, now = st ? st.w : a, tg = Math.max(a + stepOf(id) * 2, onStep(id, a * 1.4)), p = Math.max(0, Math.min(1, (now - a) / (tg - a))); return `<li><span><b>${EX[id].n}</b><em class="num">${fmtN(now)} → ${fmtN(tg)} kg</em></span><i class="bar9"><u style="width:${(4 + p * 96).toFixed(0)}%"></u></i></li>` });
   const pb = Math.max(0, ...S.hist.flatMap(h => h.ex.filter(x => x.id === "pullup").flatMap(x => x.s.map(q => q[1])))), pt = pb ? `${pb} traction${pb > 1 ? "s" : ""} → 5` : S.pull ? "ta première → 5" : "négatives → 5 vraies";
   rows.push(`<li><span><b>Tractions</b><em class="num">${pt}</em></span><i class="bar9"><u style="width:${(4 + Math.min(1, pb ? .4 + pb * .12 : S.pull ? .35 : .1) * 96).toFixed(0)}%"></u></i></li>`);
-  return `<section class="cardc cap9"><h2>Cap 4 mois <span class="num">${left > 0 ? "J-" + left : "Bilan"}</span></h2><p class="mute" style="margin-top:0">${left > 0 ? `D’ici le ${f(end)} : +40 % sur tes charges de départ, c’est ce que gagne un débutant régulier.` : "C’est l’heure du bilan : refais tes photos et tes mesures, puis compare."}</p>
+  return `<section class="cardc cap9"><h2>Cap 4 mois <span class="num">${left > 0 ? "J-" + left : "Bilan"}</span></h2><p class="mute" style="margin-top:0">${left > 0 ? `D’ici le ${f(end)} : +40 % sur tes charges de départ. C’est ambitieux : des débutants très réguliers l’ont fait en 3 mois.` : "C’est l’heure du bilan : refais tes photos et tes mesures, puis compare."}</p>
    <div class="ses9"><b class="num">${nS4}</b><span>séance${nS4 > 1 ? "s" : ""} faite${nS4 > 1 ? "s" : ""} sur ${goal}</span><i class="bar9"><u style="width:${Math.min(100, 2 + nS4 / goal * 98).toFixed(0)}%"></u></i></div><ul>${rows.join("")}</ul></section>`;
 }
 function projCard() {
@@ -342,7 +342,8 @@ function doseB(id) { const e = EX[id]; if (e.type === "cardio") return `${id ===
 function doseS(id) { const e = EX[id]; if (e.type === "cardio") return id === "stairs" ? `niveau ${S.ce.niv}` : `pente ${fmtN(S.cd.pente)} % · ${fmtN(S.cd.vit)} km/h`; return `${nS(e)} × ${e.min}–${e.max}${e.unit === "s" ? " s" : ""}${e.assist ? " · aide" : ""}` }
 function mrow(id, attrs, extra = "") { const e = EX[id]; return `<li><button class="mr" ${attrs}><img src="${TH(id)}" alt="" loading="lazy" data-myph="${id}"><span class="mrn"><b>${e.n}</b><small>${esc(e.m)}</small></span><span class="mrd"><b>${doseB(id)}</b><small>${doseS(id)}</small></span>${extra}</button></li>` }
 /* ================= films des mouvements ================= */
-const MEDIA = "trace-media-1", VID = id => `img/v/${id}.mp4`, STL = id => `img/s/${id}.webp`, AN = id => `img/a/${id}.webp`;
+// films refaits : leur adresse change, donc eux seuls sont retéléchargés
+const MEDIA = "trace-media-1", F2 = new Set("neg-pullup leg-press cardio calf-press leg-ext leg-curl leg-raise seated-row triceps-dip stairs lat-pulldown crunch-machine rear-delt pullup assisted-pullup calf-raise incline-press".split(" ")), fv = id => F2.has(id) ? "?2" : "", VID = id => `img/v/${id}.mp4${fv(id)}`, STL = id => `img/s/${id}.webp${fv(id)}`, AN = id => `img/a/${id}.webp${fv(id)}`;
 const calm = () => matchMedia("(prefers-reduced-motion:reduce)").matches;
 const film = (id, keep, cls = "") => `<div class="film ${cls}" data-film="${id}" data-keep="${keep}"><img src="${STL(id)}" data-an="${id}" alt="Mouvement : ${esc(EX[id].n)}"></div>`;
 document.addEventListener("error", e => { const t = e.target; if (t && t.tagName === "IMG" && t.dataset.an) { const id = t.dataset.an; delete t.dataset.an; t.src = TH(id) } }, true);
@@ -1086,7 +1087,7 @@ const GUIDES = {
     { id: "st-chest", n: "Pectoraux", s: 30, mp: ["chest"], ms: ["delt-front", "biceps"], x: "Mains croisées dans le dos, bras tendus : ouvre la poitrine et monte doucement les mains." },
     { id: "st-tri", n: "Triceps", s: 40, a: "Bras droit", side: "Bras gauche", mp: ["triceps"], ms: ["lats"], x: "Main dans le dos, coude vers le plafond. L’autre main pousse doucement le coude vers l’arrière." },
     { id: "st-child", n: "Posture de l’enfant", s: 40, mp: ["lats", "lowerback"], ms: ["delt-rear"], x: "À genoux, fesses sur les talons, bras allongés loin devant, front vers le sol. Respire dans le dos." },
-    { id: "st-cobra", n: "Cobra", s: 30, mp: ["abs"], ms: ["obliques"], x: "Sur le ventre, mains sous les épaules : pousse pour relever le buste. Hanches au sol, épaules basses." }] }
+    { id: "st-cobra", n: "Cobra", s: 30, mp: ["abs"], ms: ["obliques"], x: "Sur le ventre, avant-bras au sol, coudes sous les épaules : relève le buste. Hanches au sol, épaules basses." }] }
 };
 const gMin = k => Math.round(GUIDES[k].steps.reduce((a, s) => a + s.s, 0) / 60);
 const G = { k: null, i: 0, end: 0, left: 0, paused: false, iv: null, pl: null, half: false, lastTick: null };
@@ -1593,7 +1594,7 @@ else if (newPhase) ask(`<h2>Nouvelle phase : ${newPhase.n}</h2><p class="mute" s
 addEventListener("hashchange", () => { const h = location.hash.slice(1); if (h === "go") { launchToday(true); render() } else if (h === "warm" || h === "stretch") guideOpen(h); if (h) try { history.replaceState(null, "", location.pathname + location.search) } catch (e) { } });
 if (HS) try { history.replaceState(null, "", location.pathname + location.search) } catch (e) { }
 setTimeout(() => { $("#splash").classList.add("out"); setTimeout(() => $("#splash").remove(), 500) }, 750);
-const VER = "trace-v13-0";
+const VER = "trace-v13-1";
 if ("serviceWorker" in navigator && (location.protocol === "https:" || window.__sw)) {
   const w = navigator.serviceWorker, had = !!w.controller; let fresh = false;
   // nouvelle version installée : on recharge tout de suite si tu ne fais rien, sinon dès que tu quittes l'appli
@@ -1606,6 +1607,6 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || window.__
 async function keepFilms() {
   if (calm() || !("caches" in window)) return; try { if (navigator.connection && navigator.connection.saveData) return; if (navigator.serviceWorker && location.protocol === "https:") await navigator.serviceWorker.ready } catch (e) { }
   const nx = nextSid(), L = new Set([SESS[nx].hero, ...dayPlan(nx).L.map(x => x.id), "cardio", "stairs", ...SIDS.flatMap(k => [SESS[k].hero, ...sessEx(k)]), "cable-curl", "triceps-rope", "pullup", "assisted-pullup"]);
-  try { const c = await caches.open(MEDIA); for (const id of L) for (const u of [STL(id), lowPow ? AN(id) : VID(id)]) if (!(await c.match(u))) await c.add(u) } catch (e) { }
+  try { const c = await caches.open(MEDIA); for (const q of await c.keys()) { const u = new URL(q.url), m = u.pathname.match(/\/img\/[vsa]\/([\w-]+)\./); if (m && u.search !== fv(m[1])) await c.delete(q) } for (const id of L) for (const u of [STL(id), lowPow ? AN(id) : VID(id)]) if (!(await c.match(u))) await c.add(u) } catch (e) { }
 }
 setTimeout(keepFilms, 4500);
